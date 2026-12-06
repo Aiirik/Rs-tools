@@ -1,0 +1,49 @@
+/* RS3 Tools v2: presentation only */
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#151719}
+body,.theme-dark{--rs3-bg:#151719;--rs3-panel:#202326;--rs3-input:#191c1f;--rs3-border:#353a3f;--rs3-text:#e8ebed;--rs3-heading:#f3f5f6;--ui-muted:#a6adb4;--ui-accent:#80c8ac;--ui-on:#10261d;--ui-hover:#2b3934;--ui-nav:#191c1f;--ui-positive:#80c8ac;--ui-negative:#f49b9b}
+.theme-light{--rs3-bg:#f5f6f7;--rs3-panel:#fff;--rs3-input:#f7f8f9;--rs3-border:#dce1e4;--rs3-text:#252b30;--rs3-heading:#161b20;--ui-muted:#5c6670;--ui-accent:#216b54;--ui-on:#fff;--ui-hover:#e5f1eb;--ui-nav:#fff;--ui-positive:#216b54;--ui-negative:#aa303a}
+.theme-midnight{--rs3-bg:#101721;--rs3-panel:#192331;--rs3-input:#121b27;--rs3-border:#354459;--rs3-text:#e4ebf4;--rs3-heading:#f3f6fa;--ui-muted:#a5b3c5;--ui-accent:#91baf5;--ui-on:#11233b;--ui-hover:#24364d;--ui-nav:#151e2b;--ui-positive:#81cfad;--ui-negative:#f49b9b}
+.theme-runescapre-2026{--rs3-bg:#191613;--rs3-panel:#25211d;--rs3-input:#1c1916;--rs3-border:#433b31;--rs3-text:#e1d7c8;--rs3-heading:#f1e7d8;--ui-muted:#b6a99a;--ui-accent:#d7b77b;--ui-on:#21190b;--ui-hover:#342c21;--ui-nav:#201c18;--ui-positive:#83c7a2;--ui-negative:#f49b9b}
+body{background:var(--rs3-bg);color:var(--rs3-text)}
+#root>div{height:100vh;height:100dvh}
+#root main{min-width:0;scrollbar-color:var(--rs3-border) transparent}
+#root main>div{max-width:1200px;width:100%;margin-inline:auto}
+#root main h2{font-size:1.75em;line-height:1.25;letter-spacing:-.035em;color:var(--rs3-heading)!important;font-weight:650}
+#root main h3{font-size:1.06em;letter-spacing:-.012em;line-height:1.4;color:var(--rs3-heading)!important}
+#root main .bg-rs3-panel.rounded-lg{border:1px solid var(--rs3-border);border-radius:15px}
+#root main .bg-gray-800.rounded-lg:not(input):not(select){border:1px solid var(--rs3-border);border-radius:11px}
+#root main .text-gray-300,#root main .text-gray-400,#root main .text-gray-500,#root main .text-gray-600{color:var(--ui-muted)!important;opacity:1}
+#root .text-rs3-green{color:var(--ui-positive)!important}
+#root .text-rs3-red{color:var(--ui-negative)!important}
+#root main .text-rs3-gold:not(h2):not(h3){color:var(--ui-accent)!important}
+#root .bg-rs3-gold,#root .peer:checked~.peer-checked\:bg-rs3-gold{background:var(--ui-accent)!important;color:var(--ui-on)!important}
+#root .text-rs3-dark-text,#root .bg-rs3-gold .rs-logo-text{color:var(--ui-on)!important}
+#root main .text-xl.font-bold,#root main .text-xl.font-semibold{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#root input:not([type=checkbox]),#root select{background:var(--rs3-input)!important;color:var(--rs3-text)!important;border:1px solid var(--rs3-border)!important;border-radius:9px;min-width:0;font-variant-numeric:tabular-nums;min-height:40px}
+#root input::placeholder{color:var(--ui-muted);opacity:.8}
+#root input:not([type=checkbox]):focus,#root select:focus{border-color:var(--ui-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-accent) 19%,transparent)!important;outline:none}
+#root button{border-radius:9px;line-height:1.35;min-height:32px}
+#root button:focus-visible,#root input[type=checkbox]:focus-visible+div{outline:2px solid var(--ui-accent)!important;outline-offset:3px!important}
+#root main button.bg-rs3-panel,#root main button.bg-gray-700{background:var(--rs3-input)!important;border:1px solid var(--rs3-border);color:var(--rs3-text)!important}
+#root main button:not(:disabled):hover{filter:brightness(1.08)}
+#root button:disabled{cursor:not-allowed}
+#root main button.bg-rs3-gold{font-weight:650;min-height:40px}
+#root main .bg-rs3-panel>.grid>.bg-gray-800{padding:16px}
+#root nav button{font-size:.92em;font-weight:500}
+#root>div>div:first-child.bg-rs3-darker{background:var(--ui-nav)!important;border-right:1px solid var(--rs3-border)}
+#root>div>div:first-child.w-64{width:240px;flex-shrink:0}
+#root>div>div:first-child.w-64>div:first-child{padding:22px 20px}
+#root>div>div:first-child.w-64 h1{font-size:1.2em;letter-spacing:-.035em;color:var(--rs3-heading)!important}
+#root>div>div:first-child.w-64 nav{margin-top:12px;padding:0 10px 12px}
+#root>div>div:first-child.w-64 nav button{margin:3px 0;padding:11px 12px;border:1px solid transparent}
+#root>div>div:first-child.w-64 nav button.text-rs3-gold{background:var(--ui-hover)!important;color:var(--ui-accent)!important;border-color:color-mix(in srgb,var(--ui-accent) 20%,transparent)}
+#root>div>div:first-child.w-64 nav button:hover{background:var(--ui-hover)!important}
+#root header{background:var(--ui-nav)!important}
+#root.font-small main{font-size:.875rem}#root.font-medium main{font-size:1rem}#root.font-large main{font-size:1.125rem}
+#root.font-small main input,#root.font-small main select,#root.font-small main label{font-size:.88em}
+#root.font-large main input,#root.font-large main select,#root.font-large main label{font-size:.95em}
+#root .compact-mode main .bg-rs3-panel.rounded-lg{border-radius:11px}
+#root .no-animations *,#root .no-animations *::before,#root .no-animations *::after{transition:none!important;animation:none!important}
+@media(min-width:1024px){#root main{padding:32px 40px}#root .compact-mode main{padding:20px}}
+@media(max-width:639px){#root main{padding:14px}#root main .bg-rs3-panel.p-6{padding:16px}#root main .min-w-\[140px\]{min-width:0;width:100%}#root main .sm\:flex-row>div{width:100%}#root main .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}#root main .text-xl{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){#root *,#root *::before,#root *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
