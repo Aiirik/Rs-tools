@@ -52,3 +52,19 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 @media(min-width:768px){#root main{padding:20px}}
 @media(max-width:639px){#root main{padding:12px}#root main .bg-rs3-panel.p-6{padding:12px}#root main .min-w-\[140px\]{min-width:0;width:100%}#root main .sm\:flex-row>div{width:100%}#root main .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}#root main .text-xl{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){#root *,#root *::before,#root *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Read-only results chart; no changes to the original calculator layout. */
+.classic-projection{margin-top:12px;padding-top:12px;border-top:1px solid var(--rs3-border);min-width:0}
+.classic-projection-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.classic-projection-head h4{font-size:14px;font-weight:600;color:var(--rs3-heading)}
+.classic-projection-head>span,.classic-projection-note{font-size:11px;color:var(--ui-muted)}
+.classic-projection-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin-bottom:12px}
+.classic-projection-summary>div{min-width:0;background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:6px;padding:8px 10px;display:grid;gap:3px}
+.classic-projection-summary span{font-size:11px;color:var(--ui-muted);line-height:1.3}
+.classic-projection-summary strong{font-size:15px;line-height:1.35;color:var(--ui-accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.classic-projection-bars{display:grid;gap:7px}
+.classic-projection-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(60px,auto);align-items:center;gap:8px;font-size:12px;color:var(--ui-muted)}
+.classic-projection-row strong{font-weight:600;color:var(--rs3-heading);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.classic-projection-track{height:8px;min-width:0;background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:3px;overflow:hidden}
+.classic-projection-track>div{height:100%;background:var(--ui-accent);border-radius:2px}
+.classic-projection-note{margin-top:8px;line-height:1.4}
