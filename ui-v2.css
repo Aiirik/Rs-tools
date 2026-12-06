@@ -95,3 +95,42 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
   #root main .flex:has(> .min-w-\[140px\])>div:nth-child(3)>label{visibility:visible}
   #root main .flex:has(> .min-w-\[140px\])>div:nth-child(3)>button{width:100%}
 }
+
+/* V2.4: optional additions only; leave the existing calculator geometry intact. */
+#root main .q4-button,#root main .q4-import{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--rs3-input);border:1px solid var(--rs3-border);color:var(--rs3-text);font-size:12px;line-height:1.4;padding:5px 9px;border-radius:5px;min-height:29px;white-space:normal;text-align:center}
+#root main .q4-button:disabled{opacity:.45}
+.q4-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0;min-width:0;font-size:12px}
+.q4-toolbar>input.q4-field{flex:1 1 150px;max-width:240px}
+.q4-toolbar>label{display:flex;align-items:center;gap:6px}
+#root main .q4-toolbar select,#root main input.q4-field{padding:5px 8px;min-height:29px;font-size:12px}
+.q4-muted{color:var(--ui-muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.q4-inline{margin-top:8px;min-width:0}
+.q4-inline>summary,.q4-details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--rs3-heading)}
+.q4-details>summary>small{float:right;font-weight:400;color:var(--ui-muted);font-size:11px}
+.q4-inline>summary{font-size:12px;color:var(--ui-muted)}
+.q4-inline[open]>summary,.q4-details[open]>summary{margin-bottom:8px}
+.q4-section{margin-top:10px}
+.q4-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:7px;margin:8px 0}
+.q4-stats>div{min-width:0;border:1px solid var(--rs3-border);border-radius:6px;background:var(--rs3-input);padding:8px 10px;color:var(--ui-muted);font-size:11px}
+.q4-stats strong{display:block;font-size:15px;color:var(--rs3-heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.q4-scroll{overflow-x:auto;max-width:100%}
+.q4-table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.q4-table th,.q4-table td{padding:7px 8px;border-bottom:1px solid var(--rs3-border);text-align:right;white-space:nowrap}
+.q4-table th:first-child,.q4-table td:first-child{text-align:left;white-space:normal;min-width:110px;overflow-wrap:anywhere}
+.q4-table th{font-weight:500;color:var(--ui-muted)}
+.q4-table td small{display:block;color:var(--ui-muted);font-size:10px}
+.q4-watch-row{padding:10px 12px;min-width:0}
+.q4-watch-main{display:flex;align-items:center;gap:10px;min-width:0}
+.q4-watch-main>.text-right{min-width:0;max-width:45%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.q4-watch-main>img{width:32px;height:32px}
+.q4-watch-main .truncate{white-space:normal;overflow-wrap:anywhere}
+.q4-mini-trend{flex:0 0 92px;text-align:right;color:var(--ui-muted);font-size:10px}
+.q4-spark{width:92px;height:26px;display:block}
+.q4-chart{width:100%;height:110px;display:block;background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:6px;margin:8px 0;padding:4px}
+.q4-label{display:grid;gap:4px;font-size:12px;color:var(--ui-muted);min-width:0}
+.q4-label input{width:100%;min-width:0}
+.q4-check input{accent-color:var(--ui-accent);flex-shrink:0}
+.q4-import{cursor:pointer}
+#root main .q4-import input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+.q4-import:focus-within{outline:2px solid var(--ui-accent);outline-offset:2px}
+@media(max-width:639px){.q4-watch-main{flex-wrap:wrap}.q4-watch-main>.text-right{max-width:100%}.q4-mini-trend{flex-basis:75px}.q4-spark{width:75px}.q4-watch-main>button{margin-left:auto}.q4-chart{height:95px}}
