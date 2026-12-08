@@ -187,3 +187,17 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q7-bond-chart .q5-chart-box{max-width:100%;min-width:0}
 .q7-bond-chart .q5-detail-chart{max-height:345px}
 .q7-bond-chart .q5-periods{margin:8px 0}
+
+/* Optional seasonal comparison controls and annotations. */
+.q5-chart-box{--q8-marker:#d6ab53}
+.theme-light .q5-chart-box{--q8-marker:#a46e17}
+.q8-season-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0;min-width:0}
+.q8-season-label{font-size:12px;color:var(--ui-muted);margin-right:3px}
+#root main .q8-season-controls select{font-size:12px;min-height:30px;padding:4px 8px;max-width:100%}
+.q8-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.q8-season-note{font-size:11px;line-height:1.5;color:var(--ui-muted);padding:4px 8px}
+.q8-season-table{margin:8px 4px 4px;border-top:1px solid var(--rs3-border);padding-top:8px}
+.q8-season-table summary span{float:right;font-size:11px;font-weight:400}
+.q8-season-table .q4-scroll{margin-top:6px;max-height:210px;overflow:auto}
+.q8-season-table .q4-table th:first-child,.q8-season-table .q4-table td:first-child{min-width:48px}
+.q8-season-table .q4-table th,.q8-season-table .q4-table td{padding:6px}
