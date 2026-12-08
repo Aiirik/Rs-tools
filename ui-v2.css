@@ -231,3 +231,14 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q10-legend .q10-gap{height:0;border-top:2px dashed var(--ui-muted);border-radius:0}
 .q10-legend .q10-volume{height:8px;width:9px;background:var(--ui-muted);opacity:.5}
 .q9-chart>.q4-muted{margin:0 8px 4px}
+
+/* Shared item history view: mount only when expanded, keep the original watchlist row compact. */
+.q11-inline-history{min-width:0;margin:8px 0 12px}
+.q11-history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.q11-history-head>span{color:var(--rs3-heading);font-size:13px;font-weight:600}
+.q11-history-panel{min-width:0;max-width:100%}
+.q11-inline-history .q5-detail-chart{max-height:360px}
+.q11-inline-history .q9-mode{margin:8px 0}
+.q11-watch .q4-section{border-top:1px solid var(--rs3-border);padding-top:10px}
+.q11-history-panel .q5-chart-box{box-sizing:border-box;min-width:0;max-width:100%}
+.q11-history-panel .q9-readout>*,.q11-history-panel .q5-point-readout>*{min-width:0;overflow-wrap:anywhere}
