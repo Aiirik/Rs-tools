@@ -178,3 +178,12 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q5-period-group button{min-width:0}
 #root main .q5-mini-button{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:560px){.q5-dialog-head{grid-template-columns:32px minmax(0,1fr) 34px}.q5-dialog-head img{width:32px;height:32px}}
+
+/* Bond history uses the same chart and period styling as the Price Tracker. */
+.q7-bond-history{min-width:0}
+.q7-bond-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q7-bond-head h3{font-weight:600}
+.q7-bond-chart>.q4-inline{border-top:1px solid var(--rs3-border);padding-top:10px;margin-top:12px}
+.q7-bond-chart .q5-chart-box{max-width:100%;min-width:0}
+.q7-bond-chart .q5-detail-chart{max-height:345px}
+.q7-bond-chart .q5-periods{margin:8px 0}
