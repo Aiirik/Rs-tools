@@ -164,3 +164,17 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q5-dialog-footer>span{flex:1 1 220px}
 .q5-empty{padding:32px 8px;text-align:center;color:var(--ui-muted);font-size:13px}
 @media(max-width:560px){.q5-dialog-inner{padding:12px}.q5-dialog-head{gap:8px}.q5-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.q5-stats strong{font-size:14px}.q5-detail-chart{min-height:180px}.q5-chart-box{padding:5px}.q5-point-readout strong{font-size:15px}}
+
+/* Price-history dialog: override the original global button padding locally. */
+.q5-trend-dialog{overflow-x:hidden;overflow-y:auto}
+.q5-dialog-inner,.q5-dialog-inner *{box-sizing:border-box}
+.q5-dialog-inner{width:100%;max-width:100%;min-width:0}
+.q5-dialog-head>div,.q5-periods>* ,.q5-chart-box{min-width:0;max-width:100%}
+#root main .q5-trend-dialog .q5-close{display:grid;place-items:center;box-sizing:border-box;width:34px;height:34px;min-width:34px;min-height:34px;max-width:34px;padding:0;margin:0;justify-self:end;line-height:1;cursor:pointer}
+#root main .q5-close svg{display:block;flex:none;width:16px;height:16px;pointer-events:none}
+#root main .q5-close:hover{border-color:var(--ui-accent);color:var(--ui-accent)}
+.q5-detail-chart{max-width:100%;min-width:0}
+.q5-period-group{min-width:0;max-width:100%}
+#root main .q5-period-group button{min-width:0}
+#root main .q5-mini-button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:560px){.q5-dialog-head{grid-template-columns:32px minmax(0,1fr) 34px}.q5-dialog-head img{width:32px;height:32px}}
