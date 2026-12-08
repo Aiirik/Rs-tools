@@ -222,3 +222,12 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q9-trade-panel a{color:var(--ui-accent);text-decoration:underline}
 @media(max-width:900px){.q4-watch-main{flex-wrap:wrap}.q9-compact{flex:1 1 190px}}
 @media(max-width:560px){.q9-compact{flex:1 1 100%;order:1}.q9-quote strong{font-size:12px}}
+
+/* Reported-trade chart legend and observed-data gap bridges. */
+.q10-legend{display:flex;gap:7px 16px;align-items:center;flex-wrap:wrap;margin:4px 8px 6px;color:var(--ui-muted);font-size:11px;line-height:1.4}
+.q10-legend span{display:inline-flex;gap:5px;align-items:center}
+.q10-legend i{width:15px;height:2px;display:inline-block;flex:none;border-radius:1px}
+.q10-buy{background:var(--q9-buy)}.q10-sell{background:var(--q9-sell)}
+.q10-legend .q10-gap{height:0;border-top:2px dashed var(--ui-muted);border-radius:0}
+.q10-legend .q10-volume{height:8px;width:9px;background:var(--ui-muted);opacity:.5}
+.q9-chart>.q4-muted{margin:0 8px 4px}
