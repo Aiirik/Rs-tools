@@ -257,3 +257,8 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q12-table td{white-space:normal;overflow-wrap:anywhere}
 .q12-table th.q9-high{color:var(--q9-buy)}.q12-table th.q9-low{color:var(--q9-sell)}
 .q12-analysis>p{margin-top:6px}
+
+/* Price-only watchlist: clean spacing below the chart and market analysis. */
+.q11-inline-history{margin-bottom:3px}
+.q12-analysis{display:block;visibility:visible;overflow:visible}
+.q12-analysis .q4-scroll{max-height:none}
