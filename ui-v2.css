@@ -422,3 +422,23 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
   #root header.q18-floating-header{background:color-mix(in srgb,var(--ui-nav) 85%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
  }
 }
+
+/* Watchlist editing: compact sortable rows, no delete controls in normal view. */
+.q19-edit-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#root main .q19-edit-button{border:1px solid var(--rs3-border);background:var(--rs3-input);color:var(--ui-accent);padding:6px 12px;min-height:32px;font-size:12px;font-weight:600}
+#root main .q19-edit-button[aria-pressed=true]{border-color:var(--ui-accent);background:var(--ui-hover)}
+.q19-item-details[hidden]{display:none!important}
+#root main .q19-edit-row{position:relative;overflow:visible}
+#root main .q19-edit-row .q4-watch-main{display:grid;grid-template-columns:36px 32px minmax(0,1fr) 36px;align-items:center;gap:9px}
+#root main .q19-edit-row .q4-watch-main>.q19-grip{grid-column:1;grid-row:1;display:grid;place-items:center;width:36px;height:40px;min-width:36px;padding:0;margin:0;background:transparent;border:1px solid transparent;color:var(--ui-muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#root main .q19-edit-row .q4-watch-main>.q19-grip:hover{border-color:var(--rs3-border)}
+#root main .q19-edit-row .q4-watch-main>img{grid-column:2;grid-row:1;width:32px;height:32px;pointer-events:none}
+#root main .q19-edit-row .q4-watch-main>.q13-item-identity{grid-column:3;grid-row:1;min-width:0}
+#root main .q19-edit-row .q4-watch-main>.q13-item-identity .truncate{white-space:normal;word-break:normal;overflow-wrap:break-word}
+#root main .q19-edit-row .q4-watch-main>.q13-item-identity .text-sm,#root main .q19-edit-row .q4-watch-main>.q13-guide,#root main .q19-edit-row .q4-watch-main>.q9-compact,#root main .q19-edit-row .q4-watch-main>.q4-mini-trend{display:none}
+#root main .q19-edit-row .q4-watch-main>.q13-remove{grid-column:4;grid-row:1;display:grid;place-items:center;width:36px;height:36px;padding:6px;margin:0;color:var(--ui-negative)}
+#root main .q19-dragging{opacity:.65;border-color:var(--ui-accent)}
+#root main .q19-drop-before::before,#root main .q19-drop-after::after{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--ui-accent);pointer-events:none}
+#root main .q19-drop-before::before{top:-7px}
+#root main .q19-drop-after::after{bottom:-7px}
+@container(max-width:650px){#root main .q4-watch-main:not(:has(>.q19-grip))>.q13-item-identity{grid-column:2/-1}}
