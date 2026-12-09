@@ -364,3 +364,10 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q15-list-footer{margin:8px 0}
 .q15-section a{color:var(--ui-accent);text-decoration:underline}
 @container (max-width:380px){#root main .q15-tabs button{font-size:11px;gap:4px;padding:6px 4px}.q15-table{font-size:11px}.q15-table th,.q15-table td{padding:7px 3px}.q15-table strong{overflow-wrap:anywhere}.q15-controls label{flex-basis:100px}}
+
+/* Keep the reported trade readout stable while inspecting sparse data.
+   Date, buy, sell, and volume each occupy their own permanent row. */
+#root main .q9-readout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,1.5em);gap:2px;align-items:center;line-height:1.5;padding:4px 8px;font-variant-numeric:tabular-nums}
+#root main .q9-readout>*{display:block;min-width:0;max-width:100%;margin:0;line-height:1.5;font-size:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
+#root main .q9-readout>small{font-size:11px}
+@media(max-width:380px){#root main .q9-readout{font-size:11px;gap:2px;padding-inline:4px}}
