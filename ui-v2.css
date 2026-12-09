@@ -306,3 +306,16 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root .compact-mode>div:first-child.fixed nav button{padding:9px;min-width:36px;margin:0}
  #root .compact-mode>div.flex-1{margin-left:48px}
 }
+
+/* Mobile Safari: let the document scroll naturally rather than clipping a
+   nested scroll area to a viewport height that changes with browser chrome.
+   Desktop retains its existing fixed-height application shell. */
+@media (max-width:1023px){
+ html{height:auto;min-height:100%;overflow-y:auto}
+ body{height:auto;min-height:100%;overflow:visible}
+ #root{height:auto;min-height:100%;overflow:visible}
+ #root>div.h-screen{height:auto;min-height:100vh;min-height:100svh;overflow:visible}
+ #root>div>.flex-1.flex.flex-col{height:auto;min-height:0;min-width:0;overflow:visible;flex:1 1 0%}
+ #root main.flex-1{height:auto;min-height:0;flex:1 0 auto;overflow:visible;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+ #root>div>div.fixed.inset-y-0{overflow-y:auto;overscroll-behavior:contain}
+}
