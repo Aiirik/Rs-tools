@@ -242,3 +242,18 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q11-watch .q4-section{border-top:1px solid var(--rs3-border);padding-top:10px}
 .q11-history-panel .q5-chart-box{box-sizing:border-box;min-width:0;max-width:100%}
 .q11-history-panel .q9-readout>*,.q11-history-panel .q5-point-readout>*{min-width:0;overflow-wrap:anywhere}
+
+/* Compact trade analysis shared by inline and popup views. */
+.q12-analysis{--q9-buy:#8eb9f4;--q9-sell:var(--ui-positive);min-width:0;margin:12px 0;padding-top:10px;border-top:1px solid var(--rs3-border)}
+.theme-light .q12-analysis{--q9-buy:#285ca3}
+.q12-analysis-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q12-analysis-head h4{font-size:14px;font-weight:600;color:var(--rs3-heading)}
+.q12-analysis-head>span{font-size:11px;color:var(--ui-muted)}
+.q12-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:7px;margin-bottom:8px}
+.q12-summary>div{min-width:0;padding:8px 10px;background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:6px}
+.q12-summary span,.q12-summary small{display:block;font-size:11px;line-height:1.4;color:var(--ui-muted);overflow-wrap:anywhere}
+.q12-summary strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.4;overflow-wrap:anywhere}
+.q12-table th[scope=row]{font-weight:400;text-align:left;white-space:normal;color:var(--ui-muted)}
+.q12-table td{white-space:normal;overflow-wrap:anywhere}
+.q12-table th.q9-high{color:var(--q9-buy)}.q12-table th.q9-low{color:var(--q9-sell)}
+.q12-analysis>p{margin-top:6px}
