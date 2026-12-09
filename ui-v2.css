@@ -371,3 +371,16 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q9-readout>*{display:block;min-width:0;max-width:100%;margin:0;line-height:1.5;font-size:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal}
 #root main .q9-readout>small{font-size:11px}
 @media(max-width:380px){#root main .q9-readout{font-size:11px;gap:2px;padding-inline:4px}}
+
+/* Optional reported trade calendar comparisons; no changes to chart readout geometry. */
+.q16-date-controls{margin:8px 0 10px;padding:7px 9px;border:1px solid var(--rs3-border);border-radius:6px}
+.q16-date-controls summary{cursor:pointer;color:var(--ui-muted);font-size:12px;font-weight:600}
+.q16-date-controls summary span{margin-left:8px;color:var(--ui-accent);font-weight:400}
+.q16-date-controls .q8-season-controls{margin:8px 0 4px}
+.q16-date-table{margin:10px 0;min-width:0}
+.q16-date-table h4{font-size:13px;font-weight:600;color:var(--rs3-heading);margin-bottom:5px}
+.q16-table{table-layout:fixed}
+.q16-table th,.q16-table td{white-space:normal;overflow-wrap:anywhere;padding:6px 4px}
+.q16-table th:first-child,.q16-table td:first-child{min-width:0;width:20%}
+.q16-table th:last-child{width:18%}
+.q10-legend .q16-marker{height:0;border-top:2px dashed var(--q8-marker)}
