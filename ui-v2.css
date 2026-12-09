@@ -402,3 +402,23 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q12-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
 @container(max-width:420px){.q12-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.q12-summary>div:first-child{grid-column:1/-1}}
 @media(max-width:560px){.q12-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.q12-summary>div:first-child{grid-column:1/-1}#root main .q17-hint>summary{min-height:34px;padding:6px 9px}}
+
+/* Optional floating mobile navigation: native sticky positioning keeps
+   document scrolling intact and respects Safari's safe area. */
+.q18-setting{gap:12px;cursor:pointer}
+.q18-setting>span:last-child{flex-shrink:0}
+.q18-switch{display:block;position:relative;width:44px;height:24px;border-radius:999px;background:var(--rs3-border);transition:background .15s ease}
+.q18-switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s ease}
+.q18-setting input:checked+.q18-switch{background:var(--ui-accent)}
+.q18-setting input:checked+.q18-switch::after{transform:translateX(20px)}
+.q18-setting input:focus-visible+.q18-switch{outline:2px solid var(--ui-accent);outline-offset:3px}
+@media(max-width:1023px){
+ #root header.q18-floating-header{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:40;flex-shrink:0;align-self:stretch;box-sizing:border-box;margin:6px 10px 0;padding:5px 8px;min-width:0;border:1px solid var(--rs3-border);border-radius:13px;background:var(--ui-nav)!important;box-shadow:0 4px 16px #0002;color:var(--rs3-heading)}
+ #root header.q18-floating-header>div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+ #root header.q18-floating-header h1{font-size:15px;font-weight:600;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #root header.q18-floating-header button{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;margin:0;background:transparent;border:0;color:var(--rs3-text);cursor:pointer}
+ #root header.q18-floating-header button:hover{background:var(--ui-hover)}
+ @supports ((-webkit-backdrop-filter:blur(12px)) or (backdrop-filter:blur(12px))){
+  #root header.q18-floating-header{background:color-mix(in srgb,var(--ui-nav) 85%,transparent)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+ }
+}
