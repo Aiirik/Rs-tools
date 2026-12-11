@@ -1,0 +1,1 @@
+{"name":"rune-name-forge","version":"1.0.0","private":true,"description":"Personal OSRS name discovery tool","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}

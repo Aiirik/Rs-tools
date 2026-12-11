@@ -1,0 +1,24 @@
+
+:root{--bg:#151719;--panel:#202326;--panel2:#191c1f;--line:#353a3f;--text:#e8ebed;--muted:#a6adb4;--accent:#80c8ac;--accent2:#80c8ac;--warn:#e6b96b;--on:#10261d}
+html,body{background:var(--bg)!important;color:var(--text);min-width:0;max-width:100%}
+body{font-size:13px}
+html[data-font=small] body{font-size:12px}html[data-font=large] body{font-size:15px}
+.topbar{display:flex!important;justify-content:flex-end!important;position:relative!important;height:40px!important;min-height:40px!important;gap:8px!important;padding:0 4px!important;border:0!important;background:var(--bg)!important;backdrop-filter:none!important}
+.topbar>.brand,.topbar>.tabs,.topbar .ghost{display:none!important}
+.topbar>.top-actions{display:flex;align-items:center;gap:6px}
+.topbar .settings-cog{width:32px;height:32px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+#forgeApiBadge{font-size:11px;padding:5px 8px;color:var(--muted)}
+#forgeApiBadge[data-connected=true]{color:var(--accent2)}
+main{max-width:none!important;padding:4px 0 12px!important}
+.panel{border-radius:8px!important;padding:14px!important;background:var(--panel)!important;border-color:var(--line)!important;min-width:0}
+.panel h2{font-size:20px;color:var(--text)}
+input:not([type=checkbox]):not([type=hidden]),select,textarea{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--line)!important;max-width:100%;min-width:0}
+button{border-radius:6px!important}
+.primary,.forge-check-button{background:var(--accent)!important;color:var(--on)!important}
+.settings-panel,.filter-rail,.forge-dialog,.definition-popup{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+.api-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.settings-section .filter-control{display:grid;gap:4px;margin-top:10px}
+footer{font-size:11px;color:var(--muted)}
+html.no-animations *,html.no-animations *::before,html.no-animations *::after{animation:none!important;transition:none!important}
+.pin-top-controls:not(.filter-sidepanel-ui) main{height:calc(100dvh - 40px)!important;max-height:calc(100dvh - 40px)!important}
+@media(max-width:760px){.panel{padding:10px!important}.panel-head{flex-wrap:wrap;gap:8px}.panel h2{font-size:18px}.pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}.settings-panel{max-width:100vw}}

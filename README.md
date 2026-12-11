@@ -11,3 +11,7 @@ Bond Calculator, XP Calculator, Money Maker, Price Tracker, Player Lookup, Setti
 ## Validation
 
 Before production use, verify every calculator, market refresh, theme, compact layout, mobile navigation, local saving and RuneMetrics against the original site. The original application’s calculation and API limitations remain unchanged.
+
+
+## Name tools
+See [Name Forge integration](name-forge/README.md) for API setup.

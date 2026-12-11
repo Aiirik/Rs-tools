@@ -442,3 +442,8 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q19-drop-before::before{top:-7px}
 #root main .q19-drop-after::after{bottom:-7px}
 @container(max-width:650px){#root main .q4-watch-main:not(:has(>.q19-grip))>.q13-item-identity{grid-column:2/-1}}
+
+.q20-forge-shell{min-width:0;width:100%}
+.q20-forge-frame{display:block;width:100%;height:calc(100dvh - 48px);min-height:420px;border:0;background:var(--rs3-bg);border-radius:8px}
+@media(max-width:1023px){.q20-forge-frame{height:calc(100dvh - 120px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:320px}}
+@media(max-height:480px){.q20-forge-frame{min-height:240px}}

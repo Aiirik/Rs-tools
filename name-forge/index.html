@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0f16" />
+  <title>Rune Name Forge</title>
+  <link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="rs3-theme.css" />
+  <style>
+    /* Compact app header: keep primary tabs in the global header instead of a separate row. */
+    .topbar{display:grid!important;grid-template-columns:minmax(175px,1fr) auto minmax(175px,1fr)!important;gap:18px!important;height:64px!important;min-height:64px!important;padding-top:0!important;padding-bottom:0!important}
+    .topbar>.tabs{align-self:stretch!important;display:flex!important;align-items:stretch!important;justify-content:center!important;gap:4px!important;border-bottom:0!important;min-height:0!important;flex:initial!important}
+    .topbar>.tabs .tab{display:flex;align-items:center;gap:4px;padding:0 14px!important;border-bottom:2px solid transparent!important;white-space:nowrap}
+    .topbar>.tabs .tab.active{border-bottom-color:var(--accent)!important}
+    .topbar>.brand{justify-self:start}.topbar>.top-actions{justify-self:end}
+    main{padding-top:18px!important}
+    .panel{margin-top:0!important}
+    .panel-head{min-height:38px}
+    .panel-head>div>p{display:none!important}
+    .pin-top-controls:not(.filter-sidepanel-ui) .topbar{flex:initial!important;height:64px!important;min-height:64px!important}
+    .pin-top-controls:not(.filter-sidepanel-ui) main{height:calc(100dvh - 64px)!important;max-height:calc(100dvh - 64px)!important}
+    .pin-top-controls:not(.filter-sidepanel-ui) .topbar>.tabs{flex:initial!important;min-height:0!important}
+    @media(max-width:760px){
+      .topbar{grid-template-columns:auto 1fr auto!important;gap:6px!important;padding:0 10px!important}
+      .brand>div{display:none}.brandmark{width:34px;height:34px}
+      .topbar>.tabs{min-width:0;overflow-x:auto!important;justify-content:flex-start!important;scrollbar-width:none}
+      .topbar>.tabs::-webkit-scrollbar{display:none}
+      .topbar>.tabs .tab{padding:0 9px!important;font-size:12px}
+      .settings-cog{width:36px;height:36px}.ghost{display:none!important}
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brandmark">R</span><div><strong>Rune Name Forge</strong><small>OSRS name discovery</small></div></div>
+  <nav class="tabs" aria-label="Modes">
+    <button class="tab active" data-tab="changes">Previous Names</button>
+    <button class="tab" data-tab="watched">Watched <span id="watchCount" class="tab-count">0</span></button>
+    <button class="tab" data-tab="forge">Name Forge</button>
+  </nav>
+  <div class="top-actions"><button id="forgeApiBadge" class="more" type="button">API offline</button><button id="settingsButton" class="settings-cog" type="button" aria-label="Open settings" title="Settings">⚙</button><a class="ghost" href="https://wiseoldman.net/names?status=approved" target="_blank" rel="noreferrer">Wise Old Man ↗</a></div>
+</header>
+<div id="settingsBackdrop" class="settings-backdrop hidden"></div>
+<aside id="settingsPanel" class="settings-panel" aria-hidden="true">
+  <div class="settings-head"><div><span class="eyebrow">SETTINGS</span><h2>Rune Name Forge</h2></div><button id="settingsClose" class="settings-close" type="button" aria-label="Close settings">×</button></div>
+  <div class="settings-section">
+    <span class="settings-section-title">Interface</span>
+    <label class="settings-row"><span><strong>Filter sidepanel</strong><small>Move Previous Names filters into this panel to save page space.</small></span><span class="switch"><input id="sidepanelUI" type="checkbox"><span class="slider"></span></span></label>
+  </div>
+  <div class="settings-section"><span class="settings-section-title">Live name services</span><label class="filter-control"><span class="filter-title">API address</span><input id="forgeApiUrl" type="url" placeholder="https://your-name-api.example" autocomplete="off"></label><label class="filter-control"><span class="filter-title">Private API token</span><input id="forgeApiToken" type="password" autocomplete="off"></label><div class="api-actions"><button id="forgeApiSave" class="primary" type="button">Connect</button><button id="forgeApiDisconnect" class="more" type="button">Disconnect</button></div><p id="forgeApiStatus" role="status" class="settings-note"></p></div>
+</aside>
+<aside id="filterRail" class="filter-rail" aria-label="Previous Names filters">
+  <div class="filter-rail-head"><span class="eyebrow">PREVIOUS NAMES</span><strong>Filters</strong></div>
+  <div id="sidepanelFilterMount"></div>
+</aside>
+<main>
+  <section id="changes" class="panel tabpanel active">
+    <div class="panel-head">
+      <div><h2>Previous names</h2></div>
+      <div class="cache-actions" style="align-items:flex-end;flex-wrap:wrap">
+        <label class="filter-control cache-range-control" style="min-width:175px;text-align:left">
+          <span class="filter-title">Cache range</span>
+          <span class="select-wrap"><select id="months"><option value="1">Past month</option><option value="2">Past 2 months</option><option value="3">Past 3 months</option><option value="4">Past 4 months</option><option value="6" selected>Past 6 months</option><option value="9">Past 9 months</option><option value="12">Past year</option><option value="18">Past 18 months</option><option value="24">Past 2 years</option><option value="36">Past 3 years</option><option value="60">Past 5 years</option><option value="120">Past 10 years</option></select></span>
+        </label>
+        <button id="refresh" class="primary">Update WOM cache</button>
+        <button id="refreshLatest" class="more" type="button">Update latest</button>
+        <button id="stop" class="more hidden">Stop update</button>
+      </div>
+    </div>
+
+    <div id="changeToolsAnchor"></div>
+    <div class="change-tools-row">
+      <div class="change-mode-switch" role="group" aria-label="Previous name view">
+        <button id="refinedMode" class="change-mode active" type="button"><strong>Refined search</strong><span>Use the filters below</span></button>
+        <button id="recentMode" class="change-mode" type="button"><strong>Recent changes</strong><span>Latest WOM changes</span></button>
+      </div>
+      <label class="filter-search change-quick-search"><span class="filter-title">Find a specific previous name</span><span class="search-box"><span class="search-icon">⌕</span><input id="filter" placeholder="Search cached previous names…" autocomplete="off"></span></label>
+    </div>
+
+    <div id="filterShellAnchor"></div>
+    <div class="filter-shell">
+      <div class="filter-primary">
+        <div id="nameLengthFilter" class="filter-control"><span class="filter-title">Name length</span><div class="stepper"><button id="lengthDown" type="button">−</button><input id="length" type="number" min="1" max="12" value="3"><button id="lengthUp" type="button">+</button></div></div>
+        <label class="filter-control"><span class="filter-title">Characters</span><span class="select-wrap"><select id="chars"><option value="letters" selected>Letters only</option><option value="alnum">Letters + numbers</option></select></span></label>
+        <label class="filter-control"><span class="filter-title">Sort</span><span class="select-wrap"><select id="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="az">A–Z</option></select></span></label>
+      </div>
+      <div class="filter-secondary">
+        <label id="disableFiltersCard" class="option-card recent-only"><span><strong>Disable filters</strong></span><span class="switch"><input id="disableFilters" type="checkbox"><span class="slider"></span></span></label>
+        <label class="option-card"><span><strong>Allow spaces</strong></span><span class="switch"><input id="spaces" type="checkbox"><span class="slider"></span></span></label>
+        <label class="option-card"><span><strong>English words</strong></span><span class="switch"><input id="english" type="checkbox"><span class="slider"></span></span></label>
+        <label id="hideCaseOnlyCard" class="option-card"><span><strong>Hide case-only</strong></span><span class="switch"><input id="hideCaseOnly" type="checkbox" checked><span class="slider"></span></span></label>
+        <label id="lowercaseICard" class="option-card"><span><strong>Lowercase i</strong></span><span class="switch"><input id="lowercaseI" type="checkbox"><span class="slider"></span></span></label>
+      </div>
+    </div>
+
+    <div class="summary">
+      <span id="status">Loading local WOM cache…</span>
+      <span id="count"></span>
+    </div>
+    <div id="error" class="error hidden"></div>
+    <div id="results" class="results"></div>
+    <div id="definitionPopup" class="definition-popup hidden" role="dialog" aria-live="polite"></div>
+    <button id="more" class="more hidden">Load more results</button>
+    <p class="fineprint">WOM's date is when a change was resolved by WOM, not necessarily the exact Jagex change time. A previous name is a candidate only; it may still be reserved or otherwise unavailable.</p>
+  </section>
+
+  <section id="watched" class="panel tabpanel">
+    <div class="watched-header">
+      <h2>Watched names</h2>
+      <div class="watched-subtabs" role="tablist" aria-label="Watched name views">
+        <button id="watchingTab" class="watched-subtab active" type="button" data-watch-view="watching">Watching <span id="watchingCount" class="subtab-count">0</span></button>
+        <button id="releasedTab" class="watched-subtab" type="button" data-watch-view="released">Released <span id="releasedCount" class="subtab-count">0</span></button>
+      </div>
+    </div>
+
+    <div id="watchingView" class="watched-view active">
+      <div class="watched-toolbar-compact">
+        <form id="manualWatchForm" class="manual-watch-form">
+          <div class="manual-watch-fields">
+            <label class="filter-control"><span class="filter-title">Add a name</span><input id="manualWatchName" maxlength="12" placeholder="RuneScape name" autocomplete="off"></label>
+            <label class="filter-control"><span class="filter-title">Change date <small>(optional)</small></span><input id="manualWatchDate" type="date"></label>
+            <button class="primary" type="submit">Add</button>
+          </div>
+          <div id="manualWatchError" class="manual-watch-error hidden"></div>
+        </form>
+        <div class="watch-overview-row">
+          <label class="filter-control watch-sort-compact"><span class="filter-title">Sort</span><span class="select-wrap"><select id="watchSort"><option value="stars">Star rating</option><option value="priority">Timeline priority</option><option value="oldest">Oldest change first</option><option value="newest">Newest change first</option><option value="az">A–Z</option></select></span></label>
+          <div id="watchSummary" class="watch-summary"></div>
+          <button id="checkWatched" class="primary watch-check-all" type="button">Check HiScores</button>
+        </div>
+      </div>
+      <div id="watchedResults" class="watch-grid"></div>
+    </div>
+
+    <div id="releasedView" class="watched-view">
+      <div id="confirmedReleases" class="confirmed-releases hidden"></div>
+    </div>
+  </section>
+
+  <section id="forge" class="panel tabpanel">
+    <div class="panel-head forge-head">
+      <h2>Name Forge</h2>
+      <button id="generate" class="primary" type="submit" form="forgeFilters">Generate names</button>
+    </div>
+
+    <form id="forgeFilters" class="forge-shell forge-config" aria-label="Forge settings">
+      <div class="forge-config-row">
+        <label class="filter-control forge-field forge-length"><span class="filter-title">Exact length</span><span class="select-wrap"><select id="forgeLength">
+          <option>1</option><option>2</option><option selected>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>11</option><option>12</option>
+        </select></span></label>
+        <label class="filter-control forge-field forge-style"><span class="filter-title">Style</span><span class="select-wrap"><select id="style">
+          <option value="random">Combination scan</option>
+          <option value="rare">Rare-letter mix</option>
+          <option value="word">Word-like</option>
+          <option value="syllable">Short syllables</option>
+          <option value="compact">Compressed words</option>
+          <option value="dictionary">English words</option>
+          <option value="wom">Older WOM names</option>
+          <option value="seed">Remix a word or phrase</option>
+          <option value="mirror">Palindromes</option>
+          <option value="pattern">Custom pattern</option>
+        </select></span></label>
+        <label class="filter-control forge-field forge-length"><span class="filter-title">Batch size</span><span class="select-wrap"><select id="amount">
+          <option>10</option><option>20</option><option selected>50</option><option>100</option>
+        </select></span></label>
+        <label class="filter-control forge-field forge-word-source hidden" id="forgeWordSourceField"><span class="filter-title">Word source</span><span class="select-wrap"><select id="forgeWordSource">
+          <option value="both" selected>Built-in + online</option>
+          <option value="local">Built-in only</option>
+          <option value="online">Online only</option>
+        </select></span></label>
+        <div class="forge-presets" role="group" aria-labelledby="forgePresetsLabel">
+          <span class="filter-title" id="forgePresetsLabel">Presets</span>
+          <div class="forge-preset-buttons">
+            <button type="button" class="forge-secondary" data-forge-preset="rare">Rare letters</button>
+            <button type="button" class="forge-secondary" data-forge-preset="mixed">Letters + digits</button>
+            <button type="button" class="forge-secondary" data-forge-preset="word">Pronounceable</button>
+            <button type="button" class="forge-secondary" data-forge-preset="mirror">Palindromes</button>
+          </div>
+        </div>
+      </div>
+      <label class="filter-control forge-style-field hidden" id="forgePatternField">
+        <span class="filter-title">Custom pattern</span>
+        <input id="forgePattern" maxlength="12" placeholder="r?#" aria-describedby="forgePatternHelp">
+        <small id="forgePatternHelp">? letter · # digit · * any allowed character · @ vowel · % consonant · = repeat previous. Letters, digits and internal spaces can also be typed directly.</small>
+      </label>
+      <label class="filter-control forge-style-field hidden" id="forgeSeedField">
+        <span class="filter-title">Words to remix</span>
+        <input id="forgeSeed" maxlength="96" placeholder="ember frost">
+      </label>
+      <div class="forge-config-row">
+        <label class="filter-control forge-field"><span class="filter-title">Starts with</span><input id="forgeStarts" maxlength="12" placeholder="br"></label>
+        <label class="filter-control forge-field"><span class="filter-title">Ends with</span><input id="forgeEnds" maxlength="12" placeholder="x"></label>
+        <label class="filter-control forge-field forge-include"><span class="filter-title">Must include</span><input id="forgeInclude" maxlength="12" placeholder="ae"></label>
+        <label class="filter-control forge-field"><span class="filter-title">Avoid</span><input id="forgeAvoid" maxlength="36" placeholder="o0il1"></label>
+        <label class="filter-control forge-field forge-alphabet"><span class="filter-title">Allowed characters</span><input id="forgeAlphabet" maxlength="36" placeholder="Any"></label>
+        <label class="filter-control forge-field forge-rule"><span class="filter-title">Character rule</span><span class="select-wrap"><select id="forgeRule">
+          <option value="any">Any</option><option value="distinct">No repeats</option><option value="mixed">Letters + digits</option><option value="digits">Digits only</option>
+        </select></span></label>
+      </div>
+      <div class="forge-flags">
+        <label><input id="forgeNumbers" type="checkbox"> Allow digits</label>
+        <label><input id="forgeSpaces" type="checkbox"> Allow spaces</label>
+        <label title="Skip names already generated or shown"><input id="forgeFresh" type="checkbox" checked> Skip seen names</label>
+        <label title="Check names when they are generated"><input id="forgeAutoCheck" type="checkbox"> Auto-check</label>
+        <label title="Include RuneScape HiScores"><input id="forgeCheckRs" type="checkbox" checked> RS HiScores</label>
+        <label title="Hide names with player matches"><input id="forgeHideFound" type="checkbox" checked> Hide matches</label>
+        <label title="Hide Wise Old Man targets and possible holds"><input id="forgeHideWom" type="checkbox"> Hide WOM risks</label>
+      </div>
+      <div class="forge-utilities">
+        <label class="forge-import-label" for="forgeImport">Paste names</label>
+        <textarea id="forgeImport" rows="1" maxlength="1600" placeholder="Paste a list" title="Paste names separated by commas or new lines"></textarea>
+        <button id="forgeLoadNames" class="forge-secondary" type="button">Load</button>
+        <button id="clearChecks" class="forge-secondary" type="button">Clear checks</button>
+        <button id="forgeForget" class="forge-secondary" type="button" title="Reset generation history">Reset history</button>
+      </div>
+    </form>
+
+    <div class="forge-list">
+      <div class="forge-results-controls">
+        <input type="hidden" id="forgeView" value="batch">
+        <div class="forge-views" role="group" aria-label="Show names">
+          <button type="button" data-forge-view="batch" aria-pressed="true">Batch <span id="forgeBatchCount"></span></button>
+          <button type="button" data-forge-view="leads" aria-pressed="false">To verify <span id="forgeLeadCount"></span></button>
+          <button type="button" data-forge-view="saved" aria-pressed="false">Shortlist <span id="forgeSavedCount"></span></button>
+        </div>
+        <div class="forge-actions">
+          <label class="select-wrap forge-sort"><select id="forgeSort" aria-label="Sort results">
+            <option value="evidence">Best evidence</option><option value="batch">Batch order</option><option value="az">Name A–Z</option>
+          </select></label>
+          <button id="forgeCopyList" class="forge-secondary" type="button">Copy shown</button>
+          <button id="checkAll" class="forge-check-button" type="button">Check shown</button>
+        </div>
+      </div>
+      <div class="forge-status-line">
+        <span id="forgeResultSummary"></span>
+        <span id="forgeStatus" role="status"></span>
+      </div>
+      <div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
+    </div>
+
+    <dialog class="forge-dialog forge-detail-dialog" id="forgeDetailDialog" aria-labelledby="forgeDetailName">
+      <div class="forge-dialog-head">
+        <div><h3 id="forgeDetailName"></h3><p id="forgeDetailVerdict"></p></div>
+        <button id="forgeDetailClose" type="button" class="forge-close" aria-label="Close name details" autofocus>×</button>
+      </div>
+      <div class="forge-dialog-body">
+        <dl class="forge-evidence-list" id="forgeDetailEvidence"></dl>
+        <p class="forge-history-note" id="forgeDetailHistory"></p>
+        <p class="forge-check-note" id="forgeDetailVerify" hidden>Confirm on the <a href="https://secure.runescape.com/m=displaynames/name" target="_blank" rel="noopener noreferrer">official name-change page</a> or in-game.</p>
+        <label class="filter-control forge-manual" id="forgeDetailManualField" hidden>
+          <span class="filter-title">In-game result</span>
+          <span class="select-wrap"><select id="forgeDetailManual">
+            <option value="">Unverified</option><option value="available">Available</option><option value="taken">Unavailable</option>
+          </select></span>
+        </label>
+        <p class="forge-detail-feedback" id="forgeDetailFeedback" role="status"></p>
+      </div>
+      <div class="forge-dialog-actions">
+        <button id="forgeDetailSave" type="button" class="forge-secondary">Save</button>
+        <button id="forgeDetailCopy" type="button" class="forge-secondary">Copy name</button>
+        <button id="forgeDetailCheck" type="button" class="forge-check-button">Check name</button>
+      </div>
+    </dialog>
+  </section></main>
+<footer>Rune Name Forge · Data from Wise Old Man · Not affiliated with Jagex</footer>
+<script src="rs3-api.js"></script>
+<script src="app.js"></script>
+<script src="perf.js"></script>
+<script src="forge-generator.js"></script>
+<script src="forge.js"></script>
+<script>
+(() => {
+  const latestButton = document.getElementById('refreshLatest');
+  const rangeButton = document.getElementById('refresh');
+  const months = document.getElementById('months');
+
+  // Older saved preferences may still contain the removed "latest" option.
+  if (!months.value) {
+    months.value = '6';
+    savePrefs();
+  }
+
+  const baseProgress = refreshProgress;
+  refreshProgress = async function () {
+    await baseProgress();
+    if (latestButton) latestButton.disabled = loading;
+  };
+
+  fetchPage = async function (mode = 'range') {
+    if (loading) return;
+    loading = true;
+    rangeButton.disabled = true;
+    if (latestButton) latestButton.disabled = true;
+    $('error').classList.add('hidden');
+    try {
+      const isLatest = mode === 'latest';
+      const selectedMonths = Math.max(1, Math.min(120, Number(months.value) || 6));
+      const url = isLatest
+        ? '/api/sync?mode=latest'
+        : '/api/sync?mode=range&months=' + selectedMonths;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('Could not start cache update');
+      $('status').textContent = isLatest
+        ? 'Checking for latest WOM changes…'
+        : 'Updating the past ' + selectedMonths + ' month' + (selectedMonths === 1 ? '' : 's') + '…';
+      if (progressTimer) clearInterval(progressTimer);
+      progressTimer = setInterval(refreshProgress, 1500);
+      setTimeout(refreshProgress, 250);
+    } catch (e) {
+      loading = false;
+      rangeButton.disabled = false;
+      if (latestButton) latestButton.disabled = false;
+      $('error').textContent = e.message;
+      $('error').classList.remove('hidden');
+    }
+  };
+
+  rangeButton.onclick = () => fetchPage('range');
+  if (latestButton) latestButton.onclick = () => fetchPage('latest');
+})();
+</script>
+<script src="rs3-bridge.js"></script>
+</body></html>
