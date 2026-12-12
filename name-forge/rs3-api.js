@@ -5,7 +5,8 @@
  const DB='rs3-name-forge-device', STORE=['approved','pending','meta','dictionary'];
  let opening, active=null, stopRequested=false, controller=null, state={running:false,pages:0,added:0,total:0,pendingTotal:0,error:null,phase:null,offset:0,stopped:false};
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}};
+ const WORKER_ORIGIN='https://rs-tools.aiirik.workers.dev';
+ const read=()=>{try{const saved=JSON.parse(localStorage.getItem(key)||'{}');return {url:WORKER_ORIGIN,token:saved.url===WORKER_ORIGIN&&typeof saved.token==='string'?saved.token:''}}catch{return {url:WORKER_ORIGIN,token:''}}};
  function endpoint(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw Error('Enter the HTTPS Worker origin only.');return u.origin}
  const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
  const fail=(message,status=503)=>json({error:message},status);
@@ -127,8 +128,8 @@
    url.value=cfg.url||'';token.value=cfg.token||'';
    const report=(message,connected=false)=>{status.textContent=message;badge.textContent=connected?'Live connected':'Live offline';badge.dataset.connected=String(connected)};
    async function test(){if(!read().url||!read().token){report('Connect the Cloudflare Worker for live data. Saved history and local tools work offline.');return false}try{const r=await remote('/api/health');const d=await r.json();if(!r.ok||!d.ok||d.mode!=='device')throw Error(d.error||'Incorrect Worker endpoint.');report('Connected. Data stays on this device.',true);return true}catch(e){report(e.message);return false}}
-   $('forgeApiSave').onclick=async()=>{try{const next={url:endpoint(url.value.trim()),token:token.value.trim()};if(next.token.length<32)throw Error('Enter the private Worker token (32+ characters).');localStorage.setItem(key,JSON.stringify(next));await test()}catch(e){report(e.message)}};
-   $('forgeApiDisconnect').onclick=()=>{localStorage.removeItem(key);url.value='';token.value='';report('Disconnected. Saved data is retained.')};
+   $('forgeApiSave').onclick=async()=>{try{const next={url:WORKER_ORIGIN,token:token.value.trim()};if(next.token.length<32)throw Error('Enter the private Worker token (32+ characters).');localStorage.setItem(key,JSON.stringify(next));await test()}catch(e){report(e.message)}};
+   $('forgeApiDisconnect').onclick=()=>{localStorage.removeItem(key);url.value=WORKER_ORIGIN;token.value='';report('Disconnected. Saved data is retained.')};
    badge.onclick=()=>{openSettings();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message})};
    $('settingsButton').addEventListener('click',()=>void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message}));
    const run=fn=>async()=>{try{await fn();await stats()}catch(e){$('forgeStorageStatus').textContent=e.message||'Storage operation failed.'}};
