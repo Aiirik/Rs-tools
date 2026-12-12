@@ -447,3 +447,26 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q20-forge-frame{display:block;width:100%;height:calc(100dvh - 48px);min-height:420px;border:0;background:var(--rs3-bg);border-radius:8px}
 @media(max-width:1023px){.q20-forge-frame{height:calc(100dvh - 120px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:320px}}
 @media(max-height:480px){.q20-forge-frame{min-height:240px}}
+
+/* Unified compact navigation rail and native mobile scrolling. */
+#root>div.compact-mode>div:first-child.fixed.w-16{width:64px;background:var(--ui-nav)!important;border-color:var(--rs3-border)!important;box-sizing:border-box;padding:14px 8px;gap:0}
+#root .compact-mode>div:first-child.fixed>div:first-child{margin:0 0 18px}
+#root .compact-mode>div:first-child.fixed nav{display:flex;flex-direction:column;align-items:center;width:100%;gap:7px;min-height:0}
+#root .compact-mode>div:first-child.fixed nav button{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0!important;border:1px solid transparent;border-radius:9px;color:var(--ui-muted);background:transparent}
+#root .compact-mode>div:first-child.fixed nav button svg{width:20px;height:20px}
+#root .compact-mode>div:first-child.fixed nav button:hover{background:var(--ui-hover);color:var(--rs3-text)}
+#root .compact-mode>div:first-child.fixed nav button.bg-rs3-gold{background:var(--ui-hover)!important;color:var(--ui-accent)!important;border-color:color-mix(in srgb,var(--ui-accent) 40%,transparent)}
+#root .compact-mode>div:first-child.fixed nav button>div.absolute{display:none}
+#root .compact-mode>div:first-child.fixed nav button:last-child{margin-top:auto!important}
+#root .compact-mode>div:first-child.fixed nav button:nth-child(5){margin-top:10px!important}
+@media(max-width:1023px){
+ #root>div.compact-mode>div:first-child.fixed.w-16{position:sticky;top:env(safe-area-inset-top,0px);height:calc(100svh - env(safe-area-inset-top,0px));max-height:none;overflow-y:auto;scrollbar-width:none;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));flex-shrink:0}
+ #root .compact-mode>div:first-child.fixed nav{flex:1 0 auto}
+ #root main.flex-1{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ .q20-forge-frame{height:500px;min-height:0!important;overflow:hidden;border-radius:0}
+}
+@media(max-width:639px){
+ #root>div.compact-mode>div:first-child.fixed.w-16{width:52px;padding-inline:4px}
+ #root .compact-mode>div:first-child.fixed nav button{width:40px;height:42px;min-height:42px}
+ #root .compact-mode>div:first-child.fixed nav{gap:5px}
+}
