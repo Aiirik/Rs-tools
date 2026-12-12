@@ -38,12 +38,30 @@
    catch(e){if(init.signal?.aborted)throw e;return fail('Worker unavailable or request timed out. Check connection settings.')}
    finally{clearTimeout(timer);init.signal?.removeEventListener('abort',cancel)}
  }
+ // Direct public WOM reads use the browser's normal network path, not account credentials.
+ let directUnavailable=false;
+ async function womPage(offset,status){
+   const query=new URLSearchParams({status,offset:String(offset),limit:'50'});
+   if(!directUnavailable){
+     try{
+       const r=await original('https://api.wiseoldman.net/v2/names?'+query,{mode:'cors',credentials:'omit',redirect:'error',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(25000)])});
+       if(r.status===429){
+         const raw=r.headers.get('Retry-After'),n=Number(raw),d=Date.parse(raw);
+         const wait=raw&&Number.isFinite(n)?n*1000:Number.isFinite(d)?d-Date.now():60000;
+         return json({source:'upstream',retryAfterMs:Math.max(1000,wait)},429);
+       }
+       if(r.ok)return r;
+       return json({error:'Direct Wise Old Man request failed (HTTP '+r.status+').'},r.status);
+     }catch(e){if(controller.signal.aborted)throw e;directUnavailable=true}
+   }
+   return remote('/api/wom/page?'+query,{signal:controller.signal});
+ }
  let lastWom=0;
  async function pause(ms){const end=Date.now()+ms;while(!stopRequested&&Date.now()<end)await sleep(Math.min(500,end-Date.now()));if(stopRequested)throw Error('Stopped')}
  async function page(offset,status,renew){
    for(let attempt=0;attempt<4;attempt++){
      await renew();await pause(Math.max(0,lastWom+3500-Date.now()));if(stopRequested)throw Error('Stopped');
-     lastWom=Date.now();const r=await remote('/api/wom/page?'+new URLSearchParams({status,offset:String(offset)}),{signal:controller.signal});
+     lastWom=Date.now();const r=await womPage(offset,status);
      const data=await r.json().catch(()=>null);
      if(r.ok&&Array.isArray(data)&&data.length<=50)return data;
      if(r.status===429){const wait=Math.max(1000,Number(data?.retryAfterMs)||60000);if(wait>60000||attempt===3)throw Error((data?.source==='local'?'Request cooldown':'Wise Old Man rate limit')+'. Retry after '+new Date(Date.now()+wait).toLocaleString()+'; saved pages are retained.');state.retrying=true;await pause(wait+150);continue}
@@ -81,7 +99,7 @@
  function start(mode,months){
    if(active)return fail('An update is already running.',409);
    const cfg=read();if(!cfg.url||!cfg.token)return fail('Sign in with Google in Settings to enable live name tools.');
-   stopRequested=false;controller=new AbortController();
+   stopRequested=false;directUnavailable=false;controller=new AbortController();
    state={running:true,pages:0,added:0,total:0,pendingTotal:0,error:null,phase:mode,offset:0,stopped:false,retrying:false};
    active=lock(renew=>sync(mode,months,renew)).catch(e=>{if(!stopRequested)state.error=e.message||'Cache update failed.'}).finally(()=>{state.stopped=stopRequested;state.running=false;active=null;controller=null;stopRequested=false});
    return json({ok:true,started:true,mode},202);
