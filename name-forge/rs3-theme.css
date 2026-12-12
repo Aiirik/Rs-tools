@@ -50,3 +50,61 @@ html.native-mobile main{height:auto!important;min-height:0!important;max-height:
 html.native-mobile .tabpanel.active{height:auto!important;max-height:none!important;overflow:visible!important}
 html.native-mobile footer{padding:8px 4px 12px!important}
 html.native-mobile .settings-panel{position:fixed!important;top:0!important;bottom:auto!important;height:min(100%,650px)!important;max-height:650px!important;overflow-y:auto!important}
+
+/* Compact responsive layout for the embedded name workspace. */
+html.embedded #changes{margin-top:4px}
+html.embedded #changes .summary{gap:8px;align-items:center;padding:7px 0;font-size:11px}
+html.embedded #changes #count{text-align:right}
+html.embedded #changes .results{gap:5px}
+@media(min-width:640px){
+ html.embedded #changes .panel-head{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ html.embedded #changes .panel-head h2{font-size:18px}
+ html.embedded #changes .cache-actions{display:flex;align-items:flex-end;gap:6px;width:auto}
+ html.embedded #changes .cache-range-control{min-width:120px!important;width:132px}
+ html.embedded #changes .cache-actions button{font-size:11px;padding:0 9px;height:34px;white-space:nowrap;margin:0}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .change-tools-row{grid-template-columns:minmax(180px,1fr) minmax(105px,.55fr) minmax(0,1.7fr)!important;gap:7px;margin:10px 0 7px;align-items:end}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .change-quick-search{grid-column:auto}
+ html.embedded #changes .change-mode-switch{height:36px;padding:3px;gap:3px}
+ html.embedded #changes .change-mode{padding:3px 5px}
+ html.embedded #changes .change-mode strong{font-size:10px}
+ html.embedded #changes .change-mode span{font-size:8px}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .search-input-row{display:flex;gap:5px}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .exact-match-toggle{width:auto;min-width:70px;padding:0 5px;gap:3px}
+ html.embedded #changes .exact-toggle-copy small{display:none}
+ html.embedded #changes .exact-toggle-copy strong{font-size:9px}
+ html.embedded #changes .search-icon{width:24px}
+ html.embedded #changes .filter-shell{margin:6px 0 8px;padding:8px}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .filter-primary{grid-template-columns:100px minmax(0,1fr) minmax(0,1fr)}
+ html.embedded body:not(.filter-sidepanel-ui).recent-mode #changes .filter-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .filter-secondary{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:7px}
+ html.embedded #changes .option-card{min-height:36px;padding:4px 5px;gap:3px}
+ html.embedded #changes .option-card strong{font-size:9px}
+ html.embedded #changes .option-card .switch{flex-basis:34px;transform:scale(.76);transform-origin:right center}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .results .row{grid-template-columns:30px minmax(0,1fr) 14px minmax(0,1.3fr) 78px 82px 52px;gap:6px;padding:6px 8px;min-height:46px}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .results .row>*{grid-column:auto}
+ html.embedded #changes .results .watch-btn{width:30px;height:30px}
+ html.embedded #changes .results .old{font-size:13px;overflow-wrap:anywhere}
+ html.embedded #changes .results .new{font-size:11px;gap:3px;flex-wrap:wrap}
+ html.embedded #changes .results .new .name-status-pill{margin-left:auto;font-size:7px;padding:1px 4px}
+ html.embedded #changes .results .result-history-btn{height:27px;font-size:9px;padding:0 4px;justify-self:stretch;background:var(--panel2);color:var(--muted);border-color:var(--line)}
+ html.embedded #changes .results .date,html.embedded #changes .results .age{font-size:10px;line-height:1.2}
+ html.embedded #changes .results .result-date-time{font-size:9px}
+}
+@media(min-width:640px) and (max-width:740px){
+ html.embedded body:not(.filter-sidepanel-ui) #changes .change-tools-row{grid-template-columns:1fr 120px!important}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .change-quick-search{grid-column:1/-1}
+}
+@media(max-width:639px){
+ html.embedded #changes .panel-head{gap:7px}
+ html.embedded #changes .cache-actions{gap:5px}
+ html.embedded #changes .cache-actions button{font-size:11px;padding:7px 9px;margin:0}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .filter-secondary{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ html.embedded #changes .option-card{min-height:36px;padding:5px 7px}
+ html.embedded #changes .results .row{grid-template-columns:30px minmax(0,1fr) 16px minmax(0,1fr);gap:5px;padding:7px 8px}
+ html.embedded #changes .results .row .result-history-btn{grid-column:2;grid-row:2;justify-self:start;font-size:9px;height:24px;padding:0 5px}
+ html.embedded #changes .results .row .date{grid-column:4;grid-row:2;font-size:10px;white-space:normal}
+ html.embedded #changes .results .row .age{grid-column:4;font-size:10px}
+ html.embedded #changes .results .old{font-size:13px;overflow-wrap:anywhere}
+ html.embedded #changes .results .new{font-size:11px;flex-wrap:wrap;gap:3px}
+ html.embedded #changes .results .watch-btn{width:30px;height:30px}
+}
