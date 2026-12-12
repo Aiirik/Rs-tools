@@ -30,5 +30,8 @@
   "keep_vars": true,
   "compatibility_flags": [
     "fetch_redirect_error"
-  ]
+  ],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "495822503768-8ja8u3um01htj599fc25u56qsbl5ceav.apps.googleusercontent.com"
+  }
 }
