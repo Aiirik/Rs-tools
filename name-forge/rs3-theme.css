@@ -108,3 +108,9 @@ html.embedded #changes .results{gap:5px}
  html.embedded #changes .results .new{font-size:11px;flex-wrap:wrap;gap:3px}
  html.embedded #changes .results .watch-btn{width:30px;height:30px}
 }
+
+/* Global account status replaces the embedded duplicate. Keep local options accessible in the content area. */
+html.embedded .topbar{display:none!important}
+html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:100dvh!important;max-height:100dvh!important}
+html.embedded.native-mobile .pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}
+html.embedded #nameToolOptions{font-size:11px;margin:0 0 4px auto;padding:4px 8px;display:block;color:var(--muted);background:var(--panel2);border:1px solid var(--line)}
