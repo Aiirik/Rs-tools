@@ -4,20 +4,20 @@
   const keys=["bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1"], origin='https://rs-tools.aiirik.workers.dev', connection='runeNameForge.workerConnection.v1', baselineKey='rs-tools-sync-baseline-v1', backupKey='rs-tools-sync-local-backup-v1';
   let running=false, loaded=false, message='', lastToken='', pendingReload=false;
   const readJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
-  const token=()=>{const c=readJSON(connection,{});return c.url===origin&&typeof c.token==='string'&&c.token.length>=32?c.token:''};
+  const token=()=>window.RS3Account?.token()||'';
   const current=k=>localStorage.getItem(k);
   const snapshot=()=>Object.fromEntries(keys.map(k=>[k,current(k)]));
   const publish=m=>{message=m;window.dispatchEvent(new CustomEvent('rs-tools-sync-status',{detail:m}));};
   async function api(t,changes){
-    const r=await fetch(origin+'/api/personal-sync',{method:changes?'POST':'GET',headers:{Authorization:'Bearer '+t,...(changes?{'Content-Type':'application/json'}:{})},...(changes?{body:JSON.stringify({changes})}:{}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
+    const r=await fetch(origin+'/api/personal-sync',{method:changes?'POST':'GET',headers:{Authorization:'Bearer '+t,...(changes?{'Content-Type':'application/json'}:{})},...(changes?{body:JSON.stringify({changes})}:{}),credentials:'omit',cache:'no-store',redirect:'follow',signal:AbortSignal.timeout(8000)});
     const d=await r.json().catch(()=>({}));if(!r.ok||!d.entries)throw Error(d.error||'Cloud sync unavailable (HTTP '+r.status+')');return d;
   }
   async function sync(allowApply=true){
-    const t=token();if(!t){publish('Connect Live to enable device sync.');return false}
+    const t=token();if(!t){publish('Sign in with Google to enable device sync.');return false}
     if(running)return false;running=true;
     try{
       if(t!==lastToken){lastToken=t}
-      const base=readJSON(baselineKey,{}),before=snapshot(),remote=(await api(t)).entries,changes={},apply={},conflicts=[];
+      const base=readJSON(baselineKey+'-'+window.RS3Account.session().sub,{}),before=snapshot(),remote=(await api(t)).entries,changes={},apply={},conflicts=[];
       for(const k of keys){
         const local=before[k],cloud=remote[k],known=base[k];
         if(!known){
@@ -49,7 +49,7 @@
         base[k]=v;
       }
       for(const [k,v] of Object.entries(sent.entries))if(v&&!sent.conflicts?.includes(k))base[k]=v;
-      localStorage.setItem(baselineKey,JSON.stringify(base));
+      localStorage.setItem(baselineKey+'-'+window.RS3Account.session().sub,JSON.stringify(base));
       publish(sent.conflicts?.length?'Cloud sync conflict; retrying on next sync.':'Cloud synced · '+new Date().toLocaleTimeString());
       if(changed&&loaded)pendingReload=true;
       return changed;
