@@ -12,7 +12,7 @@
     const r=await fetch(origin+'/api/personal-sync',{method:changes?'POST':'GET',headers:{Authorization:'Bearer '+t,...(changes?{'Content-Type':'application/json'}:{})},...(changes?{body:JSON.stringify({changes})}:{}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)});
     const d=await r.json().catch(()=>({}));if(!r.ok||!d.entries)throw Error(d.error||'Cloud sync unavailable (HTTP '+r.status+')');return d;
   }
-  async function sync(){
+  async function sync(allowApply=true){
     const t=token();if(!t){publish('Connect Live to enable device sync.');return false}
     if(running)return false;running=true;
     try{
@@ -31,6 +31,7 @@
         if(dirty&&!newer){changes[k]={rev:known.rev,value:local};continue}
         if(cloud)apply[k]=cloud;
       }
+      if(conflicts.length&&!allowApply){publish('Cloud changes available; reopen the page to synchronize.');return false}
       if(conflicts.length){
         const useCloud=window.confirm('RS3 Tools found different saved data on this device and in the cloud. Press OK to use cloud data for the '+conflicts.length+' conflicting setting(s), or Cancel to keep this device\'s data and upload it. A local backup is saved first.');
         const backup=readJSON(backupKey,{});for(const k of conflicts)backup[k]=before[k];localStorage.setItem(backupKey,JSON.stringify(backup));
@@ -43,7 +44,7 @@
       if(token()!==t)return false;
       let changed=false;
       for(const [k,v] of Object.entries(apply)){
-        if(current(k)!==before[k])continue;
+        if(current(k)!==before[k]||(!allowApply&&current(k)!==v.value))continue;
         if(current(k)!==v.value){if(v.value===null)localStorage.removeItem(k);else localStorage.setItem(k,v.value);changed=true}
         base[k]=v;
       }
@@ -55,11 +56,11 @@
     }catch(e){publish('Sync: '+(e.message||'Unavailable'));return false}
     finally{running=false}
   }
-  window.RS3Sync={sync,status:()=>message,markLoaded:()=>{loaded=true}};
+  window.RS3Sync={sync,status:()=>message,markLoaded:()=>{loaded=true},refresh:()=>refresh()};
   // Existing app state is rehydrated only after a reload; do not reload during editing.
   const refresh=async()=>{await sync();if(pendingReload&&document.visibilityState==='visible'){pendingReload=false;location.reload()}};
   window.addEventListener('focus',()=>{if(loaded)void refresh()});
   document.addEventListener('visibilitychange',()=>{if(loaded&&document.visibilityState==='visible')void refresh()});
   window.addEventListener('storage',e=>{if(e.key===connection&&loaded)void refresh()});
-  setInterval(()=>{if(loaded&&document.visibilityState==='visible')void sync()},20000);
+  setInterval(()=>{if(loaded&&document.visibilityState==='visible')void sync(false)},20000);
 })();
