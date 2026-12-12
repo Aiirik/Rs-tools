@@ -20,7 +20,7 @@
     }catch(e){notice=e.message;renderAll()}
   }
   async function logout(){
-    const s=session();if(s)await request('/api/auth/logout',{},s.token).catch(()=>{});
+    const s=session();if(s){await window.RS3Sync?.sync(false);await request('/api/auth/logout',{},s.token).catch(()=>{});}
     localStorage.removeItem(key);window.google?.accounts?.id?.disableAutoSelect();location.reload();
   }
   let script;
@@ -39,7 +39,17 @@
   }
   function renderAll(){document.querySelectorAll('[data-rs-google-account]').forEach(el=>{el.replaceChildren();delete el.dataset.accountMounted;void mount(el)})}
   window.RS3Account={session,token:()=>session()?.token||'',mount,logout,config:getConfig};
+  function updateBadge(){
+    const b=document.getElementById('rs-global-account');if(!b)return;
+    const signed=!!session(),status=window.RS3Sync?.status()||'',live=signed&&status.startsWith('Cloud synced');
+    const label=!signed?'Sign in with Google':live?'Live connected':status.startsWith('Sync:')?'Sync unavailable':'Signed in · syncing';
+    if(b.textContent!==label)b.textContent=label;
+    b.dataset.connected=String(live);b.title=status||'Manage Google account';b.setAttribute('aria-label',label+' — account settings');
+  }
+  window.addEventListener('rs-tools-sync-status',updateBadge);
+  window.addEventListener('storage',updateBadge);
   function scan(){
+    updateBadge();
     const headings=[...document.querySelectorAll('#root h2')];const settings=headings.find(e=>e.textContent.trim()==='Settings');
     if(settings&&!settings.parentElement.querySelector('[data-rs-google-account]')){
       const card=document.createElement('section');card.className='bg-rs3-panel rounded-lg p-6';const h=document.createElement('h3');h.className='text-lg font-semibold';h.textContent='Google account';const box=document.createElement('div');box.dataset.rsGoogleAccount='';card.append(h,box);settings.after(card);void mount(box);
