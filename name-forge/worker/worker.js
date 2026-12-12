@@ -11,17 +11,51 @@ const retryMs = value => {
 };
 const json = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const error = (message,status=502,extra={}) => json({error:message,...extra},status);
-async function authorized(request,env) {
-  if (typeof env.FORGE_API_TOKEN !== 'string' || env.FORGE_API_TOKEN.length < 32) return false;
-  const enc = new TextEncoder();
-  const [a,b] = await Promise.all([request.headers.get('Authorization')||'', 'Bearer '+env.FORGE_API_TOKEN].map(v=>crypto.subtle.digest('SHA-256',enc.encode(v))));
-  const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
+let jwks, jwksUntil=0;
+const decode64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+async function googleIdentity(token,env){
+  if(!env.GOOGLE_CLIENT_ID||typeof token!=='string'||token.length>10000)return null;
+  try{
+    const parts=token.split('.');if(parts.length!==3)return null;
+    const [h,p,s]=parts,header=JSON.parse(new TextDecoder().decode(decode64(h))),claims=JSON.parse(new TextDecoder().decode(decode64(p))),now=Date.now()/1000;
+    if(header.alg!=='RS256'||!header.kid||!['accounts.google.com','https://accounts.google.com'].includes(claims.iss)||claims.aud!==env.GOOGLE_CLIENT_ID||!Number.isFinite(claims.exp)||claims.exp<=now||!Number.isFinite(claims.iat)||claims.iat>now+60||typeof claims.sub!=='string'||!/^[0-9]{1,40}$/.test(claims.sub))return null;
+    if(!jwks||jwksUntil<Date.now()||!jwks.some(k=>k.kid===header.kid)){
+      const r=await fetch('https://www.googleapis.com/oauth2/v3/certs',{signal:AbortSignal.timeout(5000)});if(!r.ok)return null;
+      jwks=(await r.json()).keys;jwksUntil=Date.now()+3600000;
+    }
+    const key=jwks.find(k=>k.kid===header.kid&&k.kty==='RSA');if(!key)return null;
+    const imported=await crypto.subtle.importKey('jwk',key,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+    if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',imported,decode64(s),new TextEncoder().encode(h+'.'+p)))return null;
+    return claims.sub;
+  }catch{return null}
 }
-
+async function authorized(request,env){
+  const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');
+  if(env.GOOGLE_CLIENT_ID){
+    if(!/^[a-f0-9]{64}$/.test(token))return null;
+    const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('google-sessions-v1'));
+    const r=await stub.fetch('https://internal/session/'+token);if(!r.ok)return null;return (await r.json()).sub;
+  }
+  if(typeof env.FORGE_API_TOKEN!=='string'||env.FORGE_API_TOKEN.length<32)return null;
+  const enc=new TextEncoder();const [a,b]=await Promise.all([token,env.FORGE_API_TOKEN].map(v=>crypto.subtle.digest('SHA-256',enc.encode(v))));
+  const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0?'legacy':null;
+}
 // Rate gate and authenticated personal settings sync use separate object instances.
 export class RateGate {
   constructor(state){this.storage=state.storage}
   async fetch(request){
+    const path=new URL(request.url).pathname;
+    if(path.startsWith('/session/')){
+      const token=path.slice(9);if(!/^[a-f0-9]{64}$/.test(token))return error('Invalid session',400);
+      const k='session:'+token;
+      if(request.method==='POST'){const data=await request.json();await this.storage.put(k,data);return json({ok:true})}
+      if(request.method==='DELETE'){await this.storage.delete(k);return json({ok:true})}
+      const data=await this.storage.get(k);if(!data||data.expires<=Date.now()){if(data)await this.storage.delete(k);return error('Session expired',401)}return json({sub:data.sub});
+    }
+    if(path.startsWith('/page/')){
+      const k='page:'+path.slice(6);if(request.method==='POST'){await this.storage.put(k,await request.json());return json({ok:true})}
+      const data=await this.storage.get(k);return data?json(data):error('Not cached',404);
+    }
     if(new URL(request.url).pathname==='/sync'){
       if(request.method==='GET'){
         const rows=await this.storage.list({prefix:'sync:'});
@@ -81,11 +115,11 @@ async function definition(env,word){
   if(first.r?.status===404&&second.r?.status===404)return error('No definition found',404);
   return error('Definition lookup unavailable');
 }
-async function route(request,env){
+async function route(request,env,identity){
   const u=new URL(request.url),q=u.searchParams,path=u.pathname;
   if(path==='/api/personal-sync'){
     if(request.method==='POST'&&Number(request.headers.get('Content-Length')||0)>1500000)return error('Sync request too large',413);
-    const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('personal-sync-v1'));
+    const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName(identity==='legacy'?'personal-sync-v1':'google-user:'+identity));
     return stub.fetch('https://rate-gate.internal/sync',{method:request.method,...(request.method==='POST'?{body:request.body}: {})});
   }
   if(path==='/api/health')return json({ok:true,mode:'device',version:1});
@@ -102,6 +136,14 @@ async function route(request,env){
   else if(path==='/api/definition'){word=(q.get('word')||'').toLowerCase().trim();if(!/^[a-z-]{1,40}$/.test(word))return error('Invalid dictionary word',400);group='words'}
   else if(path==='/api/dictionary'){group='dictionary';target='https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt'}
   else return error('Unknown API route',404);
+  let shared,cacheKey,cached;
+  if(path==='/api/wom/page'){
+    shared=env.RATE_GATE.get(env.RATE_GATE.idFromName('shared-wom-pages-v1'));
+    cacheKey='https://internal/page/'+q.get('status')+'/'+q.get('offset');
+    const hit=await shared.fetch(cacheKey);if(hit.ok)cached=await hit.json();
+    // Offset pages shift as new records arrive. Use a short common refresh window.
+    if(cached&&Date.now()-cached.at<3600000)return json(cached.data);
+  }
   const reserved=await gate(env,group);if(!reserved.ok)return reserved;
   if(path==='/api/forge/words'){try{return json(await loadOnlineWords(length,env.DATAMUSE_API_KEY))}catch{return error('Online word sources unavailable')}}
   if(path==='/api/definition')return definition(env,word);
@@ -117,6 +159,7 @@ async function route(request,env){
   const data=await r.json().catch(()=>null);
   if(path==='/api/wom/page'){
     if(!r.ok||!Array.isArray(data)||data.length>50)return error('Wise Old Man returned an invalid response (HTTP '+r.status+').',502,{upstreamStatus:r.status});
+    if(shared)await shared.fetch(cacheKey,{method:'POST',body:JSON.stringify({at:Date.now(),data})});
     return json(data);
   }
   const isWom=source==='wom',normalized=canonical(isWom?data?.username:data?.name);
@@ -134,10 +177,32 @@ export default {
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   let response;
   try{
-    if(request.method!=='GET'&&!(request.method==='POST'&&new URL(request.url).pathname==='/api/personal-sync'))response=error('Method not allowed',405);
-    else if(!env.FORGE_API_TOKEN||env.FORGE_API_TOKEN.length<32)response=error('Worker secret FORGE_API_TOKEN is not configured.',503);
-    else if(!await authorized(request,env))response=error('Invalid API token',401);
-    else response=await route(request,env);
+    const path=new URL(request.url).pathname;
+    if(path==='/api/auth/config'&&request.method==='GET')response=json({clientId:env.GOOGLE_CLIENT_ID||null});
+    else if(path==='/api/auth/google'&&request.method==='POST'){
+      if(!env.GOOGLE_CLIENT_ID)response=error('Google sign-in is not configured',503);
+      else if(Number(request.headers.get('Content-Length')||0)>12000)response=error('Request too large',413);
+      else {
+        const raw=await request.text();const credential=raw.length<=12000?JSON.parse(raw).credential:null;
+        const sub=await googleIdentity(credential,env);
+        if(!sub)response=error('Google identity could not be verified',401);
+        else{
+          const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+          const expires=Date.now()+30*86400000;
+          const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('google-sessions-v1'));
+          await stub.fetch('https://internal/session/'+token,{method:'POST',body:JSON.stringify({sub,expires})});
+          response=json({token,sub,expires});
+        }
+      }
+    }
+    else if(path==='/api/auth/logout'&&request.method==='POST'){
+      const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');
+      if(!/^[a-f0-9]{64}$/.test(token))response=error('Invalid session',401);
+      else {const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('google-sessions-v1'));response=await stub.fetch('https://internal/session/'+token,{method:'DELETE'})}
+    }
+    else if(request.method!=='GET'&&!(request.method==='POST'&&new URL(request.url).pathname==='/api/personal-sync'))response=error('Method not allowed',405);
+    else if(!env.GOOGLE_CLIENT_ID&&(!env.FORGE_API_TOKEN||env.FORGE_API_TOKEN.length<32))response=error('Google sign-in is not configured.',503);
+    else {const identity=await authorized(request,env);response=identity?await route(request,env,identity):error('Sign in to continue',401)}
   }catch(e){console.error('Worker request failed',new URL(request.url).pathname,e?.name,e?.message);response=error(e?.name==='TimeoutError'?'Upstream request timed out':'External service unavailable')}
   const headers=new Headers(response.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);
   return new Response(response.body,{status:response.status,headers});
