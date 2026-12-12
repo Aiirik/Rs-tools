@@ -1,5 +1,6 @@
 import { loadOnlineWords } from './online-words.js';
 
+const SYNC_KEYS = new Set(["bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1"]);
 const ORIGIN = 'https://aiirik.github.io';
 const UA = 'RuneNameForge/3.0 personal-use (https://github.com/Aiirik/Rs-tools)';
 const allowedName = /^[a-z0-9]+(?:[ _-][a-z0-9]+)*$/i;
@@ -17,11 +18,32 @@ async function authorized(request,env) {
   const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
 }
 
-// One global gate across all devices and Worker locations. Only request timestamps
-// and cooldowns are persisted; no name searches, watchlists or history are stored.
+// Rate gate and authenticated personal settings sync use separate object instances.
 export class RateGate {
   constructor(state){this.storage=state.storage}
   async fetch(request){
+    if(new URL(request.url).pathname==='/sync'){
+      if(request.method==='GET'){
+        const rows=await this.storage.list({prefix:'sync:'});
+        return json({entries:Object.fromEntries([...rows].map(([k,v])=>[k.slice(5),v]))});
+      }
+      const body=await request.text();if(body.length>1500000)return error('Sync request too large',413);
+      let changes;try{changes=JSON.parse(body).changes}catch{return error('Invalid sync request',400)}
+      if(!changes||typeof changes!=='object'||Array.isArray(changes)||Object.keys(changes).length>SYNC_KEYS.size)return error('Invalid sync changes',400);
+      for(const [k,v] of Object.entries(changes)){
+        if(!SYNC_KEYS.has(k)||!v||!Number.isSafeInteger(v.rev)||v.rev<0||(v.value!==null&&(typeof v.value!=='string'||new TextEncoder().encode(v.value).length>120000)))return error('Invalid or oversized sync entry',400);
+        if(v.value!==null){try{JSON.parse(v.value)}catch{return error('Invalid saved data',400)}}
+      }
+      return this.storage.transaction(async txn=>{
+        const entries={},conflicts=[];
+        for(const [k,v] of Object.entries(changes)){
+          const old=await txn.get('sync:'+k);
+          if((old?.rev||0)!==v.rev){conflicts.push(k);entries[k]=old;continue}
+          const next={rev:v.rev+1,value:v.value};await txn.put('sync:'+k,next);entries[k]=next;
+        }
+        return json({entries,conflicts});
+      });
+    }
     const {group,wait}=await request.json();
     if(!['wom','jagex','words','dictionary'].includes(group))return error('Invalid rate group',400);
     const limits={wom:[3400,450],jagex:[500,3600],words:[250,600],dictionary:[1000,60]};
@@ -58,6 +80,11 @@ async function definition(env,word){
 }
 async function route(request,env){
   const u=new URL(request.url),q=u.searchParams,path=u.pathname;
+  if(path==='/api/personal-sync'){
+    if(request.method==='POST'&&Number(request.headers.get('Content-Length')||0)>1500000)return error('Sync request too large',413);
+    const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('personal-sync-v1'));
+    return stub.fetch('https://rate-gate.internal/sync',{method:request.method,...(request.method==='POST'?{body:request.body}: {})});
+  }
   if(path==='/api/health')return json({ok:true,mode:'device',version:1});
   let group,target,name,source,game,length,word;
   if(path==='/api/wom/page'){
@@ -99,11 +126,11 @@ export default {
  async fetch(request,env){
   const origin=request.headers.get('Origin');
   if(origin&&origin!==ORIGIN)return error('Origin not allowed',403);
-  const cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Vary':'Origin','Cache-Control':'no-store'};
+  const cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Vary':'Origin','Cache-Control':'no-store'};
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   let response;
   try{
-    if(request.method!=='GET')response=error('Method not allowed',405);
+    if(request.method!=='GET'&&!(request.method==='POST'&&new URL(request.url).pathname==='/api/personal-sync'))response=error('Method not allowed',405);
     else if(!env.FORGE_API_TOKEN||env.FORGE_API_TOKEN.length<32)response=error('Worker secret FORGE_API_TOKEN is not configured.',503);
     else if(!await authorized(request,env))response=error('Invalid API token',401);
     else response=await route(request,env);
