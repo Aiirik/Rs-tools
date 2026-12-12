@@ -6,7 +6,7 @@ RS3 Tools remains on GitHub Pages. No home server, local launcher, Docker, paid 
 
 1. Open https://dash.cloudflare.com/ and choose Workers & Pages > Create application > Import a repository (GitHub).
 2. Authorize access to Aiirik/Rs-tools only. Select main as production branch.
-3. Set Worker name **rs3-name-forge**, root directory **name-forge/worker**, build command blank, deploy command **npx wrangler deploy**. Disable non-production previews if offered. The committed wrangler.json includes the SQLite-backed rate gate binding and migration. Keep the Workers Free plan. If asked for a build watch path, use name-forge/worker/**.
+3. Set Worker name **rs-tools**, root directory **name-forge/worker**, build command blank, deploy command **npx wrangler deploy**. Disable non-production previews if offered. The committed wrangler.json includes the SQLite-backed rate gate binding and migration. Keep the Workers Free plan. If asked for a build watch path, use name-forge/worker/**.
 4. Deploy. Open the Worker > Settings > Variables and Secrets. Add a runtime **Secret** named **FORGE_API_TOKEN**, value a randomly generated password of 32 or more characters. Use a password manager; do not commit or share the secret. Deploy the change if prompted. Optional future runtime secret DATAMUSE_API_KEY if the provider requires one.
 5. Copy the HTTPS workers.dev URL. Open https://aiirik.github.io/Rs-tools/#name-forge, open the name tool gear / Live offline badge, paste Worker address and the same private access key, then Connect. Repeat on your other devices. Do not paste a Cloudflare account API token.
 6. Open Previous Names, choose a small cache range first, and click Update WOM cache. Test a known player in Name Forge before using bulk checks.
