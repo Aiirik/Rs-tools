@@ -27,14 +27,14 @@
   function loadGoogle(){return script||(script=new Promise((resolve,reject)=>{if(window.google?.accounts?.id){resolve();return}const el=document.createElement('script');el.src='https://accounts.google.com/gsi/client';el.async=true;el.onload=resolve;el.onerror=()=>reject(Error('Google sign-in could not load'));document.head.append(el)}))}
   async function mount(el){
     if(!el||el.dataset.accountMounted)return;el.dataset.accountMounted='1';
-    const status=document.createElement('p');status.style.cssText='font-size:13px;opacity:.85;margin:8px 0';el.append(status);
+    const status=document.createElement('p');status.className='rs-account-description';el.append(status);
     try{
       const cfg=await getConfig();
       if(!cfg.clientId){status.textContent='Google sign-in is awaiting administrator setup.';return}
       if(session()){status.textContent='Signed in with Google. '+(notice||'Your saved data can sync across devices.');const b=document.createElement('button');b.type='button';b.textContent='Sign out';b.className='rs-account-action';b.onclick=logout;el.append(b);return}
       status.textContent=notice||'Sign in to sync your saved data and access live name tools.';
       await loadGoogle();if(!initialized){google.accounts.id.initialize({client_id:cfg.clientId,callback:accept,auto_select:false});initialized=true}
-      const holder=document.createElement('div');el.append(holder);google.accounts.id.renderButton(holder,{theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});
+      const holder=document.createElement('div');holder.className='rs-account-login';el.append(holder);google.accounts.id.renderButton(holder,{theme:'outline',size:'large',text:'signin_with',shape:'rectangular'});
     }catch(e){status.textContent=e.message}
   }
   function renderAll(){document.querySelectorAll('[data-rs-google-account]').forEach(el=>{el.replaceChildren();delete el.dataset.accountMounted;void mount(el)})}
@@ -52,7 +52,7 @@
     updateBadge();
     const headings=[...document.querySelectorAll('#root h2')];const settings=headings.find(e=>e.textContent.trim()==='Settings');
     if(settings&&!settings.parentElement.querySelector('[data-rs-google-account]')){
-      const card=document.createElement('section');card.className='bg-rs3-panel rounded-lg p-6';const h=document.createElement('h3');h.className='text-lg font-semibold';h.textContent='Google account';const box=document.createElement('div');box.dataset.rsGoogleAccount='';card.append(h,box);settings.after(card);void mount(box);
+      const card=document.createElement('section');card.className='bg-rs3-panel rounded-lg rs-account-card';const h=document.createElement('h3');h.className='text-lg font-semibold';h.textContent='Google account';const box=document.createElement('div');box.dataset.rsGoogleAccount='';card.append(h,box);settings.after(card);void mount(box);
     }
   }
   window.addEventListener('DOMContentLoaded',()=>{const root=document.getElementById('root');if(root)new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan()});
