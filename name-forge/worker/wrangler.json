@@ -21,7 +21,14 @@
     }
   ],
   "observability": {
-    "enabled": false
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   },
-  "keep_vars": true
+  "keep_vars": true,
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ]
 }
