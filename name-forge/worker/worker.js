@@ -56,7 +56,7 @@ export class RateGate {
       if(next>now)return next-now;
       times.push(now);await txn.put(group,{times,until:0});return 0;
     });
-    return result?error('Request limit reached. Please retry.',429,{retryAfterMs:result}):json({ok:true});
+    return result?error('Request limit reached. Please retry.',429,{retryAfterMs:result,source:'local'}):json({ok:true});
   }
 }
 async function gate(env,group,wait){
@@ -65,8 +65,10 @@ async function gate(env,group,wait){
   return await stub.fetch('https://rate-gate.internal/',{method:'POST',body:JSON.stringify({group,wait})});}catch(e){console.error('Rate gate failed',e?.name,e?.message);return error('Cloudflare rate-limit storage unavailable. Check Worker logs.',503)}
 }
 async function upstream(env,group,url,options={}){
-  const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(options.timeout||12000),headers:{'User-Agent':UA,Accept:options.accept||'application/json'}});
-  if(r.status===429){const ms=retryMs(r.headers.get('Retry-After'));await gate(env,group,ms);await r.body?.cancel();return {limited:error('Upstream service is rate-limiting requests.',429,{upstreamStatus:429,retryAfterMs:ms})}}
+  const headers={'User-Agent':UA,Accept:options.accept||'application/json'};
+  if(group==='wom'&&new URL(url).origin==='https://api.wiseoldman.net'&&env.WOM_API_KEY)headers['x-api-key']=env.WOM_API_KEY;
+  const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(options.timeout||12000),headers});
+  if(r.status===429){const ms=retryMs(r.headers.get('Retry-After'));await gate(env,group,ms);await r.body?.cancel();return {limited:error('Upstream service is rate-limiting requests.',429,{upstreamStatus:429,retryAfterMs:ms,source:'upstream'})}}
   return {r};
 }
 async function definition(env,word){
