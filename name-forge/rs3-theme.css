@@ -114,3 +114,5 @@ html.embedded .topbar{display:none!important}
 html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:100dvh!important;max-height:100dvh!important}
 html.embedded.native-mobile .pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}
 html.embedded #nameToolOptions{font-size:11px;margin:0 0 4px auto;padding:4px 8px;display:block;color:var(--muted);background:var(--panel2);border:1px solid var(--line)}
+
+html.embedded body .topbar,html.embedded body .topbar>.top-actions,html.embedded #forgeApiBadge,#settingsButton[hidden]{display:none!important}
