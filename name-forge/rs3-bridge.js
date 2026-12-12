@@ -11,8 +11,10 @@
  if(!mq.matches){frame.style.removeProperty('height');return}
  const footer=document.querySelector('footer'), main=document.querySelector('main');
  const bottom=Math.max(footer?.getBoundingClientRect().bottom||0,main?.getBoundingClientRect().bottom||0);
- const height=Math.ceil(bottom+window.scrollY+12);
- if(height>0&&Math.abs(frame.getBoundingClientRect().height-height)>2)frame.style.height=height+'px';
+ const header=document.querySelector('.topbar');
+ const contentHeight=(header?.offsetHeight||0)+(main?.offsetHeight||0)+(footer?.offsetHeight||0)+24;
+ const height=Math.ceil(Math.max(contentHeight,bottom+window.scrollY+12,parent.innerHeight-32));
+ if(Number.isFinite(height)&&height>0&&Math.abs(frame.getBoundingClientRect().height-height)>2)frame.style.height=height+'px';
  })};
  const ro=new ResizeObserver(size);for(const el of document.querySelectorAll('main,footer,.topbar'))ro.observe(el);
  new MutationObserver(size).observe(document.querySelector('main'),{subtree:true,childList:true,attributes:true,characterData:true});
