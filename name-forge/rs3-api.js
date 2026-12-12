@@ -45,7 +45,7 @@
      lastWom=Date.now();const r=await remote('/api/wom/page?'+new URLSearchParams({status,offset:String(offset)}),{signal:controller.signal});
      const data=await r.json().catch(()=>null);
      if(r.ok&&Array.isArray(data)&&data.length<=50)return data;
-     if(r.status===429){const wait=Math.max(1000,Number(data?.retryAfterMs)||60000);if(wait>60000||attempt===3)throw Error('WOM request limit reached. Retry in '+Math.ceil(wait/60000)+' min; saved pages are retained.');state.retrying=true;await pause(wait+150);continue}
+     if(r.status===429){const wait=Math.max(1000,Number(data?.retryAfterMs)||60000);if(wait>60000||attempt===3)throw Error((data?.source==='local'?'Request cooldown':'Wise Old Man rate limit')+'. Retry after '+new Date(Date.now()+wait).toLocaleString()+'; saved pages are retained.');state.retrying=true;await pause(wait+150);continue}
      if(r.status===401||r.status===403||r.status===503||attempt===3)throw Error(data?.error||'WOM request failed.');
      state.retrying=true;await pause(2000*(attempt+1));
    }
@@ -55,10 +55,6 @@
    let m=await meta();const cached=await rows('approved'),known=new Set(cached.map(C.recordKey));
    state.total=known.size;state.pendingTotal=await count('pending');
    const resumed=mode==='range'&&m.checkpoint?.months===months&&m.checkpoint.offset>0;
-   if(mode!=='latest'&&!resumed){
-     state.phase='pending';const pending=new Map();let offset=0;
-     while(!stopRequested){const batch=await page(offset,'pending',renew);for(const raw of batch)if(C.validRecord(raw,'pending')){const r={...raw,status:'pending'};pending.set(C.recordKey(r),r)}state.pages++;state.offset=offset;state.retrying=false;if(batch.length<50){await savePending([...pending.values()]);state.pendingTotal=pending.size;break}offset+=50}
-   }
    if(stopRequested)return;
    state.phase=mode;
    const date=new Date();date.setMonth(date.getMonth()-months);
@@ -75,6 +71,10 @@
      await saveApproved(plan.records,patch);
      state.pages++;state.added+=plan.records.length;state.total=known.size;state.offset=offset;state.retrying=false;
      if(done)break;offset+=50;
+   }
+   if(!stopRequested&&mode!=='latest'){
+     state.phase='pending';const pending=new Map();let offset=0;
+     while(!stopRequested){const batch=await page(offset,'pending',renew);for(const raw of batch)if(C.validRecord(raw,'pending')){const r={...raw,status:'pending'};pending.set(C.recordKey(r),r)}state.pages++;state.offset=offset;state.retrying=false;if(batch.length<50){await savePending([...pending.values()]);state.pendingTotal=pending.size;break}offset+=50}
    }
  }
  function start(mode,months){
