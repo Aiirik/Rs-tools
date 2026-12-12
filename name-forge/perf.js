@@ -124,6 +124,7 @@
       changes.querySelector(':scope > .filter-shell'),
       changes.querySelector(':scope > .summary'),
       $('error'),
+      $('resultColumnHead'),
     ];
     nodes.forEach((node) => { if (node && node.parentElement === changes) wrap.appendChild(node); });
   }
@@ -255,10 +256,11 @@
     const visible = rows.slice(start, start + PAGE_SIZE);
     $('count').textContent = total + ' matches' + (total ? ' · showing ' + (start + 1) + '–' + Math.min(start + PAGE_SIZE, total) : '');
     renderPagination(total);
+    const heading=$('resultColumnHead');if(heading)heading.hidden=!visible.length;
     const englishDefinitions = englishOnly && !filtersDisabled;
     const now = Date.now();
     $('results').innerHTML = visible.map((x) => {
-      const m = meta(x), stamp = x.resolvedAt || x.createdAt || x.updatedAt, days = Math.floor((now - m.time) / 86400000), isPending = m.status === 'pending';
+      const m = meta(x), isPending = m.status === 'pending', stamp = isPending ? x.createdAt : x.resolvedAt, days = stamp ? Math.floor((now - Date.parse(stamp)) / 86400000) : NaN;
       const watchedNow = !isPending && isWatched(x.oldName, x.resolvedAt);
       const historyData = encodeURIComponent(JSON.stringify([m.oldName, m.newName, x.resolvedAt || null, m.status]));
       const statusPill = isPending ? '<span class="name-status-pill pending"><span class="status-dot"></span>Pending</span>' : '<span class="name-status-pill approved"><span class="status-dot"></span>Approved</span>';
@@ -268,8 +270,8 @@
         '<div class="arrow">→</div>' +
         '<div class="new"><span class="new-name-text">' + esc(displayName(m.newName)) + '</span>' + statusPill + '</div>' +
         '<button class="result-history-btn" type="button" data-result-history="' + historyData + '">Name history</button>' +
-        '<div class="date">' + resultDateHtml(stamp) + '</div>' +
-        '<div class="age ' + (!isPending && days >= 35 ? 'ready' : '') + '">' + (isPending ? 'submitted ' : '') + when(stamp) + '</div></div>';
+        '<div class="date" title="' + (isPending?'WOM submission date':'WOM approval / resolution date') + '">' + (stamp?resultDateHtml(stamp):'—') + '</div>' +
+        '<div class="age ' + (!isPending && days >= 35 ? 'ready' : '') + '">' + (stamp ? (isPending ? 'submitted ' : '') + when(stamp) : '—') + '</div></div>';
     }).join('') || '<div class="fineprint">No matching previous names in the loaded WOM records.</div>';
     $('results').querySelectorAll('[data-watch]').forEach((b) => b.onclick = () => { const [name, newName, resolvedAt] = JSON.parse(decodeURIComponent(b.dataset.watch)); toggleWatch(name, newName, resolvedAt); });
     $('results').querySelectorAll('[data-define]').forEach((el) => el.onclick = (e) => showDefinition(decodeURIComponent(el.dataset.define), e.currentTarget));
