@@ -42,3 +42,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .api-actions button{min-height:34px;padding:7px 12px!important}
 .settings-section input:not([type=checkbox]){border:1px solid var(--line)!important;border-radius:6px;padding:7px 9px;min-height:34px}
 @media(max-width:760px){html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}}
+
+/* Mobile iframe participates in the parent document's scroll, not a second viewport. */
+html.native-mobile,html.native-mobile body{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+html.native-mobile body{display:block!important}
+html.native-mobile main{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important}
+html.native-mobile .tabpanel.active{height:auto!important;max-height:none!important;overflow:visible!important}
+html.native-mobile footer{padding:8px 4px 12px!important}
+html.native-mobile .settings-panel{position:fixed!important;top:0!important;bottom:auto!important;height:min(100%,650px)!important;max-height:650px!important;overflow-y:auto!important}
