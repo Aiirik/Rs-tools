@@ -6,7 +6,8 @@
  let opening, active=null, stopRequested=false, controller=null, state={running:false,pages:0,added:0,total:0,pendingTotal:0,error:null,phase:null,offset:0,stopped:false};
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const WORKER_ORIGIN='https://rs-tools.aiirik.workers.dev';
- const read=()=>{try{const saved=JSON.parse(localStorage.getItem(key)||'{}');return {url:WORKER_ORIGIN,token:saved.url===WORKER_ORIGIN&&typeof saved.token==='string'?saved.token:''}}catch{return {url:WORKER_ORIGIN,token:''}}};
+ const account=()=>window.parent.RS3Account||window.RS3Account;
+ const read=()=>({url:WORKER_ORIGIN,token:account()?.token()||''});
  function endpoint(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw Error('Enter the HTTPS Worker origin only.');return u.origin}
  const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
  const fail=(message,status=503)=>json({error:message},status);
@@ -27,13 +28,13 @@
    await renew();try{return await fn(renew)}finally{await tx(['meta'],'readwrite',async s=>{if((await request(s.meta.get('lease')))?.owner===owner)s.meta.delete('lease')}).catch(()=>{})}
  }
  async function remote(path,init={}){
-   const cfg=read();if(!cfg.url||!cfg.token)return fail('Connect the Cloudflare Worker in Name tools settings.');
+   const cfg=read();if(!cfg.url||!cfg.token)return fail('Sign in with Google in Settings to enable live name tools.');
    let url;try{url=endpoint(cfg.url)}catch{return fail('Invalid Worker address.')}
    const headers=new Headers(init.headers||{});headers.set('Authorization','Bearer '+cfg.token);
    const timeout=path.startsWith('/api/dictionary')?60000:path.startsWith('/api/wom/page')?35000:15000;
    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),timeout);
    const cancel=()=>abort.abort();if(init.signal?.aborted)cancel();else init.signal?.addEventListener('abort',cancel,{once:true});
-   try{return await original(url+path,{...init,method:'GET',headers,signal:abort.signal,credentials:'omit',redirect:'error',cache:'no-store'})}
+   try{return await original(url+path,{...init,method:'GET',headers,signal:abort.signal,credentials:'omit',redirect:'follow',cache:'no-store'})}
    catch(e){if(init.signal?.aborted)throw e;return fail('Worker unavailable or request timed out. Check connection settings.')}
    finally{clearTimeout(timer);init.signal?.removeEventListener('abort',cancel)}
  }
@@ -79,7 +80,7 @@
  }
  function start(mode,months){
    if(active)return fail('An update is already running.',409);
-   const cfg=read();if(!cfg.url||!cfg.token)return fail('Connect the Cloudflare Worker in Name tools settings.');
+   const cfg=read();if(!cfg.url||!cfg.token)return fail('Sign in with Google in Settings to enable live name tools.');
    stopRequested=false;controller=new AbortController();
    state={running:true,pages:0,added:0,total:0,pendingTotal:0,error:null,phase:mode,offset:0,stopped:false,retrying:false};
    active=lock(renew=>sync(mode,months,renew)).catch(e=>{if(!stopRequested)state.error=e.message||'Cache update failed.'}).finally(()=>{state.stopped=stopRequested;state.running=false;active=null;controller=null;stopRequested=false});
@@ -124,12 +125,9 @@
    for(const k of C.KEYS){if(Object.hasOwn(b.preferences,k))localStorage.setItem(k,b.preferences[k]);else localStorage.removeItem(k)}location.reload();
  }
  window.addEventListener('DOMContentLoaded',()=>{
-   const $=id=>document.getElementById(id),token=$('forgeApiToken'),status=$('forgeApiStatus'),badge=$('forgeApiBadge'),cfg=read();
-   token.value='';
-   const report=(message,connected=false)=>{status.textContent=message;badge.textContent=connected?'Live connected':'Live offline';badge.dataset.connected=String(connected);if(connected)token.value='';const field=token.closest('label');if(field)field.hidden=connected;$('forgeApiSave').hidden=connected;$('forgeApiDisconnect').hidden=!connected&&!read().token};
-   async function test(){if(!read().url||!read().token){report('Connect the Cloudflare Worker for live data. Saved history and local tools work offline.');return false}try{report('Connecting to Cloudflare…');const r=await remote('/api/health');const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok||d.mode!=='device')throw Error(d.error||('Worker connection failed (HTTP '+r.status+'). Check the Worker deployment.'));report('Connected. Your access key is saved on this device.',true);return true}catch(e){report(e.message);return false}}
-   $('forgeApiSave').onclick=async()=>{const button=$('forgeApiSave');button.disabled=true;button.textContent='Connecting…';report('Checking access key…');try{const next={url:WORKER_ORIGIN,token:token.value.trim()||read().token};if(next.token.length<32)throw Error('Enter the private Worker token (32+ characters).');localStorage.setItem(key,JSON.stringify(next));await test()}catch(e){report(e.message||'Connection failed.')}finally{button.disabled=false;button.textContent='Connect'}};
-   $('forgeApiDisconnect').onclick=()=>{localStorage.removeItem(key);token.value='';report('Disconnected. Saved data is retained.')};
+   const $=id=>document.getElementById(id),status=$('forgeApiStatus'),badge=$('forgeApiBadge');
+   async function test(){const cfg=read();badge.dataset.connected='false';if(!cfg.token){status.textContent='Sign in with Google from the main Settings page to use live name tools.';badge.textContent='Live offline';return false}
+   try{const r=await remote('/api/health');const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Live service unavailable');status.textContent='Google account connected. Live data is ready.';badge.textContent='Live connected';badge.dataset.connected='true';return true}catch(e){status.textContent=e.message;badge.textContent='Live offline';return false}}
    badge.onclick=()=>{openSettings();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message})};
    $('settingsButton').addEventListener('click',()=>void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message}));
    const run=fn=>async()=>{try{await fn();await stats()}catch(e){$('forgeStorageStatus').textContent=e.message||'Storage operation failed.'}};
