@@ -458,7 +458,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root .compact-mode>div:first-child.fixed nav button.bg-rs3-gold{background:var(--ui-hover)!important;color:var(--ui-accent)!important;border-color:color-mix(in srgb,var(--ui-accent) 40%,transparent)}
 #root .compact-mode>div:first-child.fixed nav button>div.absolute{display:none}
 #root .compact-mode>div:first-child.fixed nav button:last-child{margin-top:auto!important}
-#root .compact-mode>div:first-child.fixed nav button:nth-child(5){margin-top:10px!important}
+#root .compact-mode>div:first-child.fixed nav button[title="Previous Names"]{margin-top:10px!important}
 @media(max-width:1023px){
  #root>div.compact-mode>div:first-child.fixed.w-16{position:sticky;top:env(safe-area-inset-top,0px);height:calc(100svh - env(safe-area-inset-top,0px));max-height:none;overflow-y:auto;scrollbar-width:none;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));flex-shrink:0}
  #root .compact-mode>div:first-child.fixed nav{flex:1 0 auto}
@@ -474,3 +474,9 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 /* Name tools use the full content viewport, even in a narrow desktop window. */
 @media(min-width:1024px){#root main:has(.q20-forge-shell){display:flex;flex-direction:column;min-height:0}#root main:has(.q20-forge-shell)>div{flex:1;min-height:0;display:flex;flex-direction:column}.q20-forge-shell{flex:1;min-height:0;display:flex;flex-direction:column}.q20-forge-frame{flex:1;height:100%;min-height:0}}
 @media(max-width:1023px){.q20-forge-frame{min-height:calc(100svh - 32px)!important}}
+
+/* Settings stays anchored irrespective of optional navigation entries. */
+#root .compact-mode>div:first-child.fixed nav{flex:1 1 auto;min-height:0}
+#root .compact-mode>div:first-child.fixed nav button[title="Settings"]{margin-top:auto!important;flex-shrink:0}
+#root .compact-mode>div:first-child.fixed nav button{flex-shrink:0}
+@media(max-width:1023px){#root .compact-mode>div:first-child.fixed nav{flex:1 0 auto}}
