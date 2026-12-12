@@ -20,7 +20,7 @@
  const getDictionary=()=>tx(['dictionary'],'readonly',s=>request(s.dictionary.get('full')));
  async function saveApproved(records,patch){return tx(['approved','meta'],'readwrite',async s=>{const m={...defaultMeta(),...await request(s.meta.get('state'))};for(const r of records)s.approved.put(r,C.recordKey(r));const next={...m,...patch,revision:m.revision+1};s.meta.put(next,'state');return next})}
  async function savePending(records){return tx(['pending','meta'],'readwrite',async s=>{const m={...defaultMeta(),...await request(s.meta.get('state'))};s.pending.clear();for(const r of records)s.pending.put(r,C.recordKey(r));s.meta.put({...m,pendingRevision:m.pendingRevision+1,pendingLastSync:new Date().toISOString(),pendingComplete:true},'state')})}
- const owner=crypto.randomUUID();
+ const owner=globalThis.crypto?.randomUUID?.() || Array.from(globalThis.crypto.getRandomValues(new Uint32Array(4)), n=>n.toString(16)).join('-');
  async function lock(fn){
    if(navigator.locks?.request)return navigator.locks.request(DB+'-write',{mode:'exclusive',ifAvailable:true},async l=>{if(!l)throw Error('Another Name Forge tab is updating the cache.');return fn(async()=>{})});
    const renew=()=>tx(['meta'],'readwrite',async s=>{const lease=await request(s.meta.get('lease'));if(lease&&lease.owner!==owner&&lease.expires>Date.now())throw Error('Another Name Forge tab is updating the cache.');s.meta.put({owner,expires:Date.now()+120000},'lease')});
@@ -127,8 +127,8 @@
    const $=id=>document.getElementById(id),url=$('forgeApiUrl'),token=$('forgeApiToken'),status=$('forgeApiStatus'),badge=$('forgeApiBadge'),cfg=read();
    url.value=cfg.url||'';token.value=cfg.token||'';
    const report=(message,connected=false)=>{status.textContent=message;badge.textContent=connected?'Live connected':'Live offline';badge.dataset.connected=String(connected)};
-   async function test(){if(!read().url||!read().token){report('Connect the Cloudflare Worker for live data. Saved history and local tools work offline.');return false}try{const r=await remote('/api/health');const d=await r.json();if(!r.ok||!d.ok||d.mode!=='device')throw Error(d.error||'Incorrect Worker endpoint.');report('Connected. Data stays on this device.',true);return true}catch(e){report(e.message);return false}}
-   $('forgeApiSave').onclick=async()=>{try{const next={url:WORKER_ORIGIN,token:token.value.trim()};if(next.token.length<32)throw Error('Enter the private Worker token (32+ characters).');localStorage.setItem(key,JSON.stringify(next));await test()}catch(e){report(e.message)}};
+   async function test(){if(!read().url||!read().token){report('Connect the Cloudflare Worker for live data. Saved history and local tools work offline.');return false}try{report('Connecting to Cloudflare…');const r=await remote('/api/health');const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok||d.mode!=='device')throw Error(d.error||('Worker connection failed (HTTP '+r.status+'). Check the Worker deployment.'));report('Connected. Data stays on this device.',true);return true}catch(e){report(e.message);return false}}
+   $('forgeApiSave').onclick=async()=>{const button=$('forgeApiSave');button.disabled=true;button.textContent='Connecting…';report('Checking access key…');try{const next={url:WORKER_ORIGIN,token:token.value.trim()};if(next.token.length<32)throw Error('Enter the private Worker token (32+ characters).');localStorage.setItem(key,JSON.stringify(next));await test()}catch(e){report(e.message||'Connection failed.')}finally{button.disabled=false;button.textContent='Connect'}};
    $('forgeApiDisconnect').onclick=()=>{localStorage.removeItem(key);url.value=WORKER_ORIGIN;token.value='';report('Disconnected. Saved data is retained.')};
    badge.onclick=()=>{openSettings();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message})};
    $('settingsButton').addEventListener('click',()=>void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message}));
