@@ -1,11 +1,28 @@
-# Rune Name Forge integration
+# Rune Name Forge: device storage + Cloudflare Worker
 
-Imported from source commit bf1b1b83c4db84d211f834735b93096aea278f98. The original repository is unchanged. The personal sample release record is intentionally not copied. Word-list attribution: curated short-word list plus Alan Beale's public-domain 3esl list (https://github.com/en-wl/wordlist/blob/rel-2020.12.07/alt12dicts/3esl.txt).
+RS3 Tools remains on GitHub Pages. No home server, local launcher, Docker, paid database, or custom domain is required. The original Rune Name Forge repository is unchanged.
 
-## Static client
-Open Previous Names, Watched Names or Name Forge from RS3 Tools navigation. Local generation, built-in English words, manual watched names and shortlists work without an API. WOM history, live checks, full dictionary, online words and definitions require the backend. Offline errors are not proof of name availability. Existing local-storage data on the original browser origin does not transfer automatically.
+## One-time Cloudflare deployment
 
-## Backend (Node.js 18+)
-Run backend/server.js on a trusted machine with persistent writable disk; no npm dependencies. Generate a random token with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Set FORGE_API_TOKEN in the environment and start `node server.js` from backend/. Default bind: 127.0.0.1:8787. Set PORT if needed. Use a trusted HTTPS reverse proxy or private HTTPS tunnel, not a raw public port. Default browser origin is https://aiirik.github.io; override with FORGE_ALLOWED_ORIGIN if needed. All token holders share the cache and update/stop controls. Keep token out of Git and URLs. Enter API origin and token under Name Forge settings on each device. Do not expose the backend data directory as static files on your server. GitHub Pages cannot run Node.
+1. Open https://dash.cloudflare.com/ and choose Workers & Pages > Create application > Import a repository (GitHub).
+2. Authorize access to Aiirik/Rs-tools only. Select main as production branch.
+3. Set Worker name **rs3-name-forge**, root directory **name-forge/worker**, build command blank, deploy command **npx wrangler deploy**. Disable non-production previews if offered. The committed wrangler.json includes the SQLite-backed rate gate binding and migration. Keep the Workers Free plan. If asked for a build watch path, use name-forge/worker/**.
+4. Deploy. Open the Worker > Settings > Variables and Secrets. Add a runtime **Secret** named **FORGE_API_TOKEN**, value a randomly generated password of 32 or more characters. Use a password manager; do not commit or share the secret. Deploy the change if prompted. Optional future runtime secret DATAMUSE_API_KEY if the provider requires one.
+5. Copy the HTTPS workers.dev URL. Open https://aiirik.github.io/Rs-tools/#name-forge, open the name tool gear / Live offline badge, paste Worker address and the same private access key, then Connect. Repeat on your other devices. Do not paste a Cloudflare account API token.
+6. Open Previous Names, choose a small cache range first, and click Update WOM cache. Test a known player in Name Forge before using bulk checks.
 
-Original WOM pacing, cooldown and cache logic retained. External service availability is not guaranteed. Datamuse announced an API key requirement starting February 1, 2027.
+Cloudflare Git integration handles subsequent Worker code deployments. Site-only changes stay on GitHub Pages. The Worker has fixed upstream endpoints, token authentication, exact browser origin CORS, no arbitrary URL forwarding, and global request pacing through a Durable Object. Only rate-limit timestamps and cooldown counters persist in Cloudflare, not the WOM history or personal lists. Upstream lookups necessarily transmit the names/words requested. Free-tier quotas and upstream availability still apply. Jagex may reject data-center requests; these are errors, never inferred name availability.
+
+## Device storage
+
+Approved and pending WOM history and the full downloaded English dictionary live in IndexedDB. Existing watched names, release records, shortlist, generator history, check cache and preferences remain in their original localStorage keys. No login or recurring token entry is needed on a configured browser. Data is not synced between devices. Local history is readable offline. The original standalone application's browser origin is separate; its data is not automatically migrated.
+
+Update latest scans new approved records to the first known overlap. Range updates refresh the pending snapshot and save each approved page transactionally, with a resumable checkpoint if stopped or rate-limited. A pending snapshot replaces the old one only when fully received. Keep the name tools open during a cache update; leaving the tools/closing the tab stops the browser job. Saved pages survive. The global WOM gate enforces 3.4 seconds between requests and up to 450 per rolling hour; large first downloads may need multiple sessions. Rate limits can stop an update rather than trigger aggressive retries.
+
+Settings > On-device storage: export/import history and personal lists (excluding the secret and re-downloadable dictionary), clear cache while retaining personal lists, request persistent browser storage. Clearing browser data or browser eviction can still remove local data; export backups regularly. Backup import replaces local lists and history; export first if necessary.
+
+Bundled word list attribution: curated short-word list plus Alan Beale's public-domain 3esl list (https://github.com/en-wl/wordlist/blob/rel-2020.12.07/alt12dicts/3esl.txt). Full dictionary comes from dwyl/english-words. The original generation engine remains unchanged. Live name checks provide evidence, not guaranteed name availability.
+
+## Testing
+
+From name-forge/worker, run npm test (Node 20+). No external dependencies needed for these mocked checks. Live verification requires deployment and the private token. Browser IndexedDB and layout should also be tested in the target browsers.

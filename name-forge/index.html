@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css" />
-<link rel="stylesheet" href="rs3-theme.css" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261211b" />
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
     .topbar{display:grid!important;grid-template-columns:minmax(175px,1fr) auto minmax(175px,1fr)!important;gap:18px!important;height:64px!important;min-height:64px!important;padding-top:0!important;padding-bottom:0!important}
@@ -39,7 +39,7 @@
     <button class="tab" data-tab="watched">Watched <span id="watchCount" class="tab-count">0</span></button>
     <button class="tab" data-tab="forge">Name Forge</button>
   </nav>
-  <div class="top-actions"><button id="forgeApiBadge" class="more" type="button">API offline</button><button id="settingsButton" class="settings-cog" type="button" aria-label="Open settings" title="Settings">⚙</button><a class="ghost" href="https://wiseoldman.net/names?status=approved" target="_blank" rel="noreferrer">Wise Old Man ↗</a></div>
+  <div class="top-actions"><button id="forgeApiBadge" class="more" type="button">Live offline</button><button id="settingsButton" class="settings-cog" type="button" aria-label="Open settings" title="Settings">⚙</button><a class="ghost" href="https://wiseoldman.net/names?status=approved" target="_blank" rel="noreferrer">Wise Old Man ↗</a></div>
 </header>
 <div id="settingsBackdrop" class="settings-backdrop hidden"></div>
 <aside id="settingsPanel" class="settings-panel" aria-hidden="true">
@@ -48,7 +48,8 @@
     <span class="settings-section-title">Interface</span>
     <label class="settings-row"><span><strong>Filter sidepanel</strong><small>Move Previous Names filters into this panel to save page space.</small></span><span class="switch"><input id="sidepanelUI" type="checkbox"><span class="slider"></span></span></label>
   </div>
-  <div class="settings-section"><span class="settings-section-title">Live name services</span><label class="filter-control"><span class="filter-title">API address</span><input id="forgeApiUrl" type="url" placeholder="https://your-name-api.example" autocomplete="off"></label><label class="filter-control"><span class="filter-title">Private API token</span><input id="forgeApiToken" type="password" autocomplete="off"></label><div class="api-actions"><button id="forgeApiSave" class="primary" type="button">Connect</button><button id="forgeApiDisconnect" class="more" type="button">Disconnect</button></div><p id="forgeApiStatus" role="status" class="settings-note"></p></div>
+  <div class="settings-section"><span class="settings-section-title">Cloudflare connection</span><label class="filter-control"><span class="filter-title">Worker address</span><input id="forgeApiUrl" type="url" placeholder="https://rs3-name-forge.yours.workers.dev" autocomplete="off"></label><label class="filter-control"><span class="filter-title">Private access key</span><input id="forgeApiToken" type="password" autocomplete="off"></label><div class="api-actions"><button id="forgeApiSave" class="primary" type="button">Connect</button><button id="forgeApiDisconnect" class="more" type="button">Disconnect</button></div><p id="forgeApiStatus" role="status" class="settings-note"></p></div>
+  <div class="settings-section"><span class="settings-section-title">On-device storage</span><p id="forgeStorageStatus" class="settings-note" role="status">Loading storage…</p><div class="api-actions"><button id="forgeStorageExport" class="more" type="button">Export backup</button><button id="forgeStorageImport" class="more" type="button">Import backup</button><input id="forgeStorageFile" type="file" accept=".json,application/json" hidden><button id="forgeStoragePersist" class="more" type="button">Keep storage</button><button id="forgeStorageClear" class="more" type="button">Clear cache</button></div></div>
 </aside>
 <aside id="filterRail" class="filter-rail" aria-label="Previous Names filters">
   <div class="filter-rail-head"><span class="eyebrow">PREVIOUS NAMES</span><strong>Filters</strong></div>
@@ -266,11 +267,12 @@
     </dialog>
   </section></main>
 <footer>Rune Name Forge · Data from Wise Old Man · Not affiliated with Jagex</footer>
-<script src="rs3-api.js"></script>
-<script src="app.js"></script>
-<script src="perf.js"></script>
-<script src="forge-generator.js"></script>
-<script src="forge.js"></script>
+<script src="local-core.js?v=20261211b"></script>
+<script src="rs3-api.js?v=20261211b"></script>
+<script src="app.js?v=20261211b"></script>
+<script src="perf.js?v=20261211b"></script>
+<script src="forge-generator.js?v=20261211b"></script>
+<script src="forge.js?v=20261211b"></script>
 <script>
 (() => {
   const latestButton = document.getElementById('refreshLatest');
@@ -302,12 +304,12 @@
         ? '/api/sync?mode=latest'
         : '/api/sync?mode=range&months=' + selectedMonths;
       const r = await fetch(url);
-      if (!r.ok) throw new Error('Could not start cache update');
+      if (!r.ok) throw new Error((await r.json().catch(()=>({}))).error || 'Could not start cache update');
       $('status').textContent = isLatest
         ? 'Checking for latest WOM changes…'
         : 'Updating the past ' + selectedMonths + ' month' + (selectedMonths === 1 ? '' : 's') + '…';
       if (progressTimer) clearInterval(progressTimer);
-      progressTimer = setInterval(refreshProgress, 1500);
+      progressTimer = setInterval(refreshProgress, 3500);
       setTimeout(refreshProgress, 250);
     } catch (e) {
       loading = false;
@@ -322,5 +324,5 @@
   if (latestButton) latestButton.onclick = () => fetchPage('latest');
 })();
 </script>
-<script src="rs3-bridge.js"></script>
+<script src="rs3-bridge.js?v=20261211b"></script>
 </body></html>

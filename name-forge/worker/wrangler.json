@@ -1,0 +1,26 @@
+{
+  "name": "rs3-name-forge",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RATE_GATE",
+        "class_name": "RateGate"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "RateGate"
+      ]
+    }
+  ],
+  "observability": {
+    "enabled": false
+  }
+}

@@ -22,8 +22,9 @@ function isWordDefinition(definition) {
   return Boolean(gloss) && !/\b(?:abbreviations?|initialisms?|acronyms?|proper noun|given name|surname|airport code|country code|currency code)\b/i.test(gloss);
 }
 
-async function datamuseWords(length) {
+async function datamuseWords(length, apiKey) {
   const query = new URLSearchParams({ sp: "?".repeat(length), md: "d", max: "1000" });
+  if (apiKey) query.set("key", apiKey);
   const rows = await fetchJson("https://api.datamuse.com/words?" + query);
   if (!Array.isArray(rows)) throw new Error("Invalid Datamuse response");
   return rows.filter(row => isExactWord(row?.word, length) && Array.isArray(row.defs) &&
@@ -41,11 +42,11 @@ async function wiktionaryWords(length) {
   return rows.map(row => row?.title).filter(word => isExactWord(word, length));
 }
 
-function loadOnlineWords(length) {
+function loadOnlineWords(length, apiKey) {
   const previous = cache.get(length);
   if (previous && Date.now() < previous.expires) return previous.request;
 
-  const sources = [datamuseWords(length)];
+  const sources = [datamuseWords(length, apiKey)];
   // Wiktionary organizes English headwords by length only for one to three letters.
   if (length <= 3) sources.push(wiktionaryWords(length));
   const entry = { expires: Infinity, request: null };
@@ -63,4 +64,4 @@ function loadOnlineWords(length) {
   return entry.request;
 }
 
-module.exports = { loadOnlineWords };
+export { loadOnlineWords };

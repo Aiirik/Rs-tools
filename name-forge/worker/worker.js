@@ -1,0 +1,114 @@
+import { loadOnlineWords } from './online-words.js';
+
+const ORIGIN = 'https://aiirik.github.io';
+const UA = 'RuneNameForge/3.0 personal-use (https://github.com/Aiirik/Rs-tools)';
+const allowedName = /^[a-z0-9]+(?:[ _-][a-z0-9]+)*$/i;
+const canonical = value => String(value || '').toLowerCase().replace(/[ _-]+/g,' ').trim();
+const retryMs = value => {
+  const n = Number(value), date = Date.parse(value);
+  return value && Number.isFinite(n) ? Math.max(1000,n*1000) : Number.isFinite(date) ? Math.max(1000,date-Date.now()) : 60000;
+};
+const json = (data,status=200) => Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const error = (message,status=502,extra={}) => json({error:message,...extra},status);
+async function authorized(request,env) {
+  if (typeof env.FORGE_API_TOKEN !== 'string' || env.FORGE_API_TOKEN.length < 32) return false;
+  const enc = new TextEncoder();
+  const [a,b] = await Promise.all([request.headers.get('Authorization')||'', 'Bearer '+env.FORGE_API_TOKEN].map(v=>crypto.subtle.digest('SHA-256',enc.encode(v))));
+  const x=new Uint8Array(a),y=new Uint8Array(b);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
+}
+
+// One global gate across all devices and Worker locations. Only request timestamps
+// and cooldowns are persisted; no name searches, watchlists or history are stored.
+export class RateGate {
+  constructor(state){this.storage=state.storage}
+  async fetch(request){
+    const {group,wait}=await request.json();
+    if(!['wom','jagex','words','dictionary'].includes(group))return error('Invalid rate group',400);
+    const limits={wom:[3400,450],jagex:[500,3600],words:[250,600],dictionary:[1000,60]};
+    const [spacing,hourLimit]=limits[group];
+    const result=await this.storage.transaction(async txn=>{
+      const now=Date.now(),saved=await txn.get(group)||{times:[],until:0};
+      if(Number.isFinite(wait)&&wait>0){saved.until=Math.max(saved.until,now+Math.min(wait,86400000));await txn.put(group,saved);return 0}
+      const times=saved.times.filter(t=>t>now-3600000);
+      const next=Math.max(saved.until||0,(times.at(-1)||0)+spacing,times.length>=hourLimit?times[0]+3600000:0);
+      if(next>now)return next-now;
+      times.push(now);await txn.put(group,{times,until:0});return 0;
+    });
+    return result?error('Request limit reached. Please retry.',429,{retryAfterMs:result}):json({ok:true});
+  }
+}
+async function gate(env,group,wait){
+  const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('global'));
+  return stub.fetch('https://rate-gate.internal/',{method:'POST',body:JSON.stringify({group,wait})});
+}
+async function upstream(env,group,url,options={}){
+  const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(options.timeout||12000),headers:{'User-Agent':UA,Accept:options.accept||'application/json'}});
+  if(r.status===429){const ms=retryMs(r.headers.get('Retry-After'));await gate(env,group,ms);await r.body?.cancel();return {limited:error('Upstream service is rate-limiting requests.',429,{upstreamStatus:429,retryAfterMs:ms})}}
+  return {r};
+}
+async function definition(env,word){
+  const first=await upstream(env,'words','https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{timeout:4500}).catch(()=>({}));
+  if(first.limited)return first.limited;
+  if(first.r?.ok){const d=await first.r.json().catch(()=>null);const m=d?.[0]?.meanings?.find(x=>x?.definitions?.[0]?.definition);if(m)return json({word,partOfSpeech:m.partOfSpeech||'',definition:m.definitions[0].definition})}
+  const second=await upstream(env,'words','https://en.wiktionary.org/api/rest_v1/page/definition/'+encodeURIComponent(word),{timeout:5000}).catch(()=>({}));
+  if(second.limited)return second.limited;
+  if(second.r?.ok){const d=await second.r.json().catch(()=>null);const rows=(Array.isArray(d?.en)?d.en:[]).map(m=>({partOfSpeech:m.partOfSpeech||'',definition:String(m?.definitions?.[0]?.definition||'').replace(/<[^>]*>/g,'').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').trim()})).filter(m=>m.definition);const m=rows.find(x=>['noun','verb','adjective','adverb','pronoun','preposition','conjunction','interjection'].includes(x.partOfSpeech.toLowerCase()))||rows.find(x=>!['symbol','proper noun','abbreviation','initialism'].includes(x.partOfSpeech.toLowerCase()));if(m)return json({word,...m})}
+  if(first.r?.status===404&&second.r?.status===404)return error('No definition found',404);
+  return error('Definition lookup unavailable');
+}
+async function route(request,env){
+  const u=new URL(request.url),q=u.searchParams,path=u.pathname;
+  if(path==='/api/health')return json({ok:true,mode:'device',version:1});
+  let group,target,name,source,game,length,word;
+  if(path==='/api/wom/page'){
+    const status=q.get('status'),offset=q.get('offset');
+    if(!['approved','pending'].includes(status)||!offset||!/^\d{1,8}$/.test(offset)||Number(offset)%50!==0)return error('Invalid WOM page',400);
+    group='wom';target='https://api.wiseoldman.net/v2/names?'+new URLSearchParams({status,limit:'50',offset});
+  }else if(path==='/api/hiscore'||path==='/api/forge/profile'){
+    name=(q.get('name')||'').trim();if(!name||name.length>12||!allowedName.test(name))return error('Invalid RuneScape name',400);
+    if(path==='/api/hiscore'){game=q.get('game')||'osrs';if(!['osrs','rs'].includes(game))return error('Invalid HiScores game',400);group='jagex';target='https://secure.runescape.com/m='+(game==='rs'?'hiscore':'hiscore_oldschool')+'/index_lite.ws?player='+encodeURIComponent(name)}
+    else{source=q.get('source');if(!['wom','profile'].includes(source))return error('Invalid player lookup source',400);group=source==='wom'?'wom':'jagex';target=source==='wom'?'https://api.wiseoldman.net/v2/players/'+encodeURIComponent(canonical(name)):'https://secure.runescape.com/m=adventurers-log/api/v1/playerData/'+encodeURIComponent(canonical(name))+'?includeSkills=true'}
+  }else if(path==='/api/forge/words'){length=Number(q.get('length'));if(!Number.isInteger(length)||length<1||length>12)return error('Choose a word length from 1 to 12.',400);group='words'}
+  else if(path==='/api/definition'){word=(q.get('word')||'').toLowerCase().trim();if(!/^[a-z-]{1,40}$/.test(word))return error('Invalid dictionary word',400);group='words'}
+  else if(path==='/api/dictionary'){group='dictionary';target='https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt'}
+  else return error('Unknown API route',404);
+  const reserved=await gate(env,group);if(!reserved.ok)return reserved;
+  if(path==='/api/forge/words'){try{return json(await loadOnlineWords(length,env.DATAMUSE_API_KEY))}catch{return error('Online word sources unavailable')}}
+  if(path==='/api/definition')return definition(env,word);
+  const {r,limited}=await upstream(env,group,target,{timeout:group==='wom'?25000:group==='dictionary'?30000:12000,accept:path==='/api/hiscore'||path==='/api/dictionary'?'text/plain,*/*':'application/json'});
+  if(limited)return limited;
+  if(path==='/api/dictionary'){if(!r.ok)return error('Dictionary download unavailable');return new Response(r.body,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})}
+  if(path==='/api/hiscore'){
+    if(r.status===404)return json({name,found:false,upstreamStatus:404});
+    if(r.ok&&/^-?\d+,-?\d+,-?\d+(?:\r?\n|$)/.test(await r.text()))return json({name,found:true,upstreamStatus:200});
+    return error('HiScores returned an unexpected response',502,{upstreamStatus:r.status});
+  }
+  const data=await r.json().catch(()=>null);
+  if(path==='/api/wom/page'){
+    if(!r.ok||!Array.isArray(data)||data.length>50)return error('Invalid WOM page response',502,{upstreamStatus:r.status});
+    return json(data);
+  }
+  const isWom=source==='wom',normalized=canonical(isWom?data?.username:data?.name);
+  if(r.ok&&normalized&&!data?.error)return json({found:normalized===canonical(name)&&!(isWom&&data.status==='archived')});
+  if(!isWom&&[400,403,404].includes(r.status)&&data?.error==='PLAYER_NOT_MEMBER')return json({found:true});
+  const missing=isWom?data?.code==='PLAYER_NOT_FOUND'||/^Player not found\.?$/i.test(data?.message||''):data?.error==='PLAYER_NOT_FOUND';
+  if(r.status===404&&missing)return json({found:false});
+  return error('Player lookup did not return a valid result',502,{upstreamStatus:r.status});
+}
+export default {
+ async fetch(request,env){
+  const origin=request.headers.get('Origin');
+  if(origin&&origin!==ORIGIN)return error('Origin not allowed',403);
+  const cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Vary':'Origin','Cache-Control':'no-store'};
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  let response;
+  try{
+    if(request.method!=='GET')response=error('Method not allowed',405);
+    else if(!env.FORGE_API_TOKEN||env.FORGE_API_TOKEN.length<32)response=error('Worker secret FORGE_API_TOKEN is not configured.',503);
+    else if(!await authorized(request,env))response=error('Invalid API token',401);
+    else response=await route(request,env);
+  }catch(e){response=error(e?.name==='TimeoutError'?'Upstream request timed out':'External service unavailable')}
+  const headers=new Headers(response.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);
+  return new Response(response.body,{status:response.status,headers});
+ }
+};

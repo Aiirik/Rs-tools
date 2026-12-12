@@ -14,4 +14,4 @@ Before production use, verify every calculator, market refresh, theme, compact l
 
 
 ## Name tools
-See [Name Forge integration](name-forge/README.md) for API setup.
+See [Name Forge integration](name-forge/README.md) for device storage and Cloudflare Worker setup.

@@ -156,15 +156,17 @@
     syncPinControlsSetting();
   }
 
+  let pendingRevision=null;
   async function loadPendingCache() {
     try {
-      const response = await fetch('/api/pending-cache', {cache: 'no-store'});
+      const response = await fetch('/api/pending-cache'+(pendingRevision===null?'':'?revision='+pendingRevision), {cache: 'no-store'});
       if (!response.ok) throw new Error('Pending cache unavailable');
       const data = await response.json();
-      pendingRecords = Array.isArray(data.records) ? data.records : [];
+      if(data.unchanged)return false;
+      pendingRevision=data.revision??null;
+      pendingRecords = Array.isArray(data.records) ? data.records : [];return true;
     } catch (error) {
-      pendingRecords = [];
-      console.warn('Could not load pending WOM cache:', error.message);
+      console.warn('Could not load pending WOM cache:', error.message);return false;
     }
   }
 
@@ -296,7 +298,7 @@
   installStatusFilter(); installExactToggle(); installPagination(); installStickyControlsContainer(); installPinControlsSetting();
 
   const stableLoadCache = loadCache;
-  loadCache = async function () { await stableLoadCache(); await loadPendingCache(); renderWatched(); render(); };
+  loadCache = async function () { const a=await stableLoadCache(),b=await loadPendingCache();if(a||b){renderWatched();render()} };
 
   watchedHistory = function (item) {
     if (!item?.manual) return stableWatchedHistory(item);
