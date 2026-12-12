@@ -60,8 +60,9 @@ export class RateGate {
   }
 }
 async function gate(env,group,wait){
-  const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('global'));
-  return stub.fetch('https://rate-gate.internal/',{method:'POST',body:JSON.stringify({group,wait})});
+  if(!env.RATE_GATE)return error('Cloudflare rate-limit binding is missing. Check the Worker deployment.',503);
+  try{const stub=env.RATE_GATE.get(env.RATE_GATE.idFromName('global'));
+  return await stub.fetch('https://rate-gate.internal/',{method:'POST',body:JSON.stringify({group,wait})});}catch(e){console.error('Rate gate failed',e?.name,e?.message);return error('Cloudflare rate-limit storage unavailable. Check Worker logs.',503)}
 }
 async function upstream(env,group,url,options={}){
   const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(options.timeout||12000),headers:{'User-Agent':UA,Accept:options.accept||'application/json'}});
@@ -102,7 +103,8 @@ async function route(request,env){
   const reserved=await gate(env,group);if(!reserved.ok)return reserved;
   if(path==='/api/forge/words'){try{return json(await loadOnlineWords(length,env.DATAMUSE_API_KEY))}catch{return error('Online word sources unavailable')}}
   if(path==='/api/definition')return definition(env,word);
-  const {r,limited}=await upstream(env,group,target,{timeout:group==='wom'?25000:group==='dictionary'?30000:12000,accept:path==='/api/hiscore'||path==='/api/dictionary'?'text/plain,*/*':'application/json'});
+  let result;try{result=await upstream(env,group,target,{timeout:group==='wom'?25000:group==='dictionary'?30000:12000,accept:path==='/api/hiscore'||path==='/api/dictionary'?'text/plain,*/*':'application/json'})}catch(e){console.error('Upstream request failed',group,e?.name,e?.message);return error((group==='wom'?'Wise Old Man':'External service')+(e?.name==='TimeoutError'?' request timed out.':' could not be reached from Cloudflare.'),502)}
+  const {r,limited}=result;
   if(limited)return limited;
   if(path==='/api/dictionary'){if(!r.ok)return error('Dictionary download unavailable');return new Response(r.body,{headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})}
   if(path==='/api/hiscore'){
@@ -112,7 +114,7 @@ async function route(request,env){
   }
   const data=await r.json().catch(()=>null);
   if(path==='/api/wom/page'){
-    if(!r.ok||!Array.isArray(data)||data.length>50)return error('Invalid WOM page response',502,{upstreamStatus:r.status});
+    if(!r.ok||!Array.isArray(data)||data.length>50)return error('Wise Old Man returned an invalid response (HTTP '+r.status+').',502,{upstreamStatus:r.status});
     return json(data);
   }
   const isWom=source==='wom',normalized=canonical(isWom?data?.username:data?.name);
@@ -134,7 +136,7 @@ export default {
     else if(!env.FORGE_API_TOKEN||env.FORGE_API_TOKEN.length<32)response=error('Worker secret FORGE_API_TOKEN is not configured.',503);
     else if(!await authorized(request,env))response=error('Invalid API token',401);
     else response=await route(request,env);
-  }catch(e){response=error(e?.name==='TimeoutError'?'Upstream request timed out':'External service unavailable')}
+  }catch(e){console.error('Worker request failed',new URL(request.url).pathname,e?.name,e?.message);response=error(e?.name==='TimeoutError'?'Upstream request timed out':'External service unavailable')}
   const headers=new Headers(response.headers);for(const [k,v] of Object.entries(cors))headers.set(k,v);
   return new Response(response.body,{status:response.status,headers});
  }
