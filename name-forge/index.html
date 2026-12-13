@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css?v=20261212a" />
-<link rel="stylesheet" href="rs3-theme.css?v=20261213m" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261213o" />
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded");</script>
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
@@ -228,7 +228,7 @@
         <div class="forge-views" role="group" aria-label="Show names">
           <button type="button" data-forge-view="batch" aria-pressed="true">Batch <span id="forgeBatchCount"></span></button>
           <button type="button" data-forge-view="leads" aria-pressed="false">Candidates <span id="forgeLeadCount"></span></button>
-          <button type="button" data-forge-view="saved" aria-pressed="false">Shortlist <span id="forgeSavedCount"></span></button>
+          <button type="button" data-forge-view="saved" aria-pressed="false">Saved <span id="forgeSavedCount"></span></button>
         </div>
         <div class="forge-actions">
           <label class="select-wrap forge-sort"><select id="forgeSort" aria-label="Sort results">
@@ -242,7 +242,7 @@
         <span id="forgeResultSummary"></span>
         <span id="forgeStatus" role="status"></span>
       </div>
-      <p class="forge-check-note" style="margin:4px 0 7px">Public lookups screen names, not claimability. Only Jagex can confirm availability. Release candidates prioritize older approved WOM changes; cached checks expire.</p><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
+      <p class="forge-check-note" style="margin:4px 0 7px">Public lookups screen names, not claimability. Only Jagex can confirm availability. Release candidates prioritize older approved WOM changes; cached checks expire.</p><div class="forge-save-hint"><span id="forgeSaveHint"></span><span id="forgeSaveFeedback" role="status" aria-live="polite"></span></div><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
     </div>
 
     <dialog class="forge-dialog forge-detail-dialog" id="forgeDetailDialog" aria-labelledby="forgeDetailName">
@@ -255,7 +255,7 @@
         <p class="forge-history-note" id="forgeDetailHistory"></p>
         <p class="forge-check-note" id="forgeDetailVerify" hidden>No public match does not mean the name is available. Confirm on the <a href="https://secure.runescape.com/m=displaynames/name" target="_blank" rel="noopener noreferrer">official name-change page</a> or in-game.</p>
         <label class="filter-control forge-manual" id="forgeDetailManualField" hidden>
-          <span class="filter-title">In-game result (saved to shortlist)</span><small id="forgeDetailManualAge" class="forge-check-note"></small>
+          <span class="filter-title">In-game result (saved automatically)</span><small id="forgeDetailManualAge" class="forge-check-note"></small>
           <span class="select-wrap"><select id="forgeDetailManual">
             <option value="">Unverified</option><option value="available">Verified available</option><option value="taken">Unavailable (retry later)</option>
           </select></span>
@@ -275,7 +275,7 @@
 <script src="app.js?v=20261213i"></script>
 <script src="perf.js?v=20261213h"></script>
 <script src="forge-generator.js?v=20261211c"></script>
-<script src="forge.js?v=20261213n"></script>
+<script src="forge.js?v=20261213o"></script>
 <script>
 (() => {
   const latestButton = document.getElementById('refreshLatest');

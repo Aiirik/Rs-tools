@@ -175,15 +175,19 @@ function forgePresentation(row) {
 function forgeCard(row) {
   const {name} = row;
   const saved = forgeState.saved.has(name), encoded = encodeURIComponent(name);
+  const savedView = $('forgeView').value === 'saved';
   const {status, tone} = forgePresentation(row);
-  const saveLabel = (saved ? 'Remove ' : 'Save ') + esc(name) + (saved ? ' from shortlist' : ' to shortlist');
-  return '<article class="forge-tile" data-tone="' + tone + '">' +
-    '<button type="button" class="forge-tile-open" data-forge-action="details" data-name="' + encoded +
-    '" aria-haspopup="dialog" title="View name details" aria-label="View ' + esc(name) + ' details. ' + status + '">' +
+  const saveLabel = (saved ? 'Remove ' : 'Save ') + esc(name) + (saved ? ' from saved names' : ' to saved names');
+  const detailLabel = 'View ' + esc(name) + ' details';
+  return '<article class="forge-tile" data-tone="' + tone + '" data-saved="' + saved + '">' +
+    '<button type="button" class="forge-tile-open" data-forge-action="' + (savedView?'details':'save') + '" data-name="' + encoded +
+    '" ' + (savedView?'aria-haspopup="dialog"':'aria-pressed="'+saved+'"') + ' title="' + (savedView?detailLabel:saveLabel) +
+    '" aria-label="' + (savedView?detailLabel:saveLabel) + '. ' + status + '">' +
     '<span class="forge-tile-name' + (name.length >= 9 ? ' long' : '') + '">' + esc(name) + '</span>' +
-    '<span class="forge-tile-status">' + status + '</span></button>' +
-    '<button type="button" class="forge-tile-save" data-forge-action="save" data-name="' + encoded +
-    '" aria-pressed="' + saved + '" title="' + saveLabel + '" aria-label="' + saveLabel + '">' + (saved ? '★' : '☆') + '</button></article>';
+    '<span class="forge-tile-status">' + status + '</span>' +
+    (!savedView?'<span class="forge-tile-star" aria-hidden="true">'+(saved?'★':'☆')+'</span>':'')+'</button>' +
+    (savedView?'<button type="button" class="forge-tile-save" data-forge-action="save" data-name="'+encoded+'" aria-pressed="true" title="'+saveLabel+'" aria-label="'+saveLabel+'">★</button>':
+    '<button type="button" class="forge-tile-info" data-forge-action="details" data-name="'+encoded+'" aria-haspopup="dialog" title="'+detailLabel+'" aria-label="'+detailLabel+'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01" stroke-linecap="round"/></svg></button>')+'</article>';
 }
 
 function renderForgeDetail() {
@@ -211,7 +215,7 @@ function renderForgeDetail() {
   const prior=forgeState.saved.get(name);
   $('forgeDetailManualAge').textContent=prior?.manual&&Number.isFinite(prior.at)?'Last in-game result: '+(prior.manual==='taken'?'Unavailable':'Available')+' · '+new Date(prior.at).toLocaleString()+(row.manual?'':' · due for verification'):'';
   const saved = forgeState.saved.has(name);
-  $('forgeDetailSave').textContent = saved ? 'Remove from shortlist' : 'Save';
+  $('forgeDetailSave').textContent = saved ? 'Remove from saved' : 'Save name';
   $('forgeDetailManualField').hidden = false;
   $('forgeDetailManual').value = row.manual || '';
   const run = forgeState.run, checkingThisName = run?.singleName === name;
@@ -242,12 +246,13 @@ function renderForge() {
   const message = forgeState.progress || forgeState.message;
   if ($('forgeStatus').textContent !== message) $('forgeStatus').textContent = message;
   $('checkAll').disabled = !forgeState.run && !rows.length;
-  $('checkAll').textContent = forgeState.run ? 'Stop checks' : 'Check shown';
+  $('checkAll').textContent = forgeState.run ? 'Stop checks' : view.value==='saved' ? 'Check saved' : 'Check shown';
+  $('forgeSaveHint').textContent = view.value==='saved' ? 'Tap a name for details and an individual check. Tap its star to remove it.' : 'Tap any name to save or unsave it. Use the info icon for details.';
   $('forgeCopyList').disabled = !rows.length;
 
   const leadEmpty = forgeState.run ? 'Candidates will appear as checks finish.' : batch.length && screened === batch.length ?
     'No names in this batch passed the checks.' : 'Check your batch to find names to verify.';
-  const empty = view.value === 'saved' ? 'Save names with the star to build a shortlist.' :
+  const empty = view.value === 'saved' ? 'Tap names in a generated batch to build your saved list. They stay here when you generate again.' :
     view.value === 'leads' ? leadEmpty : 'No names to show with these settings.';
   host.innerHTML = rows.map(forgeCard).join('') || '<p class="forge-empty">' + empty + '</p>';
   if (active?.name && active?.forgeAction) {
@@ -323,7 +328,7 @@ async function forgeGenerate() {
     }
     const hideFound = $('forgeHideFound').checked, hideWom = $('forgeHideWom').checked, fresh = $('forgeFresh').checked;
     const sourceKeys = Object.keys(forgeSources);
-    const skip = name => (fresh && Date.now()-(forgeState.history.get(name)||0)<forgeSeenTTL) ||
+    const skip = name => forgeState.saved.has(name) || (fresh && Date.now()-(forgeState.history.get(name)||0)<forgeSeenTTL) ||
       (hideFound && (sourceKeys.some(source => forgeCheck(name, source) === 'found') || forgeManual(name) === 'taken')) ||
       (hideWom && forgeWom(name).level >= 2);
     let result;
@@ -508,9 +513,13 @@ async function forgeCopy(text, fromDetail = false) {
 }
 
 function forgeToggleSaved(name) {
-  if (forgeState.saved.has(name)) forgeState.saved.delete(name);
+  if(!name)return;
+  const removing=forgeState.saved.has(name);
+  if(!removing&&forgeState.saved.size>=1000){$('forgeSaveFeedback').textContent='Saved list is full (1,000 names). Remove a name before adding another.';return;}
+  if(removing)forgeState.saved.delete(name);
   else forgeState.saved.set(name, {manual: '', at: Date.now()});
   forgeStore(forgeSavedKey, forgeState.saved, 1000);
+  $('forgeSaveFeedback').textContent=(removing?'Removed ':'Saved ')+name+' · '+forgeState.saved.size+' saved';
   renderForge();
 }
 
@@ -625,11 +634,13 @@ $('forgeDetailManual').onchange = () => {
   const name = forgeState.detailName;
   const manual=$('forgeDetailManual').value;
   if(!manual&&!forgeState.saved.has(name))return;
+  if(!forgeState.saved.has(name)&&forgeState.saved.size>=1000){$('forgeDetailFeedback').textContent='Saved list is full. Remove a saved name first.';renderForgeDetail();return;}
   forgeState.saved.set(name, {manual, at: Date.now()});
   forgeStore(forgeSavedKey, forgeState.saved, 1000);
   renderForge();
 };
 
+window.addEventListener('storage',event=>{if(event.key===forgeSavedKey){forgeState.saved=forgeReadMap(forgeSavedKey);renderForge();}});
 forgeSyncStyle();
 setInterval(()=>{if(!document.hidden&&$('forge').classList.contains('active')&&!forgeState.run)renderForge()},60000);
 void forgeGenerate();

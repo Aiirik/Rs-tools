@@ -260,3 +260,15 @@ html.embedded .name-tool-heading .name-tool-options:not([hidden]){display:inline
 @media(max-width:300px){
  #watched .watch-overview-row .watch-summary{grid-template-columns:minmax(0,1fr)}
 }
+
+/* One-tap saving in the Forge; separate evidence action on every generated tile. */
+#forge .forge-save-hint{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 10px;color:var(--muted);font-size:11px;line-height:1.35;margin:0 0 7px}
+#forge #forgeSaveFeedback{color:var(--accent);overflow-wrap:anywhere}
+#forge .forge-tile[data-saved=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
+#forge .forge-tile-open[data-forge-action=save]{position:relative;padding-right:29px;min-height:72px}
+#forge .forge-tile-open[data-forge-action=save] .forge-tile-status{max-width:100%;padding-right:0}
+#forge .forge-tile-star{position:absolute;top:5px;right:7px;color:var(--muted);font-size:19px;line-height:1;pointer-events:none}
+#forge .forge-tile[data-saved=true] .forge-tile-star,#forge .forge-tile-save[aria-pressed=true]{color:var(--accent)}
+#forge .forge-tile-info{position:absolute;right:2px;bottom:2px;width:28px;height:29px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
+#forge .forge-tile-info:hover{color:var(--text);background:var(--hover)}
+@media(max-width:639px){#forge .forge-tile-open[data-forge-action=save]{padding-right:32px;min-height:78px}#forge .forge-tile-info,#forge .forge-tile-save{width:36px;height:36px}#forge .forge-tile-star{right:9px}}
