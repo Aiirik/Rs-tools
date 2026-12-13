@@ -570,3 +570,5 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 @keyframes rs-player-refresh-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.rs-player-lookup [data-refresh][aria-busy=true] svg{animation:none}}
 @container (max-width:430px){.rs-player-lookup .rs-player-search input{flex:1 1 100%;width:100%}.rs-player-lookup .rs-player-search button{flex:1 1 auto}.rs-player-lookup [data-refresh]{margin-left:0}}
+
+.rs-player-lookup .rs-skill-label{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}.rs-player-lookup .rs-skill-icon{width:20px;height:20px;object-fit:contain;flex-shrink:0}.rs-player-lookup .rs-skill-label span{line-height:1.2}@container(max-width:430px){.rs-player-lookup .rs-skill-label{gap:5px}.rs-player-lookup .rs-skill-icon{width:16px;height:16px}}
