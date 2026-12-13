@@ -1,6 +1,6 @@
 import { loadOnlineWords } from './online-words.js';
 
-const SYNC_KEYS = new Set(["bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1"]);
+const SYNC_KEYS = new Set(["rs3-player-lookup-v1","bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1"]);
 const ORIGIN = 'https://aiirik.github.io';
 const UA = 'RuneNameForge/3.0 personal-use (https://github.com/Aiirik/Rs-tools)';
 const allowedName = /^[a-z0-9]+(?:[ _-][a-z0-9]+)*$/i;
@@ -124,7 +124,11 @@ async function route(request,env,identity){
   }
   if(path==='/api/health')return json({ok:true,mode:'device',version:1});
   let group,target,name,source,game,length,word;
-  if(path==='/api/wom/page'){
+  if(path==='/api/player-stats'){
+    name=(q.get('name')||'').trim();if(!name||name.length>12||!allowedName.test(name))return error('Invalid RuneScape name',400);
+    const view=q.get('view')||'skills';if(!['skills','quests'].includes(view))return error('Invalid player view',400);
+    group='jagex';target=view==='skills'?'https://secure.runescape.com/m=hiscore/index_lite.json?player='+encodeURIComponent(name):'https://secure.runescape.com/m=adventurers-log/api/v1/playerData/'+encodeURIComponent(name)+'?includeQuests=true';
+  }else if(path==='/api/wom/page'){
     const status=q.get('status'),offset=q.get('offset');
     if(!['approved','pending'].includes(status)||!offset||!/^\d{1,8}$/.test(offset)||Number(offset)%50!==0)return error('Invalid WOM page',400);
     group='wom';target='https://api.wiseoldman.net/v2/names?'+new URLSearchParams({status,limit:'50',offset});
@@ -137,6 +141,7 @@ async function route(request,env,identity){
   else if(path==='/api/dictionary'){group='dictionary';target='https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt'}
   else return error('Unknown API route',404);
   let shared,cacheKey,cached;
+  if(path==='/api/player-stats'){shared=env.RATE_GATE.get(env.RATE_GATE.idFromName('player-cache-v1'));cacheKey='https://internal/page/'+(q.get('view')||'skills')+'/'+encodeURIComponent(name.toLowerCase());const hit=await shared.fetch(cacheKey);if(hit.ok){cached=await hit.json();if(Date.now()-cached.at<300000)return json(cached.data)}}
   if(path==='/api/wom/page'){
     shared=env.RATE_GATE.get(env.RATE_GATE.idFromName('shared-wom-pages-v1'));
     cacheKey='https://internal/page/'+q.get('status')+'/'+q.get('offset');
@@ -157,6 +162,15 @@ async function route(request,env,identity){
     return error('HiScores returned an unexpected response',502,{upstreamStatus:r.status});
   }
   const data=await r.json().catch(()=>null);
+  if(path==='/api/player-stats'){
+    if(r.status===404)return error('Player not found or not ranked in this service.',404);
+    if(!r.ok||!data||typeof data.name!=='string')return error('Player data unavailable (HTTP '+r.status+').',502);
+    const view=q.get('view')||'skills';
+    if(view==='skills'&&!Array.isArray(data.skills)||view==='quests'&&(!data.quests||typeof data.quests!=='object'))return error('Unexpected player data response',502);
+    const payload={...data,fetchedAt:new Date().toISOString()};
+    await shared.fetch(cacheKey,{method:'POST',body:JSON.stringify({at:Date.now(),data:payload})});
+    return json(payload);
+  }
   if(path==='/api/wom/page'){
     if(!r.ok||!Array.isArray(data)||data.length>50)return error('Wise Old Man returned an invalid response (HTTP '+r.status+').',502,{upstreamStatus:r.status});
     if(shared)await shared.fetch(cacheKey,{method:'POST',body:JSON.stringify({at:Date.now(),data})});
