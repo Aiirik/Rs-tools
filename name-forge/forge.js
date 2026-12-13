@@ -145,9 +145,8 @@ function forgeViewRows() {
     if ($('forgeHideFound').checked) rows = rows.filter(row => !row.found && row.manual !== 'taken');
     if ($('forgeHideWom').checked) rows = rows.filter(row => row.wom.level < 2);
   }
-  const sort = $('forgeSort').value;
-  if (sort === 'evidence') rows.sort((a, b) => a.score - b.score || a.wom.level - b.wom.level || b.checked - a.checked);
-  if (sort === 'az') rows.sort((a, b) => a.name.localeCompare(b.name));
+  // Always surface the strongest evidence first.
+  rows.sort((a, b) => a.score - b.score || a.wom.level - b.wom.level || b.checked - a.checked);
   return rows;
 }
 
@@ -613,7 +612,7 @@ const forgeGenerationFields=new Set(['forgeLength','style','amount','forgeWordSo
 const forgeTextFields=new Set(['forgePattern','forgeSeed','forgeStarts','forgeEnds','forgeInclude','forgeAvoid','forgeAlphabet']);
 function forgeSavePrefs(){
   const prefs={};
-  for(const id of [...forgeGenerationFields,'forgeSort','forgeView']){
+  for(const id of [...forgeGenerationFields,'forgeView']){
     const el=$(id);if(el)prefs[id]=el.type==='checkbox'?el.checked:el.value;
   }
   try{localStorage.setItem(forgePrefsKey,JSON.stringify(prefs))}catch{}
@@ -621,7 +620,7 @@ function forgeSavePrefs(){
 function forgeRestorePrefs(){
   let prefs;try{prefs=JSON.parse(localStorage.getItem(forgePrefsKey)||'{}')}catch{return}
   if(!prefs||typeof prefs!=='object'||Array.isArray(prefs))return;
-  for(const id of [...forgeGenerationFields,'forgeSort','forgeView']){
+  for(const id of [...forgeGenerationFields,'forgeView']){
     const el=$(id),val=prefs[id];if(!el)continue;
     if(el.type==='checkbox'){if(typeof val==='boolean')el.checked=val;continue}
     if(typeof val!=='string')continue;
@@ -669,7 +668,7 @@ $('forgeForget').onclick = () => {
   renderForge();
 };
 $('forgeCopyList').onclick = () => forgeCopy(forgeViewRows().map(row => row.name).join('\n'));
-$('forgeSort').onchange=()=>{forgeSavePrefs();renderForge()};
+
 
 for (const button of document.querySelectorAll('[data-forge-view]')) {
   button.onclick = () => {
