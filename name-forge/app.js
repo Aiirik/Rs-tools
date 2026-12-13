@@ -2,30 +2,12 @@ const API='/api/names';let all=[],offset=0,loading=false,exhausted=false,english
 const WATCH_KEY='runeNameForge.watched.v1';
 const RELEASE_KEY='runeNameForge.confirmedReleases.v1';
 const PREFS_KEY='runeNameForge.filters.v1';
-const UI_PREFS_KEY='runeNameForge.ui.v1';
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREFS_KEY)||'{}')}catch{return {}}}
 function savePrefs(){const ids=['length','months','chars','sort','spaces','english','hideCaseOnly','lowercaseI','disableFilters'];const prefs={changeMode,filter:$('filter')?.value||''};ids.forEach(id=>{const el=$(id);if(el)prefs[id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}
 async function restorePrefs(){const p=loadPrefs();if(typeof p.filter==='string')$('filter').value=p.filter.slice(0,100);['length','months','chars','sort'].forEach(id=>{if(p[id]!=null&&$(id))$(id).value=p[id]});['spaces','hideCaseOnly','lowercaseI','disableFilters'].forEach(id=>{if(typeof p[id]==='boolean'&&$(id))$(id).checked=p[id]});if(p.english===true&&$('english')){try{await loadEnglish();$('english').checked=true}catch{ $('english').checked=false }}setChangeMode(p.changeMode==='recent'?'recent':'refined')}
 
-function loadUiPrefs(){try{return JSON.parse(localStorage.getItem(UI_PREFS_KEY)||'{}')}catch{return {}}}
-function saveUiPrefs(){localStorage.setItem(UI_PREFS_KEY,JSON.stringify({sidepanelUI:$('sidepanelUI')?.checked===true}))}
 function openSettings(){document.body.classList.add('settings-open');$('settingsPanel').classList.add('open');$('settingsPanel').setAttribute('aria-hidden','false');$('settingsBackdrop').classList.remove('hidden')}
 function closeSettings(){document.body.classList.remove('settings-open');$('settingsPanel').classList.remove('open');$('settingsPanel').setAttribute('aria-hidden','true');$('settingsBackdrop').classList.add('hidden')}
-function applyUiLayout(){
-  const side=$('sidepanelUI')?.checked===true&&window.matchMedia('(min-width:821px)').matches,tools=document.querySelector('.change-tools-row'),shell=document.querySelector('.filter-shell'),mount=$('sidepanelFilterMount');
-  document.body.classList.toggle('filter-sidepanel-ui',side);
-  $('filterRail')?.classList.toggle('active',side);
-  if(side){
-    if(tools&&tools.parentElement!==mount)mount.appendChild(tools);
-    if(shell&&shell.parentElement!==mount)mount.appendChild(shell);
-  }else{
-    const toolsAnchor=$('changeToolsAnchor'),shellAnchor=$('mobileNameFilters')||$('filterShellAnchor');
-    if(tools&&toolsAnchor)toolsAnchor.after(tools);
-    if(shell&&shellAnchor)shellAnchor.after(shell);
-  }
-  saveUiPrefs();
-}
-function restoreUiPrefs(){const p=loadUiPrefs();if($('sidepanelUI'))$('sidepanelUI').checked=p.sidepanelUI===true;applyUiLayout()}
 
 let changeMode='refined';
 let watched=loadWatched();
@@ -338,10 +320,7 @@ function setChangeMode(mode){
 $('settingsButton').onclick=openSettings;
 $('settingsClose').onclick=closeSettings;
 $('settingsBackdrop').onclick=closeSettings;
-$('sidepanelUI').onchange=applyUiLayout;
-window.matchMedia('(min-width:821px)').addEventListener('change',applyUiLayout);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('settingsPanel').classList.contains('open'))closeSettings()});
-restoreUiPrefs();
 $('refinedMode').onclick=()=>setChangeMode('refined');
 $('recentMode').onclick=()=>setChangeMode('recent');
 $('disableFilters').onchange=()=>{

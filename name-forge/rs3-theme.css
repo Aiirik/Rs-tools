@@ -20,14 +20,14 @@ button{border-radius:6px!important}
 .settings-section .filter-control{display:grid;gap:4px;margin-top:10px}
 footer{font-size:11px;color:var(--muted)}
 html.no-animations *,html.no-animations *::before,html.no-animations *::after{animation:none!important;transition:none!important}
-.pin-top-controls:not(.filter-sidepanel-ui) main{height:calc(100dvh - 40px)!important;max-height:calc(100dvh - 40px)!important}
-@media(max-width:760px){.panel{padding:10px!important}.panel-head{flex-wrap:wrap;gap:8px}.panel h2{font-size:18px}.pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}.settings-panel{max-width:100vw}}
+
+@media(max-width:760px){.panel{padding:10px!important}.panel-head{flex-wrap:wrap;gap:8px}.panel h2{font-size:18px}.settings-panel{max-width:100vw}}
 
 /* The parent sidebar owns primary navigation when embedded. Standalone keeps its tabs. */
 html.embedded .topbar{display:flex!important;justify-content:flex-end!important;grid-template-columns:none!important;height:40px!important;min-height:40px!important;padding:0 4px!important;gap:6px!important}
 html.embedded .topbar>.tabs,html.embedded .topbar>.brand,html.embedded .topbar .ghost{display:none!important}
 html.embedded main{padding-top:4px!important}
-html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:calc(100dvh - 40px)!important;max-height:calc(100dvh - 40px)!important}
+html.embedded 
 html:not(.embedded) .topbar>.brand{display:flex!important}
 html:not(.embedded) .topbar>.tabs{display:flex!important}
 :root{--hover:color-mix(in srgb,var(--accent) 13%,var(--panel2));--negative:#f49b9b;--warning:var(--warn)}
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .top-actions .more,.api-actions .more{margin:0!important}
 .api-actions button{min-height:34px;padding:7px 12px!important}
 .settings-section input:not([type=checkbox]){border:1px solid var(--line)!important;border-radius:6px;padding:7px 9px;min-height:34px}
-@media(max-width:760px){html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}}
+@media(max-width:760px){html.embedded }
 
 /* Mobile iframe participates in the parent document's scroll, not a second viewport. */
 html.native-mobile,html.native-mobile body{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
@@ -111,8 +111,8 @@ html.embedded #changes .results{gap:5px}
 
 /* Global account status replaces the embedded duplicate. Keep local options accessible in the content area. */
 html.embedded .topbar{display:none!important}
-html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:100dvh!important;max-height:100dvh!important}
-html.embedded.native-mobile .pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}
+html.embedded 
+html.embedded.native-mobile 
 /* Options now live inside the active tool's heading. */
 
 html.embedded body .topbar,html.embedded body .topbar>.top-actions,html.embedded #forgeApiBadge,#settingsButton[hidden]{display:none!important}
@@ -387,3 +387,55 @@ html.embedded .settings-row:has(>input[type=checkbox]){gap:12px;padding:10px 12p
 
 #forge #checkAll[hidden]{display:none!important}
 #forge #forgeNextBatch:disabled{cursor:default}
+
+/* Pinned results use the iframe's actual viewport, never a breakpoint-dependent
+   approximation of the now-hidden embedded header. Normal mode keeps native page scrolling. */
+html.pin-top-controls-enabled,
+html.pin-top-controls-enabled body{height:100%;max-height:100%;min-height:0;overflow:hidden}
+html.pin-top-controls-enabled body{display:flex;flex-direction:column;margin:0}
+html.pin-top-controls-enabled body>.topbar{flex:0 0 auto}
+html.pin-top-controls-enabled body>main{
+ display:flex!important;flex:1 1 0;flex-direction:column;width:100%;min-height:0;
+ height:auto!important;max-height:none!important;overflow:hidden!important;margin:0 auto;
+ padding-bottom:4px!important;
+}
+html.pin-top-controls-enabled body>.topbar~footer,
+html.pin-top-controls-enabled body>footer{display:none!important}
+html.pin-top-controls-enabled main>.tabpanel.active{
+ display:flex!important;flex:1 1 0;flex-direction:column;min-height:0;
+ height:auto!important;max-height:none!important;overflow:hidden!important;margin:0!important;
+}
+html.pin-top-controls-enabled #previousControlsSticky{
+ flex:0 0 auto;max-height:60%;min-height:0;overflow-y:auto;
+ overscroll-behavior-y:contain;scrollbar-width:thin;position:relative;top:auto;
+}
+html.pin-top-controls-enabled #changes #results,
+html.pin-top-controls-enabled #watchingView>#watchedResults,
+html.pin-top-controls-enabled #releasedView>#confirmedReleases,
+html.pin-top-controls-enabled #forge #forgeResults{
+ flex:1 1 0;min-height:64px;overflow-y:auto;overflow-x:hidden;
+ overscroll-behavior-y:contain;scrollbar-gutter:stable;align-content:start;
+}
+html.pin-top-controls-enabled #changes>#resultPagination{flex:0 0 auto;margin:5px 0 0;padding:5px 0}
+html.pin-top-controls-enabled #changes>#more,
+html.pin-top-controls-enabled #changes>.fineprint{display:none!important}
+html.pin-top-controls-enabled #watched>.watched-header{flex:0 0 auto}
+html.pin-top-controls-enabled #watched>.watched-view.active{
+ display:flex!important;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden;
+}
+html.pin-top-controls-enabled #watchingView>.watched-toolbar-compact{
+ flex:0 0 auto;max-height:55%;overflow-y:auto;overscroll-behavior-y:contain;
+}
+html.pin-top-controls-enabled #forge>.forge-head{flex:0 0 auto}
+html.pin-top-controls-enabled #forge>.forge-config{
+ flex:0 0 auto;max-height:46%;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;
+}
+html.pin-top-controls-enabled #forge>.forge-list{
+ display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow-y:auto;
+}
+html.pin-top-controls-enabled #forge .forge-list>:not(#forgeResults){flex:0 0 auto}
+html.pin-top-controls-enabled .settings-panel{max-height:100%;overflow-y:auto}
+@media(max-height:400px){
+ html.pin-top-controls-enabled #previousControlsSticky{max-height:50%}
+ html.pin-top-controls-enabled #forge>.forge-config{max-height:35%}
+}

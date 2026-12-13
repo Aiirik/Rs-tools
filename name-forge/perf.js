@@ -139,28 +139,23 @@
   function syncPinControlsSetting() {
     const input = $('pinTopControls');
     if (!input) return;
-    const sidepanel = $('sidepanelUI')?.checked === true;
-    input.disabled = sidepanel;
-    const row = input.closest('.settings-row');
-    row?.classList.toggle('setting-disabled', sidepanel);
-    document.body.classList.toggle('pin-top-controls', input.checked && !sidepanel);
+    document.body.classList.toggle('pin-top-controls', input.checked);
+    document.documentElement.classList.toggle('pin-top-controls-enabled', input.checked);
+    window.dispatchEvent(new Event('forge-pin-layout-change'));
   }
-
   function installPinControlsSetting() {
-    if ($('pinTopControls')) return;
-    const section = $('settingsPanel')?.querySelector('.settings-section');
-    if (!section) return;
-    const row = document.createElement('label');
-    row.className = 'settings-row';
-    row.innerHTML = '<span><strong>Pin top controls</strong><small>Keep the controls and page buttons fixed while only the active section scrolls. Regular view only.</small></span><input id="pinTopControls" type="checkbox">';
-    section.appendChild(row);
     const input = $('pinTopControls');
-    input.checked = localStorage.getItem(PIN_CONTROLS_KEY) === 'true';
-    input.onchange = () => {
-      localStorage.setItem(PIN_CONTROLS_KEY, String(input.checked));
+    if (!input) return;
+    const read=()=>{try{return localStorage.getItem(PIN_CONTROLS_KEY)==='true'}catch{return false}};
+    input.checked=read();
+    input.onchange=()=>{
+      try{localStorage.setItem(PIN_CONTROLS_KEY,String(input.checked))}catch{}
       syncPinControlsSetting();
+      if(window.parent!==window){try{parent.RS3Sync?.queue?.()}catch{}}
     };
-    $('sidepanelUI')?.addEventListener('change', () => requestAnimationFrame(syncPinControlsSetting));
+    window.addEventListener('storage',event=>{
+      if(event.key===PIN_CONTROLS_KEY){input.checked=read();syncPinControlsSetting()}
+    });
     syncPinControlsSetting();
   }
 
@@ -376,36 +371,34 @@
     .previous-controls-sticky{position:relative}
     .settings-row.setting-disabled{opacity:.48}.settings-row.setting-disabled .switch{pointer-events:none}
 
-    .pin-top-controls:not(.filter-sidepanel-ui){height:100dvh;max-height:100dvh;overflow:hidden}
-    .pin-top-controls:not(.filter-sidepanel-ui) .topbar{position:relative;top:auto;z-index:5;flex:0 0 72px}
-    .pin-top-controls:not(.filter-sidepanel-ui) main{height:calc(100dvh - 72px);max-height:calc(100dvh - 72px);min-height:0;display:flex;flex-direction:column;padding:14px 24px 10px;overflow:hidden}
-    .pin-top-controls:not(.filter-sidepanel-ui) .tabs{flex:0 0 46px;min-height:46px;overflow:visible}
-    .pin-top-controls:not(.filter-sidepanel-ui) #changes.tabpanel.active{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column;margin-top:8px;padding:16px 22px 10px}
-    .pin-top-controls:not(.filter-sidepanel-ui) #previousControlsSticky{position:relative;top:auto;z-index:auto;flex:0 0 auto;margin:0;padding:0;background:none}
-    .pin-top-controls:not(.filter-sidepanel-ui) #results{flex:1 1 auto;min-height:72px;overflow-y:auto;overscroll-behavior:contain;padding-right:5px;scrollbar-gutter:stable}
-    .pin-top-controls:not(.filter-sidepanel-ui) #resultPagination{flex:0 0 auto;margin:7px 0 0;padding:8px 0 1px;background:var(--panel2)}
-    .pin-top-controls:not(.filter-sidepanel-ui) #changes>.fineprint{display:none}
-    .pin-top-controls:not(.filter-sidepanel-ui) #changes>#more{display:none!important}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     /* Watched: header/sub-tabs and controls stay pinned; only the active list scrolls. */
-    .pin-top-controls:not(.filter-sidepanel-ui) #watched.tabpanel.active{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column;margin-top:8px;padding:14px 22px 10px}
-    .pin-top-controls:not(.filter-sidepanel-ui) #watched>.watched-header{flex:0 0 auto}
-    .pin-top-controls:not(.filter-sidepanel-ui) #watched>.watched-view.active{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column}
-    .pin-top-controls:not(.filter-sidepanel-ui) #watchingView>.watched-toolbar-compact{flex:0 0 auto}
-    .pin-top-controls:not(.filter-sidepanel-ui) #watchingView>#watchedResults{flex:1 1 auto;min-height:80px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px;margin-top:8px}
-    .pin-top-controls:not(.filter-sidepanel-ui) #releasedView>#confirmedReleases{flex:1 1 auto;min-height:80px;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin-top:10px}
+    
+    
+    
+    
+    
+    
 
     /* Name Forge: keep generator controls pinned; only generated names scroll. */
-    .pin-top-controls:not(.filter-sidepanel-ui) #forge.tabpanel.active{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;flex-direction:column;margin-top:8px;padding:16px 22px 10px}
-    .pin-top-controls:not(.filter-sidepanel-ui) #forge>.forge-head,
-    .pin-top-controls:not(.filter-sidepanel-ui) #forge>.forge-config{flex:0 0 auto}
+    
+    
     @media(min-width:821px) and (min-height:821px){
-      .pin-top-controls:not(.filter-sidepanel-ui) #forge>.forge-list{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
-      .pin-top-controls:not(.filter-sidepanel-ui) #forge .forge-results-controls,
-      .pin-top-controls:not(.filter-sidepanel-ui) #forge .forge-status-line{flex:0 0 auto}
-      .pin-top-controls:not(.filter-sidepanel-ui) #forge #forgeResults{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px}
+      
+      
+      
     }
-    .pin-top-controls:not(.filter-sidepanel-ui) footer{display:none}
+    
 
     .result-pagination{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px 0 2px;padding:10px 0}
     .page-numbers{display:flex;align-items:center;gap:5px}.page-arrow,.page-number{height:32px;min-width:32px;padding:0 9px;border:1px solid #314057;border-radius:7px;background:var(--panel2);color:var(--muted);font-size:11px;font-weight:750;cursor:pointer}
@@ -421,7 +414,7 @@
 
     @media(max-width:1100px){.filter-sidepanel-ui .results .row{grid-template-columns:32px minmax(0,.95fr) 12px minmax(0,1.05fr) 70px 74px 58px;column-gap:5px}.filter-sidepanel-ui .results .new .name-status-pill{max-width:58px;overflow:hidden}.filter-sidepanel-ui .result-history-btn{font-size:7.5px}}
     @media(max-width:900px){.change-tools-row{grid-template-columns:1fr 140px!important}.change-quick-search{grid-column:1/-1}}
-    @media(max-width:820px){.results .row,.filter-sidepanel-ui .results .row{grid-template-columns:34px 1fr 24px 1fr}.result-history-btn{grid-column:2/5;justify-self:start}.results .date,.results .age{grid-column:4}.result-history-panel{margin-bottom:4px}.search-input-row{display:grid;grid-template-columns:1fr}.exact-match-toggle{width:100%;min-width:0}.result-pagination{flex-wrap:wrap}.page-summary{order:3;width:100%;text-align:center}.pin-top-controls:not(.filter-sidepanel-ui){height:auto;max-height:none;overflow:auto}.pin-top-controls:not(.filter-sidepanel-ui) .topbar{position:sticky;top:0}.pin-top-controls:not(.filter-sidepanel-ui) main{height:auto;max-height:none;display:block;overflow:visible;padding-top:35px}.pin-top-controls:not(.filter-sidepanel-ui) #changes.tabpanel.active,.pin-top-controls:not(.filter-sidepanel-ui) #watched.tabpanel.active,.pin-top-controls:not(.filter-sidepanel-ui) #forge.tabpanel.active{display:block;overflow:visible}.pin-top-controls:not(.filter-sidepanel-ui) #watched>.watched-view.active{display:block;overflow:visible}.pin-top-controls:not(.filter-sidepanel-ui) #watchingView>#watchedResults,.pin-top-controls:not(.filter-sidepanel-ui) #releasedView>#confirmedReleases{overflow:visible}.pin-top-controls:not(.filter-sidepanel-ui) #results,.pin-top-controls:not(.filter-sidepanel-ui) #watched>#watchedResults{overflow:visible}.pin-top-controls:not(.filter-sidepanel-ui) #changes>.fineprint,.pin-top-controls:not(.filter-sidepanel-ui) #watched>.fineprint{display:block}.pin-top-controls:not(.filter-sidepanel-ui) footer{display:block}}
+    @media(max-width:820px){.results .row,.filter-sidepanel-ui .results .row{grid-template-columns:34px 1fr 24px 1fr}.result-history-btn{grid-column:2/5;justify-self:start}.results .date,.results .age{grid-column:4}.result-history-panel{margin-bottom:4px}.search-input-row{display:grid;grid-template-columns:1fr}.exact-match-toggle{width:100%;min-width:0}.result-pagination{flex-wrap:wrap}.page-summary{order:3;width:100%;text-align:center}}
   `;
   document.head.appendChild(style);
 })();

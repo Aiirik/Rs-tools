@@ -649,3 +649,12 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root .rs-checkbox-row,#root .q4-check{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:30px;font-size:13px;font-weight:500;line-height:1.35;color:var(--rs3-text);cursor:pointer}
 #root .rs-checkbox-row>span{min-width:0}
 @media(max-width:639px){#root .rs-checkbox-row,#root .q4-check{min-height:40px}#root input[type=checkbox]{width:16px;height:16px;flex-basis:16px}}
+
+/* Only opt-in pinned mode uses an inner result scroller on mobile.
+   Stable viewport units keep the frame from jumping with Safari chrome. */
+@media(max-width:1023px){
+ .q20-forge-frame[data-pin-controls=true]{
+  height:calc(100vh - 48px);height:calc(100svh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  min-height:0!important;max-height:none;
+ }
+}
