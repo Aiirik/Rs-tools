@@ -835,10 +835,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q24-trade-layout .q15-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--rs3-panel) 35%,transparent)}
 #root main .q24-trade-layout .q15-table tbody tr:hover{background:var(--ui-hover)}
 #root main .q24-trade-layout .q15-list-footer{margin:6px 0;justify-content:space-between}
-@container (min-width:720px){
- .q24-trade-layout{grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:18px}
- #root main .q24-activity-section{border-left:1px solid var(--rs3-border);padding-left:16px}
-}
+
 @container (max-width:420px){
  #root main .q22-price-tracker .q15-controls{gap:6px}
  #root main .q22-price-tracker .q15-controls label{flex:1 1 120px;width:auto}
@@ -887,4 +884,20 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q13-item-identity{grid-column:2/4}
  #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>.q4-mini-trend{grid-column:3;grid-row:2}
  #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>.q9-compact{grid-column:1/-1;grid-row:3}
+}
+
+/* Latest buy and sell: one compact summary row, followed by historical trades. */
+#root main .q24-trade-layout{grid-template-columns:minmax(0,1fr);gap:12px;max-width:920px}
+#root main .q24-latest-section .q15-latest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:540px;margin-top:5px}
+#root main .q24-latest-section .q15-latest-row{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;justify-content:start;gap:2px;min-width:0;padding:4px 10px 6px 0;border:0}
+#root main .q24-latest-section .q15-latest-row+.q15-latest-row{border-left:1px solid var(--rs3-border);padding-left:12px}
+#root main .q24-latest-section .q15-latest-row>span{font-size:11px;font-weight:600}
+#root main .q24-latest-section .q15-latest-row>strong{font-size:14px;font-weight:600;line-height:1.3}
+#root main .q24-latest-section .q15-latest-row>small{font-size:11px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+#root main .q24-activity-section{border-top:1px solid var(--rs3-border);padding:10px 0 0;border-left:0}
+@container (max-width:360px){
+ #root main .q24-latest-section .q15-latest{gap:5px}
+ #root main .q24-latest-section .q15-latest-row{padding-right:3px}
+ #root main .q24-latest-section .q15-latest-row+.q15-latest-row{padding-left:7px}
+ #root main .q24-latest-section .q15-latest-row>strong{font-size:12px}
 }
