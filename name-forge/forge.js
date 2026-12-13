@@ -15,7 +15,7 @@ const forgeState = {
   names: [], checks: forgeReadMap(forgeCacheKey), saved: forgeReadMap(forgeSavedKey),
   history: new Map(forgeReadList(forgeHistoryKey).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1]))), wom: new Map(), womSource: null, action: 0,
   run: null, lastRequest: 0, lastWomRequest: 0, cooldowns: new Map(),
-  progress: '', message: '', detailName: ''
+  progress: '', message: '', detailName: '', generating:false
 };
 
 function forgeReadList(key) {
@@ -219,7 +219,7 @@ function renderForgeDetail() {
   $('forgeDetailManualField').hidden = false;
   $('forgeDetailManual').value = row.manual || '';
   const run = forgeState.run, checkingThisName = run?.singleName === name;
-  $('forgeDetailCheck').disabled = Boolean(run && !checkingThisName);
+  $('forgeDetailCheck').disabled = forgeState.generating || Boolean(run && !checkingThisName);
   $('forgeDetailCheck').textContent = checkingThisName ? 'Stop check' : run ? 'Batch checking…' : 'Check name';
 }
 
@@ -232,7 +232,7 @@ function renderForge() {
   const leads = batch.filter(row => row.lead && (!hideWom || row.wom.level < 2)).length;
   const screened = batch.filter(row => row.found || row.complete).length;
   const due=[...forgeState.saved.keys()].filter(forgeDue).length;
-  $('forgeRecheckDue').disabled=Boolean(forgeState.run)||!due;
+  $('forgeRecheckDue').disabled=forgeState.generating||Boolean(forgeState.run)||!due;
   $('forgeRecheckDue').textContent='Recheck due ('+due+')';
   const total = view.value === 'saved' ? forgeState.saved.size : view.value === 'leads' ? leads : batch.length;
   const shown = rows.length === total ? rows.length + (rows.length === 1 ? ' name' : ' names') : rows.length + ' of ' + total + ' shown';
@@ -245,14 +245,15 @@ function renderForge() {
   $('forgeResultSummary').textContent = shown + (view.value === 'batch' && screened ? ' · ' + screened + ' screened' : '');
   const message = forgeState.progress || forgeState.message;
   if ($('forgeStatus').textContent !== message) $('forgeStatus').textContent = message;
-  $('checkAll').disabled = !forgeState.run && !rows.length;
+  $('checkAll').disabled = forgeState.generating || (!forgeState.run && !rows.length);
+  $('forgeNextBatch').disabled = forgeState.generating;
   $('checkAll').textContent = forgeState.run ? 'Stop checks' : view.value==='saved' ? 'Check saved' : 'Check shown';
   $('forgeSaveHint').textContent = view.value==='saved' ? 'Tap a name for details and an individual check. Tap its star to remove it.' : 'Tap any name to save or unsave it. Use the info icon for details.';
   $('forgeCopyList').disabled = !rows.length;
 
   const leadEmpty = forgeState.run ? 'Candidates will appear as checks finish.' : batch.length && screened === batch.length ?
     'No names in this batch passed the checks.' : 'Check your batch to find names to verify.';
-  const empty = view.value === 'saved' ? 'Tap names in a generated batch to build your saved list. They stay here when you generate again.' :
+  const empty = forgeState.generating && view.value!=='saved' ? 'Updating names for your selected options…' : view.value === 'saved' ? 'Tap names in a generated batch to build your saved list. They stay here when you generate again.' :
     view.value === 'leads' ? leadEmpty : 'No names to show with these settings.';
   host.innerHTML = rows.map(forgeCard).join('') || '<p class="forge-empty">' + empty + '</p>';
   if (active?.name && active?.forgeAction) {
@@ -270,7 +271,12 @@ function forgeCancel() {
   forgeState.progress = '';
 }
 
+let forgeGenerateTimer=0;
+let forgeGenerationController=null;
 function forgeStartBatch() {
+  clearTimeout(forgeGenerateTimer);forgeGenerateTimer=0;
+  forgeGenerationController?.abort();forgeGenerationController=null;
+  forgeState.generating=false;
   forgeCancel();
   forgeState.names = [];
   $('forgeView').value = 'batch';
@@ -294,8 +300,8 @@ function loadForgeWords() {
   return forgeWordsRequest;
 }
 
-async function loadForgeOnlineWords(length) {
-  const response = await fetch('/api/forge/words?length=' + length, {cache: 'no-store'});
+async function loadForgeOnlineWords(length,signal) {
+  const response = await fetch('/api/forge/words?length=' + length, {cache: 'no-store',signal});
   if (!response.ok) throw new Error('Online lookup unavailable');
   const data = await response.json();
   if (!Array.isArray(data.words)) throw new Error('Invalid online word list');
@@ -304,13 +310,15 @@ async function loadForgeOnlineWords(length) {
 
 async function forgeGenerate() {
   const action = forgeStartBatch(), settings = forgeSettings();
+  const controller=new AbortController();forgeGenerationController=controller;
+  forgeState.generating=true;
   const english = settings.style === 'dictionary';
   const wordSource = $('forgeWordSource').value;
   const useOnline = english && wordSource !== 'local';
   const useBuiltIn = english && wordSource !== 'online';
   const notices = [];
-  forgeState.message = useBuiltIn ? 'Loading the English word list…' : '';
-  if (useBuiltIn) renderForge();
+  forgeState.message = useBuiltIn ? 'Loading the English word list…' : 'Updating names…';
+  renderForge();
   try {
     let source = [];
     if (useBuiltIn) {
@@ -342,7 +350,7 @@ async function forgeGenerate() {
       forgeState.message = 'Looking up ' + settings.length + '-letter English words online…';
       renderForge();
       try {
-        const {words, partial} = await loadForgeOnlineWords(settings.length);
+        const {words, partial} = await loadForgeOnlineWords(settings.length,controller.signal);
         if (action !== forgeState.action) return;
         const builtIn = new Set(result.names);
         const more = forgeGenerator.search({...settings, amount: settings.amount - result.names.length},
@@ -358,7 +366,9 @@ async function forgeGenerate() {
           'Online word sources are unavailable.');
       }
     }
+    if(action!==forgeState.action)return;
     forgeState.names = result.names;
+    forgeState.generating=false;
     for (const name of result.names) {
       forgeState.history.delete(name);
       forgeState.history.set(name,Date.now());
@@ -380,8 +390,11 @@ async function forgeGenerate() {
     if (count && $('forgeAutoCheck').checked) await forgeRunChecks(result.names);
   } catch (error) {
     if (action !== forgeState.action) return;
+    forgeState.generating=false;
     forgeState.message = error.message;
     renderForge();
+  } finally {
+    if(forgeGenerationController===controller)forgeGenerationController=null;
   }
 }
 
@@ -400,13 +413,13 @@ function forgeImport() {
 }
 
 async function forgeRunChecks(names, recheck = false) {
-  if (forgeState.run) return;
+  if (forgeState.run || forgeState.generating) return;
   const sources = forgeEnabledSources();
   const matched = new Set(recheck ? [] : names.filter(name => forgeEvidence(name, sources).found));
   let targets = names.flatMap(name => sources.flatMap(source =>
     !matched.has(name) && (recheck || !forgeScreened(forgeCheck(name, source))) ? [{name, source}] : []));
   if (!targets.length) {
-    if (names.length) forgeState.message = 'The shown names already have recent results. Click a name to check it again.';
+    if (names.length) forgeState.message = 'The shown names already have recent results. Open a name’s details to check it again.';
     renderForge();
     return;
   }
@@ -537,10 +550,32 @@ function forgeSyncStyle() {
   $('forgeWordSourceField').classList.toggle('hidden', style !== 'dictionary');
 }
 
-$('forgeFilters').onsubmit = event => {
+// Invalidate the old batch as soon as a setting changes; typing is debounced.
+function forgeScheduleGeneration(delay=0){
+  forgeStartBatch();
+  forgeState.generating=true;
+  forgeState.message='Updating names…';
+  renderForge();
+  forgeGenerateTimer=setTimeout(()=>{forgeGenerateTimer=0;void forgeGenerate()},delay);
+}
+const forgeGenerationFields=new Set(['forgeLength','style','amount','forgeWordSource','forgePattern','forgeSeed','forgeStarts','forgeEnds','forgeInclude','forgeAvoid','forgeAlphabet','forgeRule','forgeNumbers','forgeSpaces','forgeFresh','forgeAutoCheck','forgeCheckRs','forgeHideFound','forgeHideWom']);
+const forgeTextFields=new Set(['forgePattern','forgeSeed','forgeStarts','forgeEnds','forgeInclude','forgeAvoid','forgeAlphabet']);
+$('forgeFilters').onsubmit=event=>{
   event.preventDefault();
-  void forgeGenerate();
+  if(forgeGenerateTimer){clearTimeout(forgeGenerateTimer);forgeGenerateTimer=0;void forgeGenerate();}
 };
+$('forgeFilters').addEventListener('input',event=>{
+  if(forgeTextFields.has(event.target.id)&&!event.isComposing)forgeScheduleGeneration(450);
+});
+$('forgeFilters').addEventListener('compositionend',event=>{
+  if(forgeTextFields.has(event.target.id))forgeScheduleGeneration(450);
+});
+$('forgeFilters').addEventListener('change',event=>{
+  if(!forgeGenerationFields.has(event.target.id)||forgeTextFields.has(event.target.id))return;
+  if(event.target.id==='style')forgeSyncStyle();
+  forgeScheduleGeneration();
+});
+$('forgeNextBatch').onclick=()=>forgeScheduleGeneration();
 $('forgeLoadNames').onclick = forgeImport;
 $('checkAll').onclick = () => {
   if (forgeState.run) forgeStopChecks();
@@ -561,13 +596,7 @@ $('forgeForget').onclick = () => {
   renderForge();
 };
 $('forgeCopyList').onclick = () => forgeCopy(forgeViewRows().map(row => row.name).join('\n'));
-$('style').onchange = forgeSyncStyle;
-$('forgeLength').onchange = () => {
-  forgeStartBatch();
-  forgeState.message = 'Generate or load names to see ' + $('forgeLength').value + '-character candidates.';
-  renderForge();
-};
-for (const id of ['forgeSort', 'forgeCheckRs', 'forgeAutoCheck', 'forgeHideFound', 'forgeHideWom']) $(id).onchange = renderForge;
+$('forgeSort').onchange=renderForge;
 
 for (const button of document.querySelectorAll('[data-forge-view]')) {
   button.onclick = () => {
@@ -584,7 +613,7 @@ document.querySelectorAll('[data-forge-preset]').forEach(button => {
     $('forgeRule').value = preset === 'mixed' ? 'mixed' : 'any';
     $('forgeNumbers').checked = preset === 'mixed';
     forgeSyncStyle();
-    void forgeGenerate();
+    forgeScheduleGeneration();
   };
 });
 
@@ -642,5 +671,5 @@ $('forgeDetailManual').onchange = () => {
 
 window.addEventListener('storage',event=>{if(event.key===forgeSavedKey){forgeState.saved=forgeReadMap(forgeSavedKey);renderForge();}});
 forgeSyncStyle();
-setInterval(()=>{if(!document.hidden&&$('forge').classList.contains('active')&&!forgeState.run)renderForge()},60000);
+setInterval(()=>{if(!document.hidden&&$('forge').classList.contains('active')&&!forgeState.run&&!forgeState.generating)renderForge()},60000);
 void forgeGenerate();

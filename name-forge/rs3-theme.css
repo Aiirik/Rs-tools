@@ -369,3 +369,6 @@ html.embedded .settings-row:has(>input[type=checkbox]){gap:12px;padding:10px 12p
 @media(max-width:300px){
  html.embedded #changes .filter-secondary,html.embedded #filterRail .filter-secondary{grid-template-columns:minmax(0,1fr)}
 }
+
+#forge .forge-auto-note{font-size:11px;line-height:1.35;color:var(--muted);margin:0 0 7px}
+#forge #forgeNextBatch:disabled{opacity:.5;cursor:wait}
