@@ -127,7 +127,7 @@ async function route(request,env,identity){
   if(path==='/api/player-stats'){
     name=(q.get('name')||'').trim();if(!name||name.length>12||!allowedName.test(name))return error('Invalid RuneScape name',400);
     const view=q.get('view')||'skills';if(!['skills','quests','details','events'].includes(view))return error('Invalid player view',400);
-    group='jagex';target=view==='skills'?'https://secure.runescape.com/m=hiscore/index_lite.json?player='+encodeURIComponent(name):view==='details'?'https://secure.runescape.com/m=website-data/playerDetails.ws?'+new URLSearchParams({names:JSON.stringify([name]),callback:'rsDetails'}):view==='events'?'https://secure.runescape.com/m=adventurers-log/api/v1/playerEvents/'+encodeURIComponent(name):'https://secure.runescape.com/m=adventurers-log/api/v1/playerData/'+encodeURIComponent(name)+'?includeQuests=true';
+    group='jagex';target=view==='skills'?'https://secure.runescape.com/m=hiscore/index_lite.json?player='+encodeURIComponent(name):view==='details'?'https://secure.runescape.com/m=website-data/playerDetails.ws?'+new URLSearchParams({membership:'true',names:JSON.stringify([name]),callback:'jQuery000000000000000_0000000000',_:'0'}):view==='events'?'https://secure.runescape.com/m=adventurers-log/api/v1/playerEvents/'+encodeURIComponent(name):'https://secure.runescape.com/m=adventurers-log/api/v1/playerData/'+encodeURIComponent(name)+'?includeQuests=true';
   }else if(path==='/api/wom/page'){
     const status=q.get('status'),offset=q.get('offset');
     if(!['approved','pending'].includes(status)||!offset||!/^\d{1,8}$/.test(offset)||Number(offset)%50!==0)return error('Invalid WOM page',400);
@@ -163,9 +163,9 @@ async function route(request,env,identity){
   }
   let data;
   if(path==='/api/player-stats'&&q.get('view')==='details'){
-    const raw=await r.text();let rows;try{rows=JSON.parse(raw.replace(/^\s*rsDetails\s*\(/,'').replace(/\)\s*;?\s*$/,''))}catch{}
+    const raw=await r.text();let rows;try{rows=JSON.parse(raw.replace(/^\s*jQuery000000000000000_0000000000\s*\(/,'').replace(/\)\s*;?\s*$/,''))}catch{}
     const item=Array.isArray(rows)?rows.find(x=>canonical(x?.name)===canonical(name)):null;
-    if(!r.ok||!item)return error('Clan details unavailable',502);
+    if(!r.ok||!item){console.warn('Clan lookup response',r.status,'parsed array',Array.isArray(rows),'matched player',!!item);return error('Clan details unavailable (HTTP '+r.status+').',502)}
     data={name,clan:typeof item.clan==='string'?item.clan:null};
   }else data=await r.json().catch(()=>null);
   if(path==='/api/player-stats'){
