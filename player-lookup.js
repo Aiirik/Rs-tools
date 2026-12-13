@@ -21,14 +21,14 @@ function mount(host){
  const token=window.RS3Account?.token();if(!token)throw Error('Sign in with Google in Settings to look up players.');
  const r=await fetch(api+'/api/player-stats?'+new URLSearchParams({name:n,view:v,...(force?{refresh:'1'}:{})}),{headers:{Authorization:'Bearer '+token},signal,credentials:'omit'});const d=await r.json();if(!r.ok)throw Error(d.error||'Player lookup unavailable');return d;
  }
- function table(headers,rows){return '<div class="rs-player-table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+ function table(headers,rows,skillIcons=false){return '<div class="rs-player-table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((c,i)=>'<td>'+(skillIcons&&i===0?'<span class="rs-skill-label"><img class="rs-skill-icon" width="20" height="20" alt="" loading="lazy" src="https://runescape.wiki/w/Special:FilePath/'+encodeURIComponent((String(c).toLowerCase()==='hitpoints'?'Constitution':String(c))+'_icon.png')+'"><span>'+esc(String(c).toLowerCase()==='hitpoints'?'Constitution':c)+'</span></span>':esc(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
  async function render(){
  if(!data)return;const id=seq;tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
  if(view==='events'){
  results.textContent='Loading recent activity…';
  try{const d=eventData||await fetchData(name,'events',controller.signal);if(id!==seq||view!=='events')return;eventData=d;results.innerHTML=d.events.length?table(['Activity','Date'],d.events.map(e=>[e.text||e.details,new Date(e.date).toLocaleString()])):'No public recent activity.'}catch(e){if(id===seq&&view==='events')results.textContent=e.message}return;
  }
- if(view==='skills'){results.innerHTML=table(['Skill','Level','XP','Rank'],data.skills.filter(s=>s.id!==0).map(s=>[s.name,fmt(s.level),fmt(s.xp),s.rank>0?fmt(s.rank):'Unranked']));return}
+ if(view==='skills'){results.innerHTML=table(['Skill','Level','XP','Rank'],data.skills.filter(s=>s.id!==0).map(s=>[s.name,fmt(s.level),fmt(s.xp),s.rank>0?fmt(s.rank):'Unranked']),true);results.querySelectorAll('.rs-skill-icon').forEach(img=>{img.onerror=()=>{img.style.visibility='hidden'}});return}
  if(view==='activities'){results.innerHTML=table(['Activity','Score','Rank'],(data.activities||[]).filter(s=>s.rank>0||s.score>0).map(s=>[s.name,fmt(s.score),s.rank>0?fmt(s.rank):'Unranked']));return}
  results.textContent='Loading quests…';
  try{const d=questData||await fetchData(name,'quests',controller.signal);if(id!==seq||view!=='quests')return;questData=d;const rows=Object.values(d.quests);results.innerHTML='<p class="rs-player-quest-summary">'+fmt(d.qp)+' / '+fmt(d.qp_max)+' quest points · '+rows.filter(q=>q.status==='COMPLETED').length+' completed</p>'+table(['Quest','Progress','QP'],rows.sort((a,b)=>String(a.title).localeCompare(String(b.title))).map(q=>[q.title,String(q.status).replaceAll('_',' ').toLowerCase(),fmt(q.qp)]))}
