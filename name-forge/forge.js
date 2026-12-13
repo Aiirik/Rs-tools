@@ -5,6 +5,7 @@ const forgeScreened = state => ['found','absent','historical'].includes(state);
 const forgeCacheKey = 'runeNameForge.forgeChecks.v2';
 const forgeSavedKey = 'runeNameForge.forgeShortlist.v1';
 const forgeHistoryKey = 'runeNameForge.forgeHistory.v1';
+const forgePrefsKey = 'runeNameForge.forgePreferences.v1';
 const forgeSources = {
   osrs: {label: 'OSRS HiScores', short: 'OSRS', group: 'hiscores'},
   rs: {label: 'RuneScape HiScores', short: 'RS', group: 'hiscores'},
@@ -319,8 +320,10 @@ async function loadForgeOnlineWords(length,signal) {
   return data;
 }
 
-async function forgeGenerate() {
+async function forgeGenerate(restoreView=false) {
+  const previousView=$('forgeView').value;
   const action = forgeStartBatch(), settings = forgeSettings();
+  if(restoreView)$('forgeView').value=previousView;
   const controller=new AbortController();forgeGenerationController=controller;
   forgeState.generating=true;
   const english = settings.style === 'dictionary';
@@ -398,7 +401,7 @@ async function forgeGenerate() {
     const onlineSummary = onlineAdded ? onlineAdded + (onlineAdded === 1 ? ' word added from online.' : ' words added from online.') : '';
     forgeState.message = [forgeState.message, onlineSummary, ...notices].filter(Boolean).join(' ');
     renderForge();
-    if (count && $('forgeAutoCheck').checked) await forgeRunChecks(result.names);
+    if (count && $('forgeAutoCheck').checked && $('forge').classList.contains('active') && $('forgeView').value!=='saved') await forgeRunChecks(result.names);
   } catch (error) {
     if (action !== forgeState.action) return;
     forgeState.generating=false;
@@ -576,28 +579,47 @@ function forgeScheduleGeneration(delay=0){
 }
 const forgeGenerationFields=new Set(['forgeLength','style','amount','forgeWordSource','forgePattern','forgeSeed','forgeStarts','forgeEnds','forgeInclude','forgeAvoid','forgeAlphabet','forgeRule','forgeNumbers','forgeSpaces','forgeFresh','forgeAutoCheck','forgeCheckRs','forgeHideFound','forgeHideWom']);
 const forgeTextFields=new Set(['forgePattern','forgeSeed','forgeStarts','forgeEnds','forgeInclude','forgeAvoid','forgeAlphabet']);
+function forgeSavePrefs(){
+  const prefs={};
+  for(const id of [...forgeGenerationFields,'forgeSort','forgeView']){
+    const el=$(id);if(el)prefs[id]=el.type==='checkbox'?el.checked:el.value;
+  }
+  try{localStorage.setItem(forgePrefsKey,JSON.stringify(prefs))}catch{}
+}
+function forgeRestorePrefs(){
+  let prefs;try{prefs=JSON.parse(localStorage.getItem(forgePrefsKey)||'{}')}catch{return}
+  if(!prefs||typeof prefs!=='object'||Array.isArray(prefs))return;
+  for(const id of [...forgeGenerationFields,'forgeSort','forgeView']){
+    const el=$(id),val=prefs[id];if(!el)continue;
+    if(el.type==='checkbox'){if(typeof val==='boolean')el.checked=val;continue}
+    if(typeof val!=='string')continue;
+    if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===val))continue;
+    if(id==='forgeView'&&!['batch','leads','saved'].includes(val))continue;
+    el.value=el.maxLength>0?val.slice(0,el.maxLength):val;
+  }
+}
 $('forgeFilters').onsubmit=event=>{
   event.preventDefault();
   if(forgeGenerateTimer){clearTimeout(forgeGenerateTimer);forgeGenerateTimer=0;void forgeGenerate();}
 };
 $('forgeFilters').addEventListener('input',event=>{
-  if(forgeTextFields.has(event.target.id)&&!event.isComposing)forgeScheduleGeneration(450);
+  if(forgeTextFields.has(event.target.id)&&!event.isComposing){forgeScheduleGeneration(450);forgeSavePrefs();}
 });
 $('forgeFilters').addEventListener('compositionend',event=>{
-  if(forgeTextFields.has(event.target.id))forgeScheduleGeneration(450);
+  if(forgeTextFields.has(event.target.id)){forgeScheduleGeneration(450);forgeSavePrefs();}
 });
 $('forgeFilters').addEventListener('change',event=>{
   if(!forgeGenerationFields.has(event.target.id)||forgeTextFields.has(event.target.id))return;
   if(event.target.id==='style')forgeSyncStyle();
-  forgeScheduleGeneration();
+  forgeScheduleGeneration();forgeSavePrefs();
 });
-$('forgeNextBatch').onclick=()=>forgeScheduleGeneration();
-$('forgeLoadNames').onclick = forgeImport;
+$('forgeNextBatch').onclick=()=>{forgeScheduleGeneration();forgeSavePrefs()};
+$('forgeLoadNames').onclick = ()=>{forgeImport();forgeSavePrefs()};
 $('checkAll').onclick = () => {
   if (forgeState.run) forgeStopChecks();
   else void forgeRunChecks(forgeViewRows().map(row => row.name));
 };
-$('forgeRecheckDue').onclick=()=>{forgeRefreshWom();$('forgeView').value='saved';const names=[...forgeState.saved.keys()].filter(forgeDue).slice(0,100);renderForge();void forgeRunChecks(names);};
+$('forgeRecheckDue').onclick=()=>{forgeRefreshWom();$('forgeView').value='saved';forgeSavePrefs();const names=[...forgeState.saved.keys()].filter(forgeDue).slice(0,100);renderForge();void forgeRunChecks(names);};
 $('clearChecks').onclick = () => {
   forgeCancel();
   forgeState.checks.clear();
@@ -612,11 +634,12 @@ $('forgeForget').onclick = () => {
   renderForge();
 };
 $('forgeCopyList').onclick = () => forgeCopy(forgeViewRows().map(row => row.name).join('\n'));
-$('forgeSort').onchange=renderForge;
+$('forgeSort').onchange=()=>{forgeSavePrefs();renderForge()};
 
 for (const button of document.querySelectorAll('[data-forge-view]')) {
   button.onclick = () => {
     $('forgeView').value = button.dataset.forgeView;
+    forgeSavePrefs();
     $('forgeResults').scrollTop = 0;
     renderForge();
   };
@@ -629,7 +652,7 @@ document.querySelectorAll('[data-forge-preset]').forEach(button => {
     $('forgeRule').value = preset === 'mixed' ? 'mixed' : 'any';
     $('forgeNumbers').checked = preset === 'mixed';
     forgeSyncStyle();
-    forgeScheduleGeneration();
+    forgeScheduleGeneration();forgeSavePrefs();
   };
 });
 
@@ -686,6 +709,7 @@ $('forgeDetailManual').onchange = () => {
 };
 
 window.addEventListener('storage',event=>{if(event.key===forgeSavedKey){forgeState.saved=forgeReadMap(forgeSavedKey);renderForge();}});
+forgeRestorePrefs();
 forgeSyncStyle();
 setInterval(()=>{if(!document.hidden&&$('forge').classList.contains('active')&&!forgeState.run&&!forgeState.generating)renderForge()},60000);
-void forgeGenerate();
+void forgeGenerate(true);

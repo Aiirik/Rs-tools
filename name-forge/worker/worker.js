@@ -1,6 +1,6 @@
 import { loadOnlineWords } from './online-words.js';
 
-const SYNC_KEYS = new Set(["rs3-player-lookup-v1","bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1"]);
+const SYNC_KEYS = new Set(["rs3-player-lookup-v1","bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1","runeNameForge.forgePreferences.v1","runeNameForge.watchPreferences.v1","rs-tools-view-preferences-v1"]);
 const ORIGIN = 'https://aiirik.github.io';
 const UA = 'RuneNameForge/3.0 personal-use (https://github.com/Aiirik/Rs-tools)';
 const allowedName = /^[a-z0-9]+(?:[ _-][a-z0-9]+)*$/i;

@@ -13,7 +13,7 @@
     }
     return {records,overlap,reachedCutoff};
   }
-  const KEYS=['watched.v1','confirmedReleases.v1','filters.v1','ui.v1','watchedChecks.v1','exactSearch.v1','nameStatus.v1','pinTopControls.v1','forgeChecks.v2','forgeShortlist.v1','forgeHistory.v1'].map(x=>'runeNameForge.'+x);
+  const KEYS=['watched.v1','confirmedReleases.v1','filters.v1','ui.v1','watchedChecks.v1','exactSearch.v1','nameStatus.v1','pinTopControls.v1','forgeChecks.v2','forgeShortlist.v1','forgeHistory.v1','forgePreferences.v1','watchPreferences.v1'].map(x=>'runeNameForge.'+x);
   function validateBackup(value){
     if(!value||value.format!=='rs3-name-forge-device'||value.version!==1||!Array.isArray(value.approved)||!Array.isArray(value.pending)||!value.preferences||typeof value.preferences!=='object')throw Error('Invalid Name Forge backup.');
     if(value.approved.length>2000000||value.pending.length>500000||!value.approved.every(r=>validRecord(r,'approved'))||!value.pending.every(r=>validRecord(r,'pending')))throw Error('Invalid history records.');

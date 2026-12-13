@@ -1,7 +1,7 @@
 // Private, single-account sync. Only explicitly listed application data is sent.
 (() => {
   if(window.top!==window)return;
-  const keys=["rs3-player-lookup-v1","bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1"], origin='https://rs-tools.aiirik.workers.dev', connection='runeNameForge.workerConnection.v1', baselineKey='rs-tools-sync-baseline-v1', backupKey='rs-tools-sync-local-backup-v1';
+  const keys=["rs3-player-lookup-v1","bond-storage","rs3-settings-storage","xp-calculator-form","money-maker-form","price-tracker-storage","rs-tools-sessions","rs-tools-watch-meta","rs-tools-timer","runeNameForge.watched.v1","runeNameForge.confirmedReleases.v1","runeNameForge.filters.v1","runeNameForge.ui.v1","runeNameForge.watchedChecks.v1","runeNameForge.exactSearch.v1","runeNameForge.nameStatus.v1","runeNameForge.pinTopControls.v1","runeNameForge.forgeChecks.v2","runeNameForge.forgeShortlist.v1","runeNameForge.forgeHistory.v1","runeNameForge.forgePreferences.v1","runeNameForge.watchPreferences.v1","rs-tools-view-preferences-v1"], origin='https://rs-tools.aiirik.workers.dev', connection='runeNameForge.workerConnection.v1', baselineKey='rs-tools-sync-baseline-v1', backupKey='rs-tools-sync-local-backup-v1';
   let running=false, loaded=false, message='', lastToken='', pendingReload=false;
   const readJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}};
   const token=()=>window.RS3Account?.token()||'';
@@ -62,5 +62,13 @@
   window.addEventListener('focus',()=>{if(loaded)void refresh()});
   document.addEventListener('visibilitychange',()=>{if(loaded&&document.visibilityState==='visible')void refresh()});
   window.addEventListener('storage',e=>{if(e.key===connection&&loaded)void refresh()});
+  // Save promptly after edits, but coalesce rapid inputs and avoid reloads while typing.
+  let editTimer=0;
+  const queueSync=()=>{if(!loaded||!token())return;clearTimeout(editTimer);editTimer=setTimeout(()=>{if(running){queueSync();return}void sync(false)},900)};
+  window.RS3Sync.queue=queueSync;
+  window.addEventListener('storage',e=>{if(keys.includes(e.key))queueSync()});
+  document.addEventListener('input',queueSync,true);
+  document.addEventListener('change',queueSync,true);
+  document.addEventListener('click',queueSync,true);
   setInterval(()=>{if(loaded&&document.visibilityState==='visible')void sync(false)},20000);
 })();

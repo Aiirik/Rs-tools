@@ -4,8 +4,8 @@ const RELEASE_KEY='runeNameForge.confirmedReleases.v1';
 const PREFS_KEY='runeNameForge.filters.v1';
 const UI_PREFS_KEY='runeNameForge.ui.v1';
 function loadPrefs(){try{return JSON.parse(localStorage.getItem(PREFS_KEY)||'{}')}catch{return {}}}
-function savePrefs(){const ids=['length','months','chars','sort','spaces','english','hideCaseOnly','lowercaseI','disableFilters'];const prefs={changeMode};ids.forEach(id=>{const el=$(id);if(el)prefs[id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}
-async function restorePrefs(){const p=loadPrefs();['length','months','chars','sort'].forEach(id=>{if(p[id]!=null&&$(id))$(id).value=p[id]});['spaces','hideCaseOnly','lowercaseI','disableFilters'].forEach(id=>{if(typeof p[id]==='boolean'&&$(id))$(id).checked=p[id]});if(p.english===true&&$('english')){try{await loadEnglish();$('english').checked=true}catch{ $('english').checked=false }}setChangeMode(p.changeMode==='recent'?'recent':'refined')}
+function savePrefs(){const ids=['length','months','chars','sort','spaces','english','hideCaseOnly','lowercaseI','disableFilters'];const prefs={changeMode,filter:$('filter')?.value||''};ids.forEach(id=>{const el=$(id);if(el)prefs[id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(PREFS_KEY,JSON.stringify(prefs))}
+async function restorePrefs(){const p=loadPrefs();if(typeof p.filter==='string')$('filter').value=p.filter.slice(0,100);['length','months','chars','sort'].forEach(id=>{if(p[id]!=null&&$(id))$(id).value=p[id]});['spaces','hideCaseOnly','lowercaseI','disableFilters'].forEach(id=>{if(typeof p[id]==='boolean'&&$(id))$(id).checked=p[id]});if(p.english===true&&$('english')){try{await loadEnglish();$('english').checked=true}catch{ $('english').checked=false }}setChangeMode(p.changeMode==='recent'?'recent':'refined')}
 
 function loadUiPrefs(){try{return JSON.parse(localStorage.getItem(UI_PREFS_KEY)||'{}')}catch{return {}}}
 function saveUiPrefs(){localStorage.setItem(UI_PREFS_KEY,JSON.stringify({sidepanelUI:$('sidepanelUI')?.checked===true}))}
@@ -81,6 +81,9 @@ function confirmRelease(item){
   saveConfirmedReleases();
   renderWatched();
 }
+const watchPrefsKey='runeNameForge.watchPreferences.v1';
+function readWatchPrefs(){try{return JSON.parse(localStorage.getItem(watchPrefsKey)||'{}')||{}}catch{return {}}}
+function saveWatchPrefs(){try{localStorage.setItem(watchPrefsKey,JSON.stringify({view:watchView,sort:$('watchSort')?.value||'stars'}))}catch{}}
 function setWatchView(view){
   watchView=view==='released'?'released':'watching';
   $('watchingTab')?.classList.toggle('active',watchView==='watching');
@@ -253,7 +256,7 @@ async function checkAllWatched(){
 }
 
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.tabpanel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
-document.querySelectorAll('[data-watch-view]').forEach(b=>b.onclick=()=>setWatchView(b.dataset.watchView));
+document.querySelectorAll('[data-watch-view]').forEach(b=>b.onclick=()=>{setWatchView(b.dataset.watchView);saveWatchPrefs()});
 function cutoff(){const v=$('months').value;if(v==='latest')return new Date(0);const d=new Date();d.setMonth(d.getMonth()-Number(v));return d}
 function cleanName(n){return String(n??'').normalize('NFKC').trim()}
 function validName(raw){const n=cleanName(raw),len=Math.max(1,Math.min(12,Number($('length').value)||3));if(n.length!==len)return false;const mode=$('chars').value,spaces=$('spaces').checked;if(mode==='letters'&&!(spaces?/^[a-z ]+$/i:/^[a-z]+$/i).test(n))return false;if(mode==='alnum'&&!(spaces?/^[a-z0-9 ]+$/i:/^[a-z0-9]+$/i).test(n))return false;return true}
@@ -348,8 +351,8 @@ $('disableFilters').onchange=()=>{
 };
 function setLength(delta){const el=$('length');el.value=Math.max(1,Math.min(12,(Number(el.value)||3)+delta));render()}
 $('lengthDown').onclick=()=>setLength(-1);$('lengthUp').onclick=()=>setLength(1);
-$('refresh').onclick=()=>fetchPage();$('stop').onclick=async()=>{$('stop').disabled=true;$('status').textContent='Stopping after the current WOM page…';try{await fetch('/api/stop',{method:'POST'})}finally{$('stop').disabled=false}};['length','chars','sort','spaces','hideCaseOnly','lowercaseI'].forEach(id=>$(id).onchange=()=>{savePrefs();render()});$('english').onchange=async()=>{if($('english').checked&&!englishWords){$('status').textContent='Loading English dictionary…';try{await loadEnglish()}catch(e){$('english').checked=false;$('error').textContent='Could not load English dictionary: '+e.message;$('error').classList.remove('hidden')}}savePrefs();render()};$('length').oninput=()=>{savePrefs();render()};$('months').onchange=()=>{savePrefs();render()};$('filter').oninput=render;
-$('watchSort').onchange=renderWatched;
+$('refresh').onclick=()=>fetchPage();$('stop').onclick=async()=>{$('stop').disabled=true;$('status').textContent='Stopping after the current WOM page…';try{await fetch('/api/stop',{method:'POST'})}finally{$('stop').disabled=false}};['length','chars','sort','spaces','hideCaseOnly','lowercaseI'].forEach(id=>$(id).onchange=()=>{savePrefs();render()});$('english').onchange=async()=>{if($('english').checked&&!englishWords){$('status').textContent='Loading English dictionary…';try{await loadEnglish()}catch(e){$('english').checked=false;$('error').textContent='Could not load English dictionary: '+e.message;$('error').classList.remove('hidden')}}savePrefs();render()};$('length').oninput=()=>{savePrefs();render()};$('months').onchange=()=>{savePrefs();render()};$('filter').oninput=()=>{savePrefs();render()};
+$('watchSort').onchange=()=>{saveWatchPrefs();renderWatched()};
 $('checkWatched').onclick=checkAllWatched;
 $('manualWatchForm').onsubmit=e=>{
   e.preventDefault();
@@ -362,7 +365,8 @@ $('manualWatchForm').onsubmit=e=>{
   saveWatched();$('manualWatchName').value='';$('manualWatchDate').value='';
 };
 renderConfirmedReleases();
-setWatchView('watching');
+const restoredWatchPrefs=readWatchPrefs();if([...$('watchSort').options].some(o=>o.value===restoredWatchPrefs.sort))$('watchSort').value=restoredWatchPrefs.sort;
+setWatchView(restoredWatchPrefs.view);
 renderWatched();
 restorePrefs().finally(async()=>{await loadCache();refreshProgress()});
 
