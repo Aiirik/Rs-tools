@@ -189,9 +189,9 @@ body.filter-sidepanel-ui #changes .result-column-head{display:none}
  html.embedded #watched .watch-actions{flex-wrap:wrap;gap:5px}
  html.embedded #watched .release-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  html.embedded #watched .release-date{padding:6px;overflow-wrap:anywhere}
- html.embedded #watched .watch-overview-row .watch-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- html.embedded #watched .watch-overview-row .watch-summary-card{display:block;min-width:0;padding:5px}
- html.embedded #watched .watch-overview-row .watch-summary-card span{overflow-wrap:anywhere}
+
+
+
  html.embedded #forge .forge-config{min-width:0}
  html.embedded #forge .forge-config-row{gap:6px}
  html.embedded #forge .forge-field{max-width:100%;min-width:0}
@@ -232,33 +232,74 @@ html.embedded .name-tool-heading .name-tool-options:not([hidden]){display:inline
  html.embedded #forge .forge-head .primary{width:100%}
 }
 
-/* Watched names: size controls to the iframe's available width, not desktop minimums. */
-@media(max-width:760px){
- #watched .watched-view,#watched .watched-toolbar-compact,#watched .manual-watch-form,
- #watched .manual-watch-fields,#watched .watch-overview-row,#watched .watch-grid{
-  min-width:0;max-width:100%;
- }
- #watched .manual-watch-fields{grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
- #watched .manual-watch-fields .filter-control{width:100%;min-width:0;max-width:100%}
- #watched .manual-watch-fields input,#watched .manual-watch-fields .primary{
-  display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:40px;
- }
- #watched .manual-watch-fields input{font-size:16px}
- #watched input[type=date]{-webkit-appearance:none;appearance:none}
- #watched input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
- #watched .watch-overview-row{grid-template-columns:minmax(0,1fr)}
- #watched .watch-overview-row .watch-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
- #watched .watch-overview-row .watch-summary-card{display:block;min-width:0;padding:6px}
- #watched .watch-summary-card span{overflow-wrap:anywhere}
- #watched .watch-sort-compact,#watched .watch-sort-compact .select-wrap,
- #watched .watch-sort-compact select,#watched .watch-check-all{min-width:0;max-width:100%;width:100%}
- #watched .watched-subtabs,#watched .watched-subtab{min-width:0;max-width:100%}
- #watched .watched-subtab{height:auto;min-height:32px;padding:4px;white-space:normal}
- #watched .watch-grid{grid-template-columns:minmax(0,1fr)}
- #watched .watch-card,#watched .watch-head>*,#watched .release-date{min-width:0;max-width:100%;overflow-wrap:anywhere}
+/* Watched Names: use compact rows at ordinary desktop and tablet widths.
+   Only reflow fields when their own panel runs out of room. */
+#watched{container-type:inline-size;container-name:watched}
+#watched .watched-view,#watched .watched-toolbar-compact,#watched .manual-watch-form,
+#watched .manual-watch-fields,#watched .watch-overview-row,#watched .watch-grid{
+ min-width:0;max-width:100%;
 }
-@media(max-width:300px){
- #watched .watch-overview-row .watch-summary{grid-template-columns:minmax(0,1fr)}
+#watched .watched-header{flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:7px}
+#watched .watched-header .name-tool-heading{width:auto;flex:0 1 auto}
+#watched .watched-subtabs{width:auto;max-width:100%;min-width:0;flex:0 1 auto}
+#watched .watched-subtab{flex:0 0 auto;min-width:0;height:29px;padding:0 9px;white-space:nowrap}
+#watched .watched-toolbar-compact{margin-top:7px}
+#watched .watched-toolbar-compact .manual-watch-form,
+#watched .watched-toolbar-compact .watch-overview-row{padding:7px 8px;margin:0 0 6px}
+#watched .manual-watch-fields{
+ display:grid;grid-template-columns:minmax(0,250px) minmax(0,180px) auto;
+ justify-content:start;align-items:end;gap:7px;
+}
+#watched .manual-watch-fields .filter-control{width:100%;min-width:0;max-width:100%;gap:4px}
+#watched .manual-watch-fields input{
+ display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:34px;
+ padding:0 8px;font-size:12px;
+}
+#watched input[type=date]{-webkit-appearance:none;appearance:none}
+#watched input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+#watched .manual-watch-fields .primary,#watched .watch-overview-row .watch-check-all{
+ width:auto;min-width:0;max-width:100%;height:34px;min-height:34px;padding:0 12px;
+ justify-self:start;align-self:end;margin:0;font-size:11px;white-space:nowrap;
+}
+#watched .watch-overview-row{
+ display:grid;grid-template-columns:minmax(110px,155px) minmax(0,1fr) auto;
+ align-items:end;gap:7px;
+}
+#watched .watch-sort-compact,#watched .watch-sort-compact .select-wrap,
+#watched .watch-sort-compact select{min-width:0;max-width:100%;width:100%}
+#watched .watch-sort-compact{gap:4px}
+#watched .watch-sort-compact select{height:34px;font-size:12px;padding-left:8px;padding-right:24px}
+#watched .watch-overview-row .watch-summary{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;min-width:0;
+}
+#watched .watch-overview-row .watch-summary-card{
+ display:flex;min-width:0;min-height:34px;align-items:center;gap:5px;padding:4px 6px;
+}
+#watched .watch-summary-card strong{font-size:13px}
+#watched .watch-summary-card span{font-size:9px;line-height:1.2;overflow-wrap:break-word}
+#watched .watch-card,#watched .watch-head>*,#watched .release-date{min-width:0;max-width:100%;overflow-wrap:anywhere}
+@container watched (max-width:590px){
+ #watched .watch-overview-row{grid-template-columns:minmax(0,180px) auto;justify-content:space-between}
+ #watched .watch-overview-row .watch-summary{grid-column:1/-1;grid-row:2}
+ #watched .watch-overview-row .watch-check-all{grid-column:2;grid-row:1;justify-self:end}
+}
+@container watched (max-width:420px){
+ #watched .watched-header .name-tool-heading{width:100%}
+ #watched .watched-subtabs{width:100%}
+ #watched .watched-subtab{flex:1 1 0;min-height:32px}
+ #watched .manual-watch-fields{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #watched .manual-watch-fields .filter-control:first-child{grid-column:1/-1}
+ #watched .manual-watch-fields input{font-size:16px;height:36px}
+ #watched .manual-watch-fields .primary,#watched .watch-overview-row .watch-check-all{height:36px}
+ #watched .watch-overview-row{grid-template-columns:minmax(0,1fr) auto}
+ #watched .watch-overview-row .watch-summary-card{display:block;min-height:36px;padding:5px}
+ #watched .watch-summary-card span{overflow-wrap:anywhere}
+ #watched .watch-grid{grid-template-columns:minmax(0,1fr)}
+}
+@container watched (max-width:235px){
+ #watched .watch-overview-row{grid-template-columns:minmax(0,1fr)}
+ #watched .watch-overview-row .watch-check-all{grid-column:1;grid-row:2;justify-self:start}
+ #watched .watch-overview-row .watch-summary{grid-row:3}
 }
 
 /* One-tap saving in the Forge; separate evidence action on every generated tile. */
