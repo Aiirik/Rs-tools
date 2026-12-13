@@ -379,3 +379,8 @@ html.embedded .settings-row:has(>input[type=checkbox]){gap:12px;padding:10px 12p
 #forge .forge-tile[data-tone=lead] .forge-tile-status{color:var(--accent2);font-weight:750}
 #forge .forge-tile[data-tone=lead]{box-shadow:inset 3px 0 0 var(--accent2)}
 #forge .forge-tile[data-tone=provisional]{box-shadow:inset 3px 0 0 var(--warn)}
+
+/* Discovery is the primary action; checking/retrying is secondary. */
+#forge .forge-actions #forgeNextBatch{min-width:100px;font-weight:750}
+#forge .forge-actions #checkAll{background:var(--panel2);color:var(--text)}
+@media(max-width:639px){#forge .forge-actions #forgeNextBatch{min-width:0;flex:1 1 auto}}
