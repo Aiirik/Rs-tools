@@ -575,8 +575,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 
 .rs-sidebar-description{font-size:12px;color:var(--ui-muted);margin:0 0 8px}.rs-sidebar-sort-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}.rs-sidebar-sort-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--rs3-border);border-radius:6px;font-size:13px}.rs-sidebar-sort-list li>div{display:flex;gap:4px;flex-shrink:0}.rs-sidebar-sort-list button,.rs-sidebar-reset{border:1px solid var(--rs3-border);border-radius:5px;background:var(--ui-nav);color:inherit;cursor:pointer}.rs-sidebar-sort-list button{width:32px;height:32px}.rs-sidebar-sort-list button:disabled{opacity:.25;cursor:default}.rs-sidebar-reset{padding:6px 10px;margin-top:8px;font-size:12px}
 
-/* Compact mobile rail: follow the visible viewport as Safari's toolbar expands
-   and collapses. The tool list scrolls independently; Settings never does. */
+/* Compact mobile rail: the tool list scrolls independently of Settings. */
 @media(max-width:639px){
  #root>div.compact-mode>div:first-child.fixed.w-16{
   position:sticky;inset:auto;top:env(safe-area-inset-top,0px);
@@ -613,8 +612,32 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
    This removes the abrupt bottom edge even during Safari toolbar transitions. */
 @media(max-width:1023px){
  #root>div.compact-mode{--rs-mobile-rail-width:64px;background-image:linear-gradient(to right,var(--ui-nav) 0,var(--ui-nav) calc(var(--rs-mobile-rail-width) - 1px),var(--rs3-border) calc(var(--rs-mobile-rail-width) - 1px),var(--rs3-border) var(--rs-mobile-rail-width),var(--rs3-bg) var(--rs-mobile-rail-width),var(--rs3-bg) 100%)!important}
- #root>div.compact-mode>div:first-child.fixed.w-16{background:transparent!important;border-right-color:transparent!important;height:calc(100dvh - env(safe-area-inset-top,0px));height:calc(var(--rs-visible-height,100dvh) - env(safe-area-inset-top,0px));max-height:none}
+ #root>div.compact-mode>div:first-child.fixed.w-16{background:transparent!important;border-right-color:transparent!important;height:100svh;max-height:none}
 }
 @media(max-width:639px){
  #root>div.compact-mode{--rs-mobile-rail-width:48px}
+}
+
+/* Keep the compact navigation fixed in the smallest stable browser viewport.
+   Safari toolbar animation must not resize the rail or move its footer.
+   The document-level background continues below the fixed controls. */
+@media(max-width:1023px){
+ #root>div.compact-mode>div:first-child.fixed.w-16{
+  position:fixed;inset:auto;top:0;left:env(safe-area-inset-left,0px);
+  width:var(--rs-mobile-rail-width);min-width:var(--rs-mobile-rail-width);
+  height:100vh;height:100svh;min-height:0;max-height:none;
+  padding-top:calc(env(safe-area-inset-top,0px) + 8px);
+  padding-bottom:12px;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  overflow:hidden;
+ }
+ #root>div.compact-mode>div.flex-1{margin-left:var(--rs-mobile-rail-width);min-width:0}
+ #root .compact-mode>div:first-child.fixed nav.rs-compact-tools{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+ #root .compact-mode .rs-compact-footer{align-self:end;flex-shrink:0}
+}
+@media(max-width:1023px) and (display-mode:standalone){
+ #root>div.compact-mode>div:first-child.fixed.w-16{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:1023px) and (max-height:500px){
+ #root>div.compact-mode>div:first-child.fixed.w-16{padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:6px}
 }
