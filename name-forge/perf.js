@@ -152,7 +152,7 @@
     if (!section) return;
     const row = document.createElement('label');
     row.className = 'settings-row';
-    row.innerHTML = '<span><strong>Pin top controls</strong><small>Keep the controls and page buttons fixed while only the active section scrolls. Regular view only.</small></span><span class="switch"><input id="pinTopControls" type="checkbox"><span class="slider"></span></span>';
+    row.innerHTML = '<span><strong>Pin top controls</strong><small>Keep the controls and page buttons fixed while only the active section scrolls. Regular view only.</small></span><input id="pinTopControls" type="checkbox">';
     section.appendChild(row);
     const input = $('pinTopControls');
     input.checked = localStorage.getItem(PIN_CONTROLS_KEY) === 'true';

@@ -335,3 +335,37 @@ html.embedded #filterRail .filter-primary .select-wrap:after{
 }
 /* If the controls are moved into the optional rail, use the mode from #changes. */
 html.embedded body.filter-sidepanel-ui:has(#changes.recent-mode) #filterRail #nameLengthFilter{display:none}
+
+/* Shared compact native checkbox language, matching the Forge flags. */
+html.embedded input[type=checkbox]:not(.switch input){
+ appearance:auto;-webkit-appearance:checkbox;accent-color:var(--accent);
+ width:15px;height:15px;margin:0;flex:0 0 15px;cursor:pointer;
+}
+html.embedded input[type=checkbox]:disabled{cursor:default;opacity:.55}
+html.embedded #changes .filter-secondary,html.embedded #filterRail .filter-secondary{
+ display:flex!important;flex-wrap:wrap;align-items:center;gap:2px 14px!important;margin-top:7px;
+}
+html.embedded #changes .filter-secondary .option-card,html.embedded #filterRail .filter-secondary .option-card{
+ display:flex;flex:0 1 auto;align-items:center;justify-content:flex-start;gap:6px;
+ min-width:0;width:auto;max-width:100%;min-height:30px;height:auto;padding:3px 0;
+ border:0;border-radius:0;background:transparent;font-size:11px;font-weight:600;line-height:1.3;
+}
+html.embedded #changes .filter-secondary .option-card>span,html.embedded #filterRail .filter-secondary .option-card>span{display:block;min-width:0}
+html.embedded .forge-flags label{min-height:30px;gap:6px;font-weight:600;line-height:1.3;white-space:normal}
+html.embedded .forge-flags{gap:2px 14px}
+html.embedded #changes:not(.recent-mode) #disableFiltersCard,
+html.embedded body:not(:has(#changes.recent-mode)) #filterRail #disableFiltersCard{display:none!important}
+html.embedded #changes.recent-mode #disableFiltersCard,html.embedded body:has(#changes.recent-mode) #filterRail #disableFiltersCard{display:flex!important}
+html.embedded body:has(#changes.recent-mode.filters-disabled) #filterRail .option-card:has(input:disabled){opacity:.38;pointer-events:none}
+html.embedded .settings-row:has(>input[type=checkbox]){gap:12px;padding:10px 12px;cursor:pointer}
+@media(max-width:639px){
+ html.embedded #changes .filter-secondary,html.embedded #filterRail .filter-secondary{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px!important;
+ }
+ html.embedded #changes .filter-secondary .option-card,html.embedded #filterRail .filter-secondary .option-card,
+ html.embedded .forge-flags label{min-height:36px;font-size:11px}
+ html.embedded input[type=checkbox]:not(.switch input){width:16px;height:16px;flex-basis:16px}
+}
+@media(max-width:300px){
+ html.embedded #changes .filter-secondary,html.embedded #filterRail .filter-secondary{grid-template-columns:minmax(0,1fr)}
+}

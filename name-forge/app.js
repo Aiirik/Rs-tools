@@ -329,6 +329,7 @@ function setChangeMode(mode){
   $('recentMode').setAttribute('aria-pressed',String(changeMode==='recent'));
   $('changes').classList.toggle('recent-mode',changeMode==='recent');
   $('changes').classList.toggle('filters-disabled',changeMode==='recent'&&$('disableFilters').checked);
+  for(const id of ['spaces','english'])$(id).disabled=changeMode==='recent'&&$('disableFilters').checked;
   savePrefs();render();
 }
 $('settingsButton').onclick=openSettings;
@@ -342,6 +343,7 @@ $('refinedMode').onclick=()=>setChangeMode('refined');
 $('recentMode').onclick=()=>setChangeMode('recent');
 $('disableFilters').onchange=()=>{
   $('changes').classList.toggle('filters-disabled',changeMode==='recent'&&$('disableFilters').checked);
+  for(const id of ['spaces','english'])$(id).disabled=changeMode==='recent'&&$('disableFilters').checked;
   savePrefs();render();
 };
 function setLength(delta){const el=$('length');el.value=Math.max(1,Math.min(12,(Number(el.value)||3)+delta));render()}
