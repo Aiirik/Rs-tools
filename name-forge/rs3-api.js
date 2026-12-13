@@ -65,10 +65,10 @@
      const data=await r.json().catch(()=>null);
      if(r.ok&&Array.isArray(data)&&data.length<=50)return data;
      if(r.status===429){const wait=Math.max(1000,Number(data?.retryAfterMs)||60000);if(wait>60000||attempt===3)throw Error((data?.source==='local'?'Request cooldown':'Wise Old Man rate limit')+'. Retry after '+new Date(Date.now()+wait).toLocaleString()+'; saved pages are retained.');state.retrying=true;await pause(wait+150);continue}
-     if(r.status===401||r.status===403||r.status===503||attempt===3)throw Error(data?.error||'WOM request failed.');
+     if(r.status===401||r.status===403||r.status===503||attempt===3)throw Error(data?.error||'Name history request failed.');
      state.retrying=true;await pause(2000*(attempt+1));
    }
-   throw Error('WOM request failed.');
+   throw Error('Name history request failed.');
  }
  async function sync(mode,months,renew){
    let m=await meta();const cached=await rows('approved'),known=new Set(cached.map(C.recordKey));
@@ -153,7 +153,7 @@
    $('forgeStorageExport').onclick=run(exportBackup);
    $('forgeStorageImport').onclick=()=>$('forgeStorageFile').click();
    $('forgeStorageFile').onchange=async e=>{const file=e.target.files[0];if(file)await run(()=>importBackup(file))();e.target.value=''};
-   $('forgeStorageClear').onclick=run(async()=>{if(!confirm('Clear cached WOM history and the downloaded dictionary? Watched names, ratings and shortlists will be kept.'))return;await lock(()=>tx(['approved','pending','meta','dictionary'],'readwrite',async s=>{const m={...defaultMeta(),...await request(s.meta.get('state'))};s.approved.clear();s.pending.clear();s.dictionary.clear();s.meta.put({...defaultMeta(),revision:m.revision+1,pendingRevision:m.pendingRevision+1},'state')}));location.reload()});
+   $('forgeStorageClear').onclick=run(async()=>{if(!confirm('Clear downloaded name history and the downloaded dictionary? Watched names, ratings and shortlists will be kept.'))return;await lock(()=>tx(['approved','pending','meta','dictionary'],'readwrite',async s=>{const m={...defaultMeta(),...await request(s.meta.get('state'))};s.approved.clear();s.pending.clear();s.dictionary.clear();s.meta.put({...defaultMeta(),revision:m.revision+1,pendingRevision:m.pendingRevision+1},'state')}));location.reload()});
    $('forgeStoragePersist').onclick=run(async()=>{const granted=await navigator.storage?.persist?.();alert(granted?'Browser granted persistent storage.':'Browser did not grant persistent storage. Keep a backup.')});
    void test();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message});
  });

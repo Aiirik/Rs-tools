@@ -174,7 +174,7 @@
       pendingRevision=data.revision??null;
       pendingRecords = Array.isArray(data.records) ? data.records : [];return true;
     } catch (error) {
-      console.warn('Could not load pending WOM cache:', error.message);return false;
+      console.warn('Could not load pending name history:', error.message);return false;
     }
   }
 
@@ -220,7 +220,7 @@
       const stamp = r.resolvedAt || r.createdAt || r.updatedAt;
       return '<div class="result-history-line"><span class="result-history-dot"></span><div><strong>' + esc(cleanName(r.oldName)) + ' → ' + esc(cleanName(r.newName)) + '</strong><small>' + fmtDateTime(stamp) + (i === 0 ? ' · selected change' : '') + '</small></div></div>';
     }).join('');
-    return '<div class="result-history-head"><div><strong>Name-change history</strong><span>' + history.length + ' WOM change' + (history.length === 1 ? '' : 's') + ' found in this chain</span></div><button type="button" aria-label="Close">×</button></div>' + rows + '<small class="result-history-note">Based on approved WOM records currently stored in your local cache. Older changes may be missing.</small>';
+    return '<div class="result-history-head"><div><strong>Name-change history</strong><span>' + history.length + ' recorded change' + (history.length === 1 ? '' : 's') + ' found in this chain</span></div><button type="button" aria-label="Close">×</button></div>' + rows + '<small class="result-history-note">Based on approved name-change records currently stored in your local cache. Older changes may be missing.</small>';
   }
 
   function renderPreviousNamesNow(token) {
@@ -272,14 +272,14 @@
       const historyData = encodeURIComponent(JSON.stringify([m.oldName, m.newName, x.resolvedAt || null, m.status]));
       const statusPill = isPending ? '<span class="name-status-pill pending"><span class="status-dot"></span>Pending</span>' : '<span class="name-status-pill approved"><span class="status-dot"></span>Approved</span>';
       return '<div class="row">' +
-        '<button class="watch-btn ' + (watchedNow ? 'active' : '') + '" ' + (isPending ? 'disabled title="Pending WOM change — wait for approval before tracking a release window"' : 'data-watch="' + historyData + '" title="' + (watchedNow ? 'Remove from watched' : 'Watch name') + '"') + '>' + (watchedNow ? '★' : '☆') + '</button>' +
+        '<button class="watch-btn ' + (watchedNow ? 'active' : '') + '" ' + (isPending ? 'disabled title="Pending name change — wait for approval before tracking a release window"' : 'data-watch="' + historyData + '" title="' + (watchedNow ? 'Remove from watched' : 'Watch name') + '"') + '>' + (watchedNow ? '★' : '☆') + '</button>' +
         '<div class="old ' + (englishDefinitions ? 'word-definition' : '') + '" ' + (englishDefinitions ? 'data-define="' + encodeURIComponent(m.oldName) + '" title="Show definition"' : '') + '>' + esc(displayName(m.oldName)) + (!isPending && days >= 35 ? '<span class="tag">35d+</span>' : '') + '</div>' +
         '<div class="arrow">→</div>' +
         '<div class="new"><span class="new-name-text">' + esc(displayName(m.newName)) + '</span>' + statusPill + '</div>' +
         '<button class="result-history-btn" type="button" data-result-history="' + historyData + '">Name history</button>' +
-        '<div class="date" title="' + (isPending?'WOM submission date':'WOM approval / resolution date') + '">' + (stamp?resultDateHtml(stamp):'—') + '</div>' +
+        '<div class="date" title="' + (isPending?'Tracker submission date':'Tracker approval / resolution date') + '">' + (stamp?resultDateHtml(stamp):'—') + '</div>' +
         '<div class="age ' + (!isPending && days >= 35 ? 'ready' : '') + '">' + (stamp ? (isPending ? 'submitted ' : '') + when(stamp) : '—') + '</div></div>';
-    }).join('') || '<div class="fineprint">No matching previous names in the loaded WOM records.</div>';
+    }).join('') || '<div class="fineprint">No matching previous names in the loaded name-change records.</div>';
     $('results').querySelectorAll('[data-watch]').forEach((b) => b.onclick = () => { const [name, newName, resolvedAt] = JSON.parse(decodeURIComponent(b.dataset.watch)); toggleWatch(name, newName, resolvedAt); });
     $('results').querySelectorAll('[data-define]').forEach((el) => el.onclick = (e) => showDefinition(decodeURIComponent(el.dataset.define), e.currentTarget));
     $('results').querySelectorAll('[data-result-history]').forEach((b) => b.onclick = () => {

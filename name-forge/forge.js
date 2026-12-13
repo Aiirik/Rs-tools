@@ -10,7 +10,7 @@ const forgeSources = {
   osrs: {label: 'OSRS HiScores', short: 'OSRS', group: 'hiscores'},
   rs: {label: 'RuneScape HiScores', short: 'RS', group: 'hiscores'},
   profile: {label: 'Jagex Player Data', short: 'Jagex', group: 'profile'},
-  wom: {label: 'Wise Old Man profiles', short: 'WOM', group: 'wom', delay: 3500}
+  wom: {label: 'OSRS player tracker', short: 'OSRS tracker', group: 'wom', delay: 3500}
 };
 const forgeState = {
   names: [], checks: forgeReadMap(forgeCacheKey), saved: forgeReadMap(forgeSavedKey),
@@ -72,17 +72,17 @@ function forgeRefreshWom() {
 
 function forgeWom(name) {
   const entry = forgeState.wom.get(name);
-  if (!entry) return {label: 'No local WOM history', level: 0};
+  if (!entry) return {label: 'No cached name history', level: 0};
   if ((entry.joined || 0) >= (entry.left || 0)) {
     const age=Math.max(0,Math.floor((Date.now()-entry.joined)/forgeDay));
-    return {label:'WOM: last seen as a new name '+age+'d ago',level:age<180?3:2,joined:true,age};
+    return {label:'Name history: last seen as a new name '+age+'d ago',level:age<180?3:2,joined:true,age};
   }
   const age = Math.max(0, Math.floor((Date.now() - entry.left) / forgeDay));
   const holdLimit = new Date(entry.left);
   holdLimit.setUTCMonth(holdLimit.getUTCMonth() + 6);
-  if (age < 35) return {label: 'WOM: changed away ' + age + 'd ago · likely on hold', level: 3, left:entry.left,age};
-  if (Date.now() <= +holdLimit) return {label: 'WOM: changed away ' + age + 'd ago · possible reservation', level: 2,left:entry.left,age};
-  return {label: 'WOM: changed away ' + age + 'd ago · outside normal reservation window', level: 1,left:entry.left,age};
+  if (age < 35) return {label: 'Name history: changed away ' + age + 'd ago · likely on hold', level: 3, left:entry.left,age};
+  if (Date.now() <= +holdLimit) return {label: 'Name history: changed away ' + age + 'd ago · possible reservation', level: 2,left:entry.left,age};
+  return {label: 'Name history: changed away ' + age + 'd ago · outside normal reservation window', level: 1,left:entry.left,age};
 }
 
 function forgeEnabledSources() {
@@ -155,19 +155,19 @@ function forgePresentation(row) {
   const {name, checks, wom, manual, matched, checked, total, cleared} = row;
   if (manual === 'taken') return {status: 'Unavailable · retry later', tone: 'match'};
   if (matched) return {status: 'Player match', tone: 'match'};
-  if (manual === 'available') return {status: 'Verified by you · recently', tone: 'lead'};
+  if (manual === 'available') return {status: 'Verified by you', tone: 'lead'};
   if (wom.level >= 3) return {status: 'Possible hold / owner', tone: 'match'};
   if (row.lead && wom.joined) return {status: 'Previously claimed · verify', tone: ''};
   if (wom.joined) return {status: 'Previously claimed', tone: ''};
-  if (row.strong) return {status: 'Promising release · verify in-game', tone: 'lead'};
+  if (row.strong) return {status: 'Promising release', tone: 'lead'};
   if (row.lead && wom.level===2) return {status: 'May be reserved · verify', tone: ''};
   if (row.lead && row.historical) return {status: 'Old record · verify', tone: ''};
-  if (row.lead) return {status: 'Likely candidate · verify in-game', tone: 'lead'};
+  if (row.lead) return {status: 'Promising name', tone: 'lead'};
   if (row.provisional) {
     const source=row.missing[0], paused=(forgeState.cooldowns.get(forgeSources[source].group)||0)>Date.now()||forgeState.run?.paused?.has(forgeSources[source].group);
     const active=forgeState.run?.active;
     const pending=active?.name===name&&active.source===source?(active.waiting?'waiting':'checking'):paused?'paused':forgeState.run?.queued.has(name)?'pending':row.checks[source]==='error'?'retry':'not checked';
-    return {status:'Possible candidate · '+row.missingLabel+' '+pending,tone:'provisional'};
+    return {status:'Possible name',detail:'3 of 4 checks found no match. '+row.missingLabel+': '+pending+'. Verify in-game.',tone:'provisional'};
   }
   if (row.complete && !row.allSources) return {status: 'Incomplete · '+row.missingLabel+' not checked', tone: 'retry'};
   const active = forgeState.run?.active;
@@ -187,13 +187,13 @@ function forgeCard(row) {
   const {name} = row;
   const saved = forgeState.saved.has(name), encoded = encodeURIComponent(name);
   const savedView = $('forgeView').value === 'saved';
-  const {status, tone} = forgePresentation(row);
+  const {status, tone, detail} = forgePresentation(row);
   const saveLabel = (saved ? 'Remove ' : 'Save ') + esc(name) + (saved ? ' from saved names' : ' to saved names');
   const detailLabel = 'View ' + esc(name) + ' details';
   return '<article class="forge-tile" data-tone="' + tone + '" data-saved="' + saved + '">' +
     '<button type="button" class="forge-tile-open" data-forge-action="' + (savedView?'details':'save') + '" data-name="' + encoded +
-    '" ' + (savedView?'aria-haspopup="dialog"':'aria-pressed="'+saved+'"') + ' title="' + (savedView?detailLabel:saveLabel) +
-    '" aria-label="' + (savedView?detailLabel:saveLabel) + '. ' + status + '">' +
+    '" ' + (savedView?'aria-haspopup="dialog"':'aria-pressed="'+saved+'"') + ' title="' + (savedView?detailLabel:saveLabel) + (detail?' · '+esc(detail):'') +
+    '" aria-label="' + (savedView?detailLabel:saveLabel) + '. ' + esc(detail||status) + '">' +
     '<span class="forge-tile-name' + (name.length >= 9 ? ' long' : '') + '">' + esc(name) + '</span>' +
     '<span class="forge-tile-status">' + status + '</span>' +
     (!savedView?'<span class="forge-tile-star" aria-hidden="true">'+(saved?'★':'☆')+'</span>':'')+'</button>' +
@@ -205,16 +205,18 @@ function renderForgeDetail() {
   const name = forgeState.detailName;
   if (!name) return;
   const row = forgeEvidence(name);
-  const {status, tone} = forgePresentation(row);
+  const {status, tone, detail} = forgePresentation(row);
   const labels = {unchecked: 'Unchecked / expired', checking: 'Checking…', error: 'Check failed', found: 'Listed', absent: 'No public match', historical:'Older record'};
-  const sourceNames = {osrs: 'OSRS HiScores', rs: 'RuneScape HiScores', profile: 'Jagex Player Data', wom: 'Wise Old Man profile'};
+  const sourceNames = {osrs: 'OSRS HiScores', rs: 'RuneScape HiScores', profile: 'Jagex Player Data', wom: 'OSRS player tracker (Wise Old Man)'};
   const sources = Object.keys(forgeSources).filter(source => source !== 'rs' || $('forgeCheckRs').checked || row.checks.rs !== 'unchecked');
   $('forgeDetailName').textContent = name;
-  $('forgeDetailVerdict').textContent = status;
+  $('forgeDetailVerdict').textContent = detail ? status+' · '+detail : status;
   $('forgeDetailVerdict').dataset.tone = tone;
   $('forgeDetailEvidence').innerHTML = sources.map(source => {
     const result = row.checks[source];
     let label = labels[result];
+    const group=forgeSources[source].group, paused=(forgeState.cooldowns.get(group)||0)>Date.now()||forgeState.run?.paused?.has(group);
+    if(paused&&!forgeScreened(result))label='Temporarily paused';
     if (source === 'profile' && result === 'found') label = 'Profile found';
     if (source === 'profile' && result === 'absent') label = 'No visible profile';
     if (source === 'wom' && result === 'found') label = 'Tracked player';
@@ -392,7 +394,7 @@ async function forgeGenerate(restoreView=false) {
     const resultLabel = english ? settings.length + '-letter English words' : settings.length + '-character names';
     forgeState.message = result.error || (count ? '' : 'No new ' + resultLabel + ' matched.');
     if (!result.error && settings.style === 'wom' && !source.length) {
-      forgeState.message = 'The local WOM cache has no names of this length changed away at least 35 days ago. Expand the Previous Names cache range.';
+      forgeState.message = 'The downloaded name history has no names of this length changed away at least 35 days ago. Expand the Previous Names cache range.';
     } else if (!result.error && count < settings.amount) {
       if (count) forgeState.message = count + ' of ' + settings.amount + ' ' + (english ? resultLabel : 'names') + ' generated.';
       if (!notices.length) forgeState.message += result.exhausted ? ' No further matches in this set.' : ' Try broadening your filters.';
@@ -445,7 +447,7 @@ async function forgeRunChecks(names, recheck = false) {
     for (const source of sources) {
       const {label, group} = forgeSources[source];
       const cooldown = (forgeState.cooldowns.get(group) || 0) - Date.now();
-      if (cooldown > 0 && !paused.has(group)) paused.set(group, label + ' paused. Retry in about ' + Math.ceil(cooldown / 1000) + 's.');
+      if (cooldown > 0 && !paused.has(group)) paused.set(group, label + ' paused. Retry in about ' + (cooldown>=3600000?Math.ceil(cooldown/3600000)+' hours':cooldown>=60000?Math.ceil(cooldown/60000)+' minutes':Math.ceil(cooldown/1000)+' seconds') + '.');
     }
     while (targets.length && !run.controller.signal.aborted) {
       targets = targets.filter(({name, source}) => !matched.has(name) && !paused.has(forgeSources[source].group));
@@ -487,7 +489,7 @@ async function forgeRunChecks(names, recheck = false) {
           const waitMs = Math.max(1000, data?.retryAfterMs || 60000);
           forgeState.cooldowns.set(group, Date.now() + waitMs);
           const note = data?.error || label + ' is rate-limiting requests.';
-          paused.set(group, note + ' Retry in about ' + Math.ceil(waitMs / 1000) + 's.');
+          paused.set(group, note + ' Retry in about ' + (waitMs>=3600000?Math.ceil(waitMs/3600000)+' hours':waitMs>=60000?Math.ceil(waitMs/60000)+' minutes':Math.ceil(waitMs/1000)+' seconds') + '.');
         }
         if (!response.ok || typeof data?.found !== 'boolean') throw new Error('Invalid player lookup response');
         forgeState.checks.delete(key);

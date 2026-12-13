@@ -66,7 +66,7 @@
           <span class="filter-title">Cache range</span>
           <span class="select-wrap"><select id="months"><option value="1">Past month</option><option value="2">Past 2 months</option><option value="3">Past 3 months</option><option value="4">Past 4 months</option><option value="6" selected>Past 6 months</option><option value="9">Past 9 months</option><option value="12">Past year</option><option value="18">Past 18 months</option><option value="24">Past 2 years</option><option value="36">Past 3 years</option><option value="60">Past 5 years</option><option value="120">Past 10 years</option></select></span>
         </label>
-        <button id="refresh" class="primary">Update WOM cache</button>
+        <button id="refresh" class="primary">Update name history</button>
         <button id="refreshLatest" class="more" type="button">Update latest</button>
         <button id="stop" class="more hidden">Stop update</button>
       </div>
@@ -76,7 +76,7 @@
     <div class="change-tools-row">
       <div class="change-mode-switch" role="group" aria-label="Previous name view">
         <button id="refinedMode" class="change-mode active" type="button" aria-pressed="true"><strong>Refined search</strong><span>Use the filters below</span></button>
-        <button id="recentMode" class="change-mode" type="button" aria-pressed="false"><strong>Recent changes</strong><span>Latest WOM changes</span></button>
+        <button id="recentMode" class="change-mode" type="button" aria-pressed="false"><strong>Recent changes</strong><span>Latest recorded changes</span></button>
       </div>
       <label class="filter-search change-quick-search"><span class="filter-title">Find a specific previous name</span><span class="search-box"><span class="search-icon">⌕</span><input id="filter" placeholder="Search cached previous names…" autocomplete="off"></span></label>
     </div>
@@ -99,14 +99,14 @@
     </div>
 
     <div class="summary">
-      <span id="status">Loading local WOM cache…</span>
+      <span id="status">Loading saved name history…</span>
       <span id="count"></span>
     </div>
     <div id="error" class="error hidden"></div>
-    <div id="resultColumnHead" class="result-column-head" hidden><span aria-label="Watch"></span><span>Previous name</span><span></span><span class="result-head-new"><span>New name</span><span>Status</span></span><span>History</span><span title="Date WOM approved or resolved the change, or submission date for pending records">Change date</span><span>Age</span></div><div id="results" class="results"></div>
+    <div id="resultColumnHead" class="result-column-head" hidden><span aria-label="Watch"></span><span>Previous name</span><span></span><span class="result-head-new"><span>New name</span><span>Status</span></span><span>History</span><span title="Date the tracker approved or resolved the change, or submission date for pending records">Change date</span><span>Age</span></div><div id="results" class="results"></div>
     <div id="definitionPopup" class="definition-popup hidden" role="dialog" aria-live="polite"></div>
     <button id="more" class="more hidden">Load more results</button>
-    <p class="fineprint">WOM's date is when a change was resolved by WOM, not necessarily the exact Jagex change time. A previous name is a candidate only; it may still be reserved or otherwise unavailable.</p>
+    <p class="fineprint">Dates reflect when Wise Old Man resolved a name change, not necessarily when it happened in-game. A previous name is a candidate only; it may still be reserved or otherwise unavailable.</p>
   </section>
 
   <section id="watched" class="panel tabpanel">
@@ -162,7 +162,7 @@
           <option value="syllable">Short syllables</option>
           <option value="compact">Compressed words</option>
           <option value="dictionary">English words</option>
-          <option value="wom">Release candidates (WOM)</option>
+          <option value="wom">Release candidates (history)</option>
           <option value="seed">Remix a word or phrase</option>
           <option value="mirror">Palindromes</option>
           <option value="pattern">Custom pattern</option>
@@ -211,7 +211,7 @@
         <label title="Check names when they are generated"><input id="forgeAutoCheck" type="checkbox"> Auto-check</label>
         <label title="Include RuneScape HiScores"><input id="forgeCheckRs" type="checkbox" checked> RS HiScores</label>
         <label title="Hide names with player matches"><input id="forgeHideFound" type="checkbox" checked> Hide matches</label>
-        <label title="Hide possible reservations or historically claimed names"><input id="forgeHideWom" type="checkbox"> Hide WOM risks</label>
+        <label title="Hide possible reservations or historically claimed names"><input id="forgeHideWom" type="checkbox"> Hide reservation risks</label>
       </div>
       <div class="forge-utilities">
         <label class="forge-import-label" for="forgeImport">Paste names</label>
@@ -243,7 +243,7 @@
         <span id="forgeResultSummary"></span>
         <span id="forgeStatus" role="status"></span>
       </div>
-      <p class="forge-check-note" style="margin:4px 0 7px">Green: screened candidate. Amber: promising but one check is missing. Neither confirms claimability; verify in-game.</p><div class="forge-save-hint"><span id="forgeSaveHint"></span><span id="forgeSaveFeedback" role="status" aria-live="polite"></span></div><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
+      <p class="forge-check-note" style="margin:4px 0 7px">Green: promising name. Amber: possible name (one check missing). Verify either in-game.</p><div class="forge-save-hint"><span id="forgeSaveHint"></span><span id="forgeSaveFeedback" role="status" aria-live="polite"></span></div><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
     </div>
 
     <dialog class="forge-dialog forge-detail-dialog" id="forgeDetailDialog" aria-labelledby="forgeDetailName">
@@ -272,11 +272,11 @@
   </section></main>
 <footer>Rune Name Forge · Data from Wise Old Man · Not affiliated with Jagex</footer>
 <script src="local-core.js?v=20261213t"></script>
-<script src="rs3-api.js?v=20261213k"></script>
-<script src="app.js?v=20261213u"></script>
-<script src="perf.js?v=20261213q"></script>
+<script src="rs3-api.js?v=20261213w"></script>
+<script src="app.js?v=20261213w"></script>
+<script src="perf.js?v=20261213w"></script>
 <script src="forge-generator.js?v=20261211c"></script>
-<script src="forge.js?v=20261213u"></script>
+<script src="forge.js?v=20261213w"></script>
 <script>
 (() => {
   const latestButton = document.getElementById('refreshLatest');
@@ -310,7 +310,7 @@
       const r = await fetch(url);
       if (!r.ok) throw new Error((await r.json().catch(()=>({}))).error || 'Could not start cache update');
       $('status').textContent = isLatest
-        ? 'Checking for latest WOM changes…'
+        ? 'Checking for latest name changes…'
         : 'Updating the past ' + selectedMonths + ' month' + (selectedMonths === 1 ? '' : 's') + '…';
       if (progressTimer) clearInterval(progressTimer);
       progressTimer = setInterval(refreshProgress, 3500);
