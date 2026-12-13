@@ -325,6 +325,8 @@ function setChangeMode(mode){
   changeMode=mode==='recent'?'recent':'refined';
   $('refinedMode').classList.toggle('active',changeMode==='refined');
   $('recentMode').classList.toggle('active',changeMode==='recent');
+  $('refinedMode').setAttribute('aria-pressed',String(changeMode==='refined'));
+  $('recentMode').setAttribute('aria-pressed',String(changeMode==='recent'));
   $('changes').classList.toggle('recent-mode',changeMode==='recent');
   $('changes').classList.toggle('filters-disabled',changeMode==='recent'&&$('disableFilters').checked);
   savePrefs();render();

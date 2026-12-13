@@ -75,7 +75,7 @@ html.embedded #changes .results{gap:5px}
  html.embedded #changes .search-icon{width:24px}
  html.embedded #changes .filter-shell{margin:6px 0 8px;padding:8px}
  html.embedded body:not(.filter-sidepanel-ui) #changes .filter-primary{grid-template-columns:100px minmax(0,1fr) minmax(0,1fr)}
- html.embedded body:not(.filter-sidepanel-ui).recent-mode #changes .filter-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.embedded body:not(.filter-sidepanel-ui) #changes.recent-mode .filter-primary{grid-template-columns:repeat(2,minmax(0,1fr))}
  html.embedded body:not(.filter-sidepanel-ui) #changes .filter-secondary{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:7px}
  html.embedded #changes .option-card{min-height:36px;padding:4px 5px;gap:3px}
  html.embedded #changes .option-card strong{font-size:9px}
@@ -272,3 +272,66 @@ html.embedded .name-tool-heading .name-tool-options:not([hidden]){display:inline
 #forge .forge-tile-info{position:absolute;right:2px;bottom:2px;width:28px;height:29px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;padding:0}
 #forge .forge-tile-info:hover{color:var(--text);background:var(--hover)}
 @media(max-width:639px){#forge .forge-tile-open[data-forge-action=save]{padding-right:32px;min-height:78px}#forge .forge-tile-info,#forge .forge-tile-save{width:36px;height:36px}#forge .forge-tile-star{right:9px}}
+
+/* Previous Names: keep the segmented selector and its dropdowns readable
+   at the actual iframe width, regardless of which search mode is active. */
+html.embedded #changes .change-mode-switch,
+html.embedded #filterRail .change-mode-switch{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;
+ height:auto;min-height:36px;padding:3px;gap:3px;align-items:stretch;
+}
+html.embedded #changes .change-mode-switch .change-mode,
+html.embedded #filterRail .change-mode-switch .change-mode{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:2px;min-width:0;min-height:30px;padding:4px 6px;
+ text-align:center;overflow:visible;line-height:1.2;
+}
+html.embedded #changes .change-mode strong,
+html.embedded #filterRail .change-mode strong{
+ font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:normal;
+}
+html.embedded #changes .change-mode span,
+html.embedded #filterRail .change-mode span{
+ font-size:9px;line-height:1.2;margin:0;white-space:normal!important;
+}
+html.embedded #changes .change-mode:focus-visible,
+html.embedded #filterRail .change-mode:focus-visible{outline-offset:-2px}
+html.embedded #changes .filter-primary .filter-control,
+html.embedded #filterRail .filter-primary .filter-control{min-width:0;max-width:none;width:100%}
+html.embedded #changes .filter-primary .select-wrap,
+html.embedded #filterRail .filter-primary .select-wrap{display:block;min-width:0;width:100%;max-width:none}
+html.embedded #changes .filter-primary select,
+html.embedded #filterRail .filter-primary select{
+ box-sizing:border-box;display:block;width:100%;min-width:0;max-width:none;
+ padding:0 28px 0 10px;text-overflow:ellipsis;
+}
+html.embedded #changes .filter-primary .select-wrap:after,
+html.embedded #filterRail .filter-primary .select-wrap:after{
+ right:11px;top:50%;width:6px;height:6px;transform:translateY(-70%) rotate(45deg);
+}
+@media(min-width:640px){
+ html.embedded body:not(.filter-sidepanel-ui) #changes .filter-primary{
+  grid-template-columns:minmax(100px,120px) minmax(0,1fr) minmax(0,1fr);
+  max-width:680px;
+ }
+ html.embedded body:not(.filter-sidepanel-ui) #changes.recent-mode .filter-primary{
+  grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px;
+ }
+ html.embedded #changes .change-mode-switch,html.embedded #filterRail .change-mode-switch{min-height:42px}
+ html.embedded #changes .change-status-filter select{height:42px}
+ html.embedded #changes .change-status-filter .select-wrap:after{top:50%;transform:translateY(-70%) rotate(45deg)}
+}
+@media(max-width:639px){
+ html.embedded #changes .change-mode-switch .change-mode{min-height:32px;padding:5px 3px}
+ html.embedded #changes .change-mode span{display:none}
+ html.embedded body:not(.filter-sidepanel-ui) #changes .filter-primary{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:none;
+ }
+ html.embedded #changes .filter-primary select{padding:0 23px 0 7px}
+ html.embedded #changes .filter-primary .select-wrap:after{right:8px}
+}
+@media(max-width:300px){
+ html.embedded body:not(.filter-sidepanel-ui) #changes .filter-primary{grid-template-columns:minmax(0,1fr)!important}
+}
+/* If the controls are moved into the optional rail, use the mode from #changes. */
+html.embedded body.filter-sidepanel-ui:has(#changes.recent-mode) #filterRail #nameLengthFilter{display:none}
