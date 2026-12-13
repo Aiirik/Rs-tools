@@ -1,4 +1,7 @@
 const forgeDay = 86400000;
+const forgeSeenTTL = forgeDay, forgeTakenTTL = 7 * forgeDay, forgeAvailableTTL = 30 * 60000;
+const forgeCheckTTL = state => state === 'found' ? forgeDay : 2 * 60 * 60 * 1000;
+const forgeScreened = state => ['found','absent','historical'].includes(state);
 const forgeCacheKey = 'runeNameForge.forgeChecks.v2';
 const forgeSavedKey = 'runeNameForge.forgeShortlist.v1';
 const forgeHistoryKey = 'runeNameForge.forgeHistory.v1';
@@ -10,7 +13,7 @@ const forgeSources = {
 };
 const forgeState = {
   names: [], checks: forgeReadMap(forgeCacheKey), saved: forgeReadMap(forgeSavedKey),
-  history: new Set(forgeReadList(forgeHistoryKey)), wom: new Map(), womSource: null, action: 0,
+  history: new Map(forgeReadList(forgeHistoryKey).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1]))), wom: new Map(), womSource: null, action: 0,
   run: null, lastRequest: 0, lastWomRequest: 0, cooldowns: new Map(),
   progress: '', message: '', detailName: ''
 };
@@ -28,7 +31,9 @@ function forgeReadMap(key) {
 
 function forgeStore(key, entries, limit) {
   if (limit) while (entries.size > limit) entries.delete(entries.keys().next().value);
-  try { localStorage.setItem(key, JSON.stringify([...entries])); } catch {}
+  let serialized=JSON.stringify([...entries]);
+  if(key===forgeCacheKey||key===forgeHistoryKey){while(new TextEncoder().encode(serialized).length>110000&&entries.size){const remove=Math.max(1,Math.ceil(entries.size*.08));for(let i=0;i<remove&&entries.size;i++)entries.delete(entries.keys().next().value);serialized=JSON.stringify([...entries])}}
+  try { localStorage.setItem(key, serialized); } catch {}
 }
 
 function forgeSettings() {
@@ -46,7 +51,8 @@ function forgeRefreshWom() {
   const index = new Map();
   for (const record of all) {
     const before = forgeGenerator.nameKey(record.oldName), after = forgeGenerator.nameKey(record.newName);
-    const date = Date.parse(record.resolvedAt || record.updatedAt || record.createdAt);
+    const date = Date.parse(record.resolvedAt);
+    if(record.status && record.status!=='approved')continue;
     if (before === after || !Number.isFinite(date)) continue;
     if (before) {
       const entry = index.get(before) || {};
@@ -66,13 +72,16 @@ function forgeRefreshWom() {
 function forgeWom(name) {
   const entry = forgeState.wom.get(name);
   if (!entry) return {label: 'No local WOM history', level: 0};
-  if ((entry.joined || 0) >= (entry.left || 0)) return {label: 'WOM: last seen as a new name', level: 3};
+  if ((entry.joined || 0) >= (entry.left || 0)) {
+    const age=Math.max(0,Math.floor((Date.now()-entry.joined)/forgeDay));
+    return {label:'WOM: last seen as a new name '+age+'d ago',level:age<180?3:2,joined:true,age};
+  }
   const age = Math.max(0, Math.floor((Date.now() - entry.left) / forgeDay));
   const holdLimit = new Date(entry.left);
   holdLimit.setUTCMonth(holdLimit.getUTCMonth() + 6);
-  if (age < 35) return {label: 'WOM: changed ' + age + 'd ago · likely on hold', level: 3};
-  if (Date.now() <= +holdLimit) return {label: 'WOM: changed ' + age + 'd ago · possible hold', level: 2};
-  return {label: 'WOM: changed away ' + age + 'd ago', level: 1};
+  if (age < 35) return {label: 'WOM: changed away ' + age + 'd ago · likely on hold', level: 3, left:entry.left,age};
+  if (Date.now() <= +holdLimit) return {label: 'WOM: changed away ' + age + 'd ago · possible reservation', level: 2,left:entry.left,age};
+  return {label: 'WOM: changed away ' + age + 'd ago · outside normal reservation window', level: 1,left:entry.left,age};
 }
 
 function forgeEnabledSources() {
@@ -87,21 +96,39 @@ function forgeCheck(name, source) {
   if (active?.name === name && active?.source === source) return 'checking';
   if (!entry) return 'unchecked';
   if (entry.state === 'error') return 'error';
-  const ttl = entry.state === 'found' ? forgeDay : 2 * 60 * 60 * 1000;
-  return Date.now() - entry.at <= ttl ? entry.state : 'unchecked';
+  const history=forgeState.wom.get(name);
+  if(Math.max(history?.left||0,history?.joined||0)>entry.at)return 'unchecked';
+  if(source==='wom'&&entry.state==='found'&&!entry.womVersion)return 'unchecked';
+  return Date.now() - entry.at <= forgeCheckTTL(entry.state) ? entry.state : 'unchecked';
 }
 
+function forgeManual(name) {
+  const entry=forgeState.saved.get(name);
+  if(!entry?.manual||!Number.isFinite(entry.at))return '';
+  const change=forgeState.wom.get(name);
+  if(Math.max(change?.left||0,change?.joined||0)>entry.at)return '';
+  const ttl=entry.manual==='taken'?forgeTakenTTL:forgeAvailableTTL;
+  return Date.now()-entry.at<ttl?entry.manual:'';
+}
 function forgeEvidence(name, sources = forgeEnabledSources()) {
   const checks = Object.fromEntries(Object.keys(forgeSources).map(source => [source, forgeCheck(name, source)]));
-  const wom = forgeWom(name), manual = forgeState.saved.get(name)?.manual;
+  const wom = forgeWom(name), manual = forgeManual(name);
   const matched = Object.keys(checks).find(source => checks[source] === 'found');
-  const found = Boolean(matched);
-  const checked = sources.filter(source => ['found', 'absent'].includes(checks[source])).length;
-  const cleared = !found && checked === sources.length;
-  const lead = !found && manual !== 'taken' && (manual === 'available' || (cleared && wom.level < 2));
-  const score = found || manual === 'taken' ? 5 : manual === 'available' ? 0 :
-    lead ? 1 : wom.level >= 2 ? 4 : sources.some(source => checks[source] === 'absent') ? 2 : 3;
-  return {name, checks, wom, manual, found, matched, checked, total: sources.length, cleared, lead, score};
+  const found = Boolean(matched), historical=checks.wom==='historical';
+  const checked = sources.filter(source => forgeScreened(checks[source])).length;
+  const complete = !found && checked === sources.length;
+  const cleared = complete && !historical;
+  const allSources=Object.keys(forgeSources).every(source=>forgeScreened(checks[source]));
+  const lead = !found && manual !== 'taken' && (manual === 'available' || (complete && allSources && (wom.level<2 || (wom.level===2&&wom.left))));
+  const strong = lead && cleared && allSources && wom.level===1;
+  const score = found || manual === 'taken' ? 9 : manual === 'available' ? 0 :
+    strong ? 1 : lead && wom.level===0 && !historical ? 2 : lead ? 3 :
+    wom.level>=3 ? 8 : wom.level===2 ? 7 : checked ? 4 : 5;
+  return {name, checks, wom, manual, found, matched, checked, total: sources.length, cleared, complete, allSources, historical, strong, lead, score};
+}
+function forgeDue(name){
+  const row=forgeEvidence(name);
+  return row.manual!=='taken' && !row.found && forgeEnabledSources().some(source=>!forgeScreened(row.checks[source]));
 }
 
 function forgeViewRows() {
@@ -121,11 +148,15 @@ function forgeViewRows() {
 
 function forgePresentation(row) {
   const {name, checks, wom, manual, matched, checked, total, cleared} = row;
-  if (manual === 'taken') return {status: 'Marked unavailable', tone: 'match'};
+  if (manual === 'taken') return {status: 'Unavailable · retry later', tone: 'match'};
   if (matched) return {status: 'Player match', tone: 'match'};
-  if (manual === 'available') return {status: 'Marked available', tone: 'lead'};
-  if (wom.level >= 2) return {status: 'Possible hold', tone: 'match'};
-  if (cleared) return {status: 'Verify in-game', tone: 'lead'};
+  if (manual === 'available') return {status: 'Verified by you · recently', tone: 'lead'};
+  if (wom.level >= 3 || wom.joined) return {status: 'Possible hold / owner', tone: 'match'};
+  if (row.strong) return {status: 'Release lead · verify', tone: 'lead'};
+  if (row.lead && wom.level===2) return {status: 'May be reserved · verify', tone: ''};
+  if (row.lead && row.historical) return {status: 'Old record · verify', tone: ''};
+  if (row.lead) return {status: 'Unlisted · verify', tone: ''};
+  if (row.complete && !row.allSources) return {status: 'Partial screening', tone: ''};
   const active = forgeState.run?.active;
   if (active?.name === name) return {
     status: (active.waiting ? 'Waiting for ' : 'Checking ') + forgeSources[active.source].short,
@@ -158,7 +189,7 @@ function renderForgeDetail() {
   if (!name) return;
   const row = forgeEvidence(name);
   const {status, tone} = forgePresentation(row);
-  const labels = {unchecked: 'Unchecked', checking: 'Checking…', error: 'Check failed', found: 'Listed', absent: 'Unlisted'};
+  const labels = {unchecked: 'Unchecked / expired', checking: 'Checking…', error: 'Check failed', found: 'Listed', absent: 'No public match', historical:'Older record'};
   const sourceNames = {osrs: 'OSRS HiScores', rs: 'RuneScape HiScores', profile: 'Jagex Player Data', wom: 'Wise Old Man profile'};
   const sources = Object.keys(forgeSources).filter(source => source !== 'rs' || $('forgeCheckRs').checked || row.checks.rs !== 'unchecked');
   $('forgeDetailName').textContent = name;
@@ -174,10 +205,12 @@ function renderForgeDetail() {
     return '<div data-result="' + result + '"><dt>' + sourceNames[source] + '</dt><dd>' + label + '</dd></div>';
   }).join('');
   $('forgeDetailHistory').textContent = row.wom.label;
-  $('forgeDetailVerify').hidden = !row.lead;
+  $('forgeDetailVerify').hidden = false;
+  const prior=forgeState.saved.get(name);
+  $('forgeDetailManualAge').textContent=prior?.manual&&Number.isFinite(prior.at)?'Last in-game result: '+(prior.manual==='taken'?'Unavailable':'Available')+' · '+new Date(prior.at).toLocaleString()+(row.manual?'':' · due for verification'):'';
   const saved = forgeState.saved.has(name);
   $('forgeDetailSave').textContent = saved ? 'Remove from shortlist' : 'Save';
-  $('forgeDetailManualField').hidden = !saved;
+  $('forgeDetailManualField').hidden = false;
   $('forgeDetailManual').value = row.manual || '';
   const run = forgeState.run, checkingThisName = run?.singleName === name;
   $('forgeDetailCheck').disabled = Boolean(run && !checkingThisName);
@@ -191,7 +224,10 @@ function renderForge() {
   const rows = forgeViewRows(), batch = forgeState.names.map(name => forgeEvidence(name));
   const hideWom = $('forgeHideWom').checked;
   const leads = batch.filter(row => row.lead && (!hideWom || row.wom.level < 2)).length;
-  const screened = batch.filter(row => row.found || row.cleared).length;
+  const screened = batch.filter(row => row.found || row.complete).length;
+  const due=[...forgeState.saved.keys()].filter(forgeDue).length;
+  $('forgeRecheckDue').disabled=Boolean(forgeState.run)||!due;
+  $('forgeRecheckDue').textContent='Recheck due ('+due+')';
   const total = view.value === 'saved' ? forgeState.saved.size : view.value === 'leads' ? leads : batch.length;
   const shown = rows.length === total ? rows.length + (rows.length === 1 ? ' name' : ' names') : rows.length + ' of ' + total + ' shown';
   $('forgeBatchCount').textContent = batch.length;
@@ -281,14 +317,19 @@ async function forgeGenerate() {
     if (action !== forgeState.action) return;
     forgeRefreshWom();
     if (settings.style === 'wom') {
-      source = [...forgeState.wom.keys()].filter(name => name.length === settings.length && forgeWom(name).level === 1);
+      source = [...forgeState.wom.keys()].filter(name => {const w=forgeWom(name);return name.length===settings.length&&w.left&&w.age>=35;});
     }
     const hideFound = $('forgeHideFound').checked, hideWom = $('forgeHideWom').checked, fresh = $('forgeFresh').checked;
     const sourceKeys = Object.keys(forgeSources);
-    const skip = name => (fresh && forgeState.history.has(name)) ||
-      (hideFound && (sourceKeys.some(source => forgeCheck(name, source) === 'found') || forgeState.saved.get(name)?.manual === 'taken')) ||
+    const skip = name => (fresh && Date.now()-(forgeState.history.get(name)||0)<forgeSeenTTL) ||
+      (hideFound && (sourceKeys.some(source => forgeCheck(name, source) === 'found') || forgeManual(name) === 'taken')) ||
       (hideWom && forgeWom(name).level >= 2);
-    const result = forgeGenerator.search(settings, source, skip);
+    let result;
+    if(settings.style==='wom'){
+      const older=source.filter(name=>forgeWom(name).level===1), possible=source.filter(name=>forgeWom(name).level===2);
+      result=forgeGenerator.search(settings,older,skip);
+      if(!result.error&&result.names.length<settings.amount){const more=forgeGenerator.search({...settings,amount:settings.amount-result.names.length},possible,skip);result.names.push(...more.names);result.exhausted=more.exhausted;}
+    }else result=forgeGenerator.search(settings, source, skip);
     let onlineAdded = 0;
     if (useOnline && !result.error && result.names.length < settings.amount) {
       forgeState.message = 'Looking up ' + settings.length + '-letter English words online…';
@@ -313,18 +354,18 @@ async function forgeGenerate() {
     forgeState.names = result.names;
     for (const name of result.names) {
       forgeState.history.delete(name);
-      forgeState.history.add(name);
+      forgeState.history.set(name,Date.now());
     }
-    forgeStore(forgeHistoryKey, forgeState.history, 50000);
+    forgeStore(forgeHistoryKey, forgeState.history, 3000);
     const count = result.names.length;
     const resultLabel = english ? settings.length + '-letter English words' : settings.length + '-character names';
     forgeState.message = result.error || (count ? '' : 'No new ' + resultLabel + ' matched.');
     if (!result.error && settings.style === 'wom' && !source.length) {
-      forgeState.message = 'The local WOM cache has no names of this length last changed away more than six months ago.';
+      forgeState.message = 'The local WOM cache has no names of this length changed away at least 35 days ago. Expand the Previous Names cache range.';
     } else if (!result.error && count < settings.amount) {
       if (count) forgeState.message = count + ' of ' + settings.amount + ' ' + (english ? resultLabel : 'names') + ' generated.';
       if (!notices.length) forgeState.message += result.exhausted ? ' No further matches in this set.' : ' Try broadening your filters.';
-      if ($('forgeFresh').checked) forgeState.message += ' Turn off Skip seen names to reuse past results.';
+      if ($('forgeFresh').checked) forgeState.message += ' Turn off Skip recent names to reuse recent results.';
     }
     const onlineSummary = onlineAdded ? onlineAdded + (onlineAdded === 1 ? ' word added from online.' : ' words added from online.') : '';
     forgeState.message = [forgeState.message, onlineSummary, ...notices].filter(Boolean).join(' ');
@@ -356,7 +397,7 @@ async function forgeRunChecks(names, recheck = false) {
   const sources = forgeEnabledSources();
   const matched = new Set(recheck ? [] : names.filter(name => forgeEvidence(name, sources).found));
   let targets = names.flatMap(name => sources.flatMap(source =>
-    !matched.has(name) && (recheck || !['found', 'absent'].includes(forgeCheck(name, source))) ? [{name, source}] : []));
+    !matched.has(name) && (recheck || !forgeScreened(forgeCheck(name, source))) ? [{name, source}] : []));
   if (!targets.length) {
     if (names.length) forgeState.message = 'The shown names already have recent results. Click a name to check it again.';
     renderForge();
@@ -415,13 +456,15 @@ async function forgeRunChecks(names, recheck = false) {
         }
         if (!response.ok || typeof data?.found !== 'boolean') throw new Error('Invalid player lookup response');
         forgeState.checks.delete(key);
-        forgeState.checks.set(key, {state: data.found ? 'found' : 'absent', at: Date.now()});
+        const historical=source==='wom'&&data.found&&data.historical===true;
+        forgeState.checks.set(key, {state: historical?'historical':data.found?'found':'absent', at: Date.now(),...(source==='wom'?{womVersion:1}: {})});
+        if(completed%10===0)forgeStore(forgeCacheKey,new Map([...forgeState.checks].filter(([,v])=>v.state!=='error')),5000);
         failures.delete(group);
-        if (data.found) matched.add(name);
+        if (data.found&&!historical) matched.add(name);
       } catch {
         if (run.controller.signal.aborted) break;
         const previous = forgeState.checks.get(key);
-        if (!['found', 'absent'].includes(previous?.state) || Date.now() - previous.at > (previous.state === 'found' ? forgeDay : 2 * 60 * 60 * 1000)) {
+        if (!forgeScreened(previous?.state) || Date.now() - previous.at > forgeCheckTTL(previous.state)) {
           forgeState.checks.set(key, {state: 'error', at: Date.now()});
         }
         errors++;
@@ -492,6 +535,7 @@ $('checkAll').onclick = () => {
   if (forgeState.run) forgeStopChecks();
   else void forgeRunChecks(forgeViewRows().map(row => row.name));
 };
+$('forgeRecheckDue').onclick=()=>{forgeRefreshWom();$('forgeView').value='saved';const names=[...forgeState.saved.keys()].filter(forgeDue).slice(0,100);renderForge();void forgeRunChecks(names);};
 $('clearChecks').onclick = () => {
   forgeCancel();
   forgeState.checks.clear();
@@ -501,7 +545,7 @@ $('clearChecks').onclick = () => {
 };
 $('forgeForget').onclick = () => {
   forgeState.history.clear();
-  forgeStore(forgeHistoryKey, forgeState.history, 50000);
+  forgeStore(forgeHistoryKey, forgeState.history, 3000);
   forgeState.message = 'Generation history cleared.';
   renderForge();
 };
@@ -577,10 +621,13 @@ $('forgeDetailCopy').onclick = () => forgeCopy(forgeState.detailName, true);
 $('forgeDetailSave').onclick = () => forgeToggleSaved(forgeState.detailName);
 $('forgeDetailManual').onchange = () => {
   const name = forgeState.detailName;
-  forgeState.saved.set(name, {manual: $('forgeDetailManual').value, at: Date.now()});
+  const manual=$('forgeDetailManual').value;
+  if(!manual&&!forgeState.saved.has(name))return;
+  forgeState.saved.set(name, {manual, at: Date.now()});
   forgeStore(forgeSavedKey, forgeState.saved, 1000);
   renderForge();
 };
 
 forgeSyncStyle();
+setInterval(()=>{if(!document.hidden&&$('forge').classList.contains('active')&&!forgeState.run)renderForge()},60000);
 void forgeGenerate();

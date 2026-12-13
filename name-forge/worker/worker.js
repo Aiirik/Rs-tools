@@ -183,7 +183,14 @@ async function route(request,env,identity){
     return json(data);
   }
   const isWom=source==='wom',normalized=canonical(isWom?data?.username:data?.name);
-  if(r.ok&&normalized&&!data?.error)return json({found:normalized===canonical(name)&&!(isWom&&data.status==='archived')});
+  if(r.ok&&normalized&&!data?.error){
+    if(normalized!==canonical(name))return error('Player lookup returned a different name',502,{upstreamStatus:r.status});
+    if(isWom){
+      const updated=Date.parse(data.updatedAt),historical=data.status==='archived'||!Number.isFinite(updated)||Date.now()-updated>30*86400000;
+      return json({found:true,historical,observedAt:Number.isFinite(updated)?data.updatedAt:null});
+    }
+    return json({found:true});
+  }
   if(!isWom&&[400,403,404].includes(r.status)&&data?.error==='PLAYER_NOT_MEMBER')return json({found:true});
   const missing=isWom?data?.code==='PLAYER_NOT_FOUND'||/^Player not found\.?$/i.test(data?.message||''):data?.error==='PLAYER_NOT_FOUND';
   if(r.status===404&&missing)return json({found:false});

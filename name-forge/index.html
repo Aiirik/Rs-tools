@@ -162,7 +162,7 @@
           <option value="syllable">Short syllables</option>
           <option value="compact">Compressed words</option>
           <option value="dictionary">English words</option>
-          <option value="wom">Older WOM names</option>
+          <option value="wom">Release candidates (WOM)</option>
           <option value="seed">Remix a word or phrase</option>
           <option value="mirror">Palindromes</option>
           <option value="pattern">Custom pattern</option>
@@ -178,7 +178,7 @@
         <div class="forge-presets" role="group" aria-labelledby="forgePresetsLabel">
           <span class="filter-title" id="forgePresetsLabel">Presets</span>
           <div class="forge-preset-buttons">
-            <button type="button" class="forge-secondary" data-forge-preset="rare">Rare letters</button>
+            <button type="button" class="forge-secondary" data-forge-preset="rare">Rare letters</button><button type="button" class="forge-secondary" data-forge-preset="wom">Release candidates</button>
             <button type="button" class="forge-secondary" data-forge-preset="mixed">Letters + digits</button>
             <button type="button" class="forge-secondary" data-forge-preset="word">Pronounceable</button>
             <button type="button" class="forge-secondary" data-forge-preset="mirror">Palindromes</button>
@@ -207,18 +207,18 @@
       <div class="forge-flags">
         <label><input id="forgeNumbers" type="checkbox"> Allow digits</label>
         <label><input id="forgeSpaces" type="checkbox"> Allow spaces</label>
-        <label title="Skip names already generated or shown"><input id="forgeFresh" type="checkbox" checked> Skip seen names</label>
+        <label title="Skip names generated in the past 24 hours; older names can return"><input id="forgeFresh" type="checkbox" checked> Skip recent names</label>
         <label title="Check names when they are generated"><input id="forgeAutoCheck" type="checkbox"> Auto-check</label>
         <label title="Include RuneScape HiScores"><input id="forgeCheckRs" type="checkbox" checked> RS HiScores</label>
         <label title="Hide names with player matches"><input id="forgeHideFound" type="checkbox" checked> Hide matches</label>
-        <label title="Hide Wise Old Man targets and possible holds"><input id="forgeHideWom" type="checkbox"> Hide WOM risks</label>
+        <label title="Hide possible reservations or historically claimed names"><input id="forgeHideWom" type="checkbox"> Hide WOM risks</label>
       </div>
       <div class="forge-utilities">
         <label class="forge-import-label" for="forgeImport">Paste names</label>
         <textarea id="forgeImport" rows="1" maxlength="1600" placeholder="Paste a list" title="Paste names separated by commas or new lines"></textarea>
         <button id="forgeLoadNames" class="forge-secondary" type="button">Load</button>
         <button id="clearChecks" class="forge-secondary" type="button">Clear checks</button>
-        <button id="forgeForget" class="forge-secondary" type="button" title="Reset generation history">Reset history</button>
+        <button id="forgeForget" class="forge-secondary" type="button" title="Reset generation history">Reset history</button><button id="forgeRecheckDue" class="forge-secondary" type="button">Recheck due</button>
       </div>
     </form>
 
@@ -227,7 +227,7 @@
         <input type="hidden" id="forgeView" value="batch">
         <div class="forge-views" role="group" aria-label="Show names">
           <button type="button" data-forge-view="batch" aria-pressed="true">Batch <span id="forgeBatchCount"></span></button>
-          <button type="button" data-forge-view="leads" aria-pressed="false">To verify <span id="forgeLeadCount"></span></button>
+          <button type="button" data-forge-view="leads" aria-pressed="false">Candidates <span id="forgeLeadCount"></span></button>
           <button type="button" data-forge-view="saved" aria-pressed="false">Shortlist <span id="forgeSavedCount"></span></button>
         </div>
         <div class="forge-actions">
@@ -242,7 +242,7 @@
         <span id="forgeResultSummary"></span>
         <span id="forgeStatus" role="status"></span>
       </div>
-      <div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
+      <p class="forge-check-note" style="margin:4px 0 7px">Public lookups screen names, not claimability. Only Jagex can confirm availability. Release candidates prioritize older approved WOM changes; cached checks expire.</p><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
     </div>
 
     <dialog class="forge-dialog forge-detail-dialog" id="forgeDetailDialog" aria-labelledby="forgeDetailName">
@@ -253,11 +253,11 @@
       <div class="forge-dialog-body">
         <dl class="forge-evidence-list" id="forgeDetailEvidence"></dl>
         <p class="forge-history-note" id="forgeDetailHistory"></p>
-        <p class="forge-check-note" id="forgeDetailVerify" hidden>Confirm on the <a href="https://secure.runescape.com/m=displaynames/name" target="_blank" rel="noopener noreferrer">official name-change page</a> or in-game.</p>
+        <p class="forge-check-note" id="forgeDetailVerify" hidden>No public match does not mean the name is available. Confirm on the <a href="https://secure.runescape.com/m=displaynames/name" target="_blank" rel="noopener noreferrer">official name-change page</a> or in-game.</p>
         <label class="filter-control forge-manual" id="forgeDetailManualField" hidden>
-          <span class="filter-title">In-game result</span>
+          <span class="filter-title">In-game result (saved to shortlist)</span><small id="forgeDetailManualAge" class="forge-check-note"></small>
           <span class="select-wrap"><select id="forgeDetailManual">
-            <option value="">Unverified</option><option value="available">Available</option><option value="taken">Unavailable</option>
+            <option value="">Unverified</option><option value="available">Verified available</option><option value="taken">Unavailable (retry later)</option>
           </select></span>
         </label>
         <p class="forge-detail-feedback" id="forgeDetailFeedback" role="status"></p>
@@ -275,7 +275,7 @@
 <script src="app.js?v=20261213i"></script>
 <script src="perf.js?v=20261213h"></script>
 <script src="forge-generator.js?v=20261211c"></script>
-<script src="forge.js?v=20261211c"></script>
+<script src="forge.js?v=20261213m"></script>
 <script>
 (() => {
   const latestButton = document.getElementById('refreshLatest');
