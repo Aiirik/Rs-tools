@@ -608,3 +608,13 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root .compact-mode>div:first-child.fixed>div:first-child{margin-bottom:4px}
  #root .compact-mode>div:first-child.fixed nav.rs-compact-tools{gap:0}
 }
+
+/* Paint the rail along the whole document, independently of sticky controls.
+   This removes the abrupt bottom edge even during Safari toolbar transitions. */
+@media(max-width:1023px){
+ #root>div.compact-mode{--rs-mobile-rail-width:64px;background-image:linear-gradient(to right,var(--ui-nav) 0,var(--ui-nav) calc(var(--rs-mobile-rail-width) - 1px),var(--rs3-border) calc(var(--rs-mobile-rail-width) - 1px),var(--rs3-border) var(--rs-mobile-rail-width),var(--rs3-bg) var(--rs-mobile-rail-width),var(--rs3-bg) 100%)!important}
+ #root>div.compact-mode>div:first-child.fixed.w-16{background:transparent!important;border-right-color:transparent!important;height:calc(100dvh - env(safe-area-inset-top,0px));height:calc(var(--rs-visible-height,100dvh) - env(safe-area-inset-top,0px));max-height:none}
+}
+@media(max-width:639px){
+ #root>div.compact-mode{--rs-mobile-rail-width:48px}
+}

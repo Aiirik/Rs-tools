@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css?v=20261212a" />
-<link rel="stylesheet" href="rs3-theme.css?v=20261213h" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261213k" />
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded");</script>
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
@@ -57,10 +57,10 @@
   <div class="filter-rail-head"><span class="eyebrow">PREVIOUS NAMES</span><strong>Filters</strong></div>
   <div id="sidepanelFilterMount"></div>
 </aside>
-<main><button id="nameToolOptions" class="more" type="button" hidden>Cache &amp; name options</button>
+<main>
   <section id="changes" class="panel tabpanel active">
     <div class="panel-head">
-      <div><h2>Previous names</h2></div>
+      <div class="name-tool-heading"><h2>Previous names</h2><button id="nameToolOptions" class="more name-tool-options" type="button" hidden title="Cache &amp; name options" aria-label="Cache and name options"><span class="name-options-long">Cache &amp; name options</span><span class="name-options-short">Options</span></button></div>
       <div class="cache-actions" style="align-items:flex-end;flex-wrap:wrap">
         <label class="filter-control cache-range-control" style="min-width:175px;text-align:left">
           <span class="filter-title">Cache range</span>
@@ -111,7 +111,7 @@
 
   <section id="watched" class="panel tabpanel">
     <div class="watched-header">
-      <h2>Watched names</h2>
+      <div class="name-tool-heading"><h2>Watched names</h2><button class="more name-tool-options" type="button" hidden title="Cache &amp; name options" aria-label="Cache and name options"><span class="name-options-long">Cache &amp; name options</span><span class="name-options-short">Options</span></button></div>
       <div class="watched-subtabs" role="tablist" aria-label="Watched name views">
         <button id="watchingTab" class="watched-subtab active" type="button" data-watch-view="watching">Watching <span id="watchingCount" class="subtab-count">0</span></button>
         <button id="releasedTab" class="watched-subtab" type="button" data-watch-view="released">Released <span id="releasedCount" class="subtab-count">0</span></button>
@@ -144,7 +144,7 @@
 
   <section id="forge" class="panel tabpanel">
     <div class="panel-head forge-head">
-      <h2>Name Forge</h2>
+      <div class="name-tool-heading"><h2>Name Forge</h2><button class="more name-tool-options" type="button" hidden title="Cache &amp; name options" aria-label="Cache and name options"><span class="name-options-long">Cache &amp; name options</span><span class="name-options-short">Options</span></button></div>
       <button id="generate" class="primary" type="submit" form="forgeFilters">Generate names</button>
     </div>
 
@@ -271,7 +271,7 @@
   </section></main>
 <footer>Rune Name Forge · Data from Wise Old Man · Not affiliated with Jagex</footer>
 <script src="local-core.js?v=20261211c"></script>
-<script src="rs3-api.js?v=20261212m"></script>
+<script src="rs3-api.js?v=20261213k"></script>
 <script src="app.js?v=20261213i"></script>
 <script src="perf.js?v=20261213h"></script>
 <script src="forge-generator.js?v=20261211c"></script>

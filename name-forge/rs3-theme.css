@@ -113,7 +113,7 @@ html.embedded #changes .results{gap:5px}
 html.embedded .topbar{display:none!important}
 html.embedded .pin-top-controls:not(.filter-sidepanel-ui) main{height:100dvh!important;max-height:100dvh!important}
 html.embedded.native-mobile .pin-top-controls:not(.filter-sidepanel-ui) main{height:auto!important;max-height:none!important}
-html.embedded #nameToolOptions{font-size:11px;margin:0 0 4px auto;padding:4px 8px;display:block;color:var(--muted);background:var(--panel2);border:1px solid var(--line)}
+/* Options now live inside the active tool's heading. */
 
 html.embedded body .topbar,html.embedded body .topbar>.top-actions,html.embedded #forgeApiBadge,#settingsButton[hidden]{display:none!important}
 
@@ -214,3 +214,20 @@ body.filter-sidepanel-ui #changes .result-column-head{display:none}
 }
 
 @media(max-width:639px){html.embedded #previousControlsSticky:has(#mobileNameFilters[aria-expanded=false]) .filter-shell,html.embedded #changes:has(#mobileNameFilters[aria-expanded=false]) .filter-shell{display:none!important}}
+
+.name-tool-options[hidden],.name-options-short{display:none!important}
+html.embedded .name-tool-heading{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+html.embedded .name-tool-heading h2{margin:0!important;min-width:0}
+html.embedded .name-tool-heading .name-tool-options:not([hidden]){display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:0!important;min-height:30px;height:auto;padding:4px 8px;font-size:11px;line-height:1.2;color:var(--muted);background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+@media(min-width:640px) and (max-width:1040px){html.embedded .name-options-long{display:none}html.embedded .name-options-short{display:inline!important}}
+@media(max-width:639px){
+ html.embedded .name-tool-heading{width:100%;justify-content:space-between;gap:5px}
+ html.embedded .name-tool-heading .name-tool-options:not([hidden]){min-height:32px;padding:4px 8px;font-size:11px}
+ html.embedded .name-options-long{display:none}
+ html.embedded .name-options-short{display:inline!important}
+ html.embedded #changes .name-tool-heading{margin:0 0 8px}
+ html.embedded #changes .name-tool-heading h2{font-size:17px}
+ html.embedded #watched .watched-header{gap:8px}
+ html.embedded #forge .forge-head{flex-wrap:wrap;gap:7px}
+ html.embedded #forge .forge-head .primary{width:100%}
+}

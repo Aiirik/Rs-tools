@@ -146,7 +146,7 @@
    const $=id=>document.getElementById(id),status=$('forgeApiStatus'),badge=$('forgeApiBadge');
    async function test(){const cfg=read();badge.dataset.connected='false';if(!cfg.token){status.textContent='Sign in with Google from the main Settings page to use live name tools.';badge.textContent='Live offline';return false}
    try{const r=await remote('/api/health');const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||'Live service unavailable');status.textContent='Google account connected. Live data is ready.';badge.textContent='Live connected';badge.dataset.connected='true';return true}catch(e){status.textContent=e.message;badge.textContent='Live offline';return false}}
-   const options=$('nameToolOptions');if(options&&window.parent!==window){options.hidden=false;options.onclick=()=>{openSettings();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message})}}
+   if(window.parent!==window)document.querySelectorAll('.name-tool-options').forEach(options=>{options.hidden=false;options.onclick=()=>{openSettings();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message})}});
    badge.onclick=()=>{openSettings();void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message})};
    $('settingsButton').addEventListener('click',()=>void stats().catch(e=>{$('forgeStorageStatus').textContent=e.message}));
    const run=fn=>async()=>{try{await fn();await stats()}catch(e){$('forgeStorageStatus').textContent=e.message||'Storage operation failed.'}};
