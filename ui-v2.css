@@ -706,3 +706,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q4-watch-row:not(.q19-edit-row) .q4-watch-main>.q4-mini-trend{grid-column:5;grid-row:1}
  #root main .q4-watch-row:not(.q19-edit-row) .q4-watch-main>.q20-view-item{grid-column:6;grid-row:1}
 }
+
+/* Shared guide check status, kept outside individual watch cards. */
+.q21-tracker-status{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
+.q21-guide-checked{font-size:11px;line-height:1.35;color:var(--ui-muted);text-align:right;overflow-wrap:anywhere}
