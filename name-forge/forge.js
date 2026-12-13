@@ -119,7 +119,7 @@ function forgeEvidence(name, sources = forgeEnabledSources()) {
   const complete = !found && checked === sources.length;
   const cleared = complete && !historical;
   const allSources=Object.keys(forgeSources).every(source=>forgeScreened(checks[source]));
-  const lead = !found && manual !== 'taken' && (manual === 'available' || (complete && allSources && (wom.level<2 || (wom.level===2&&wom.left))));
+  const lead = !found && manual !== 'taken' && (manual === 'available' || (complete && allSources && wom.level<3));
   const strong = lead && cleared && allSources && wom.level===1;
   const score = found || manual === 'taken' ? 9 : manual === 'available' ? 0 :
     strong ? 1 : lead && wom.level===0 && !historical ? 2 : lead ? 3 :
@@ -151,7 +151,9 @@ function forgePresentation(row) {
   if (manual === 'taken') return {status: 'Unavailable · retry later', tone: 'match'};
   if (matched) return {status: 'Player match', tone: 'match'};
   if (manual === 'available') return {status: 'Verified by you · recently', tone: 'lead'};
-  if (wom.level >= 3 || wom.joined) return {status: 'Possible hold / owner', tone: 'match'};
+  if (wom.level >= 3) return {status: 'Possible hold / owner', tone: 'match'};
+  if (row.lead && wom.joined) return {status: 'Previously claimed · verify', tone: ''};
+  if (wom.joined) return {status: 'Previously claimed', tone: ''};
   if (row.strong) return {status: 'Release lead · verify', tone: 'lead'};
   if (row.lead && wom.level===2) return {status: 'May be reserved · verify', tone: ''};
   if (row.lead && row.historical) return {status: 'Old record · verify', tone: ''};
