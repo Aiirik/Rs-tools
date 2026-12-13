@@ -808,3 +808,46 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q23-price-controls-head h3{font-size:13px}
  #root main .q23-refresh-all,#root main .q23-pin-controls{min-height:34px}
 }
+
+
+/* Price Tracker details: readable, compact controls and market records. */
+#root main .q22-price-tracker .q15-trades{container-type:inline-size;padding-top:8px}
+#root main .q22-price-tracker .q15-controls{justify-content:flex-start;align-items:end;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#root main .q22-price-tracker .q15-controls label{flex:0 1 152px;width:152px;max-width:100%;gap:3px}
+#root main .q22-price-tracker .q15-controls select{width:100%;min-height:30px;padding:4px 8px}
+#root main .q22-price-tracker .q15-controls button{min-height:30px}
+.q24-trade-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:920px;align-items:start;min-width:0}
+#root main .q24-trade-layout>.q15-section{margin:0;min-width:0}
+#root main .q24-trade-layout .q15-section h4{margin-bottom:4px}
+#root main .q24-trade-layout .q15-latest{border:0;border-radius:0}
+#root main .q24-trade-layout .q15-latest-row{padding:7px 0;gap:4px 10px;align-items:center;border-bottom:1px solid var(--rs3-border)}
+#root main .q24-trade-layout .q15-latest-row+.q15-latest-row{border-top:0}
+#root main .q24-trade-layout .q15-latest-row strong{font-size:12px;line-height:1.4}
+#root main .q24-trade-layout .q15-latest-row small{margin-top:2px}
+#root main .q24-trade-layout .q15-heading{justify-content:space-between;align-items:baseline;gap:4px 10px}
+#root main .q24-trade-layout .q15-section>p{margin-top:3px}
+#root main .q24-trade-layout .q15-table{font-size:12px;margin-top:5px;line-height:1.35}
+#root main .q24-trade-layout .q15-table th,#root main .q24-trade-layout .q15-table td{padding:6px 5px}
+#root main .q24-trade-layout .q15-table th:nth-child(1){width:34%}
+#root main .q24-trade-layout .q15-table th:nth-child(2){width:13%}
+#root main .q24-trade-layout .q15-table th:nth-child(3){width:40%}
+#root main .q24-trade-layout .q15-table th:nth-child(4){width:13%}
+#root main .q24-trade-layout .q15-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--rs3-panel) 35%,transparent)}
+#root main .q24-trade-layout .q15-table tbody tr:hover{background:var(--ui-hover)}
+#root main .q24-trade-layout .q15-list-footer{margin:6px 0;justify-content:space-between}
+@container (min-width:720px){
+ .q24-trade-layout{grid-template-columns:minmax(205px,245px) minmax(0,1fr);gap:18px}
+ #root main .q24-activity-section{border-left:1px solid var(--rs3-border);padding-left:16px}
+}
+@container (max-width:420px){
+ #root main .q22-price-tracker .q15-controls{gap:6px}
+ #root main .q22-price-tracker .q15-controls label{flex:1 1 120px;width:auto}
+ #root main .q24-trade-layout .q15-table{font-size:11px}
+ #root main .q24-trade-layout .q15-table th,#root main .q24-trade-layout .q15-table td{padding:6px 3px}
+ #root main .q24-trade-layout .q15-table strong{overflow-wrap:anywhere}
+}
+/* History controls should size to their labels instead of filling the viewport. */
+#root main .q22-price-tracker .q11-history-panel .q9-mode{justify-content:flex-start;gap:5px}
+#root main .q22-price-tracker .q11-history-panel .q9-mode button{flex:0 1 auto;min-width:0;padding:6px 12px}
+#root main .q22-price-tracker .q11-history-panel .q5-periods{justify-content:flex-start;gap:8px;margin:8px 0}
+#root main .q22-price-tracker .q11-history-panel .q16-date-controls{max-width:920px}
