@@ -19,7 +19,7 @@ function applyUiLayout(){
     if(tools&&tools.parentElement!==mount)mount.appendChild(tools);
     if(shell&&shell.parentElement!==mount)mount.appendChild(shell);
   }else{
-    const toolsAnchor=$('changeToolsAnchor'),shellAnchor=$('filterShellAnchor');
+    const toolsAnchor=$('changeToolsAnchor'),shellAnchor=$('mobileNameFilters')||$('filterShellAnchor');
     if(tools&&toolsAnchor)toolsAnchor.after(tools);
     if(shell&&shellAnchor)shellAnchor.after(shell);
   }
