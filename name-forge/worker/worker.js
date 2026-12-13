@@ -141,7 +141,7 @@ async function route(request,env,identity){
   else if(path==='/api/dictionary'){group='dictionary';target='https://raw.githubusercontent.com/dwyl/english-words/master/words_alpha.txt'}
   else return error('Unknown API route',404);
   let shared,cacheKey,cached;
-  if(path==='/api/player-stats'){shared=env.RATE_GATE.get(env.RATE_GATE.idFromName('player-cache-v1'));cacheKey='https://internal/page/'+(q.get('view')||'skills')+'/'+encodeURIComponent(name.toLowerCase());const hit=await shared.fetch(cacheKey);if(hit.ok){cached=await hit.json();if(Date.now()-cached.at<300000)return json(cached.data)}}
+  if(path==='/api/player-stats'){shared=env.RATE_GATE.get(env.RATE_GATE.idFromName('player-cache-v1'));cacheKey='https://internal/page/'+(q.get('view')||'skills')+'/'+encodeURIComponent(name.toLowerCase());const hit=await shared.fetch(cacheKey);if(hit.ok){cached=await hit.json();if(Date.now()-cached.at<(q.get('refresh')==='1'?15000:300000))return json(cached.data)}}
   if(path==='/api/wom/page'){
     shared=env.RATE_GATE.get(env.RATE_GATE.idFromName('shared-wom-pages-v1'));
     cacheKey='https://internal/page/'+q.get('status')+'/'+q.get('offset');
