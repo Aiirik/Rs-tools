@@ -27,7 +27,7 @@ html.no-animations *,html.no-animations *::before,html.no-animations *::after{an
 html.embedded .topbar{display:flex!important;justify-content:flex-end!important;grid-template-columns:none!important;height:40px!important;min-height:40px!important;padding:0 4px!important;gap:6px!important}
 html.embedded .topbar>.tabs,html.embedded .topbar>.brand,html.embedded .topbar .ghost{display:none!important}
 html.embedded main{padding-top:4px!important}
-html.embedded 
+
 html:not(.embedded) .topbar>.brand{display:flex!important}
 html:not(.embedded) .topbar>.tabs{display:flex!important}
 :root{--hover:color-mix(in srgb,var(--accent) 13%,var(--panel2));--negative:#f49b9b;--warning:var(--warn)}
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .top-actions .more,.api-actions .more{margin:0!important}
 .api-actions button{min-height:34px;padding:7px 12px!important}
 .settings-section input:not([type=checkbox]){border:1px solid var(--line)!important;border-radius:6px;padding:7px 9px;min-height:34px}
-@media(max-width:760px){html.embedded }
+
 
 /* Mobile iframe participates in the parent document's scroll, not a second viewport. */
 html.native-mobile,html.native-mobile body{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
@@ -111,8 +111,8 @@ html.embedded #changes .results{gap:5px}
 
 /* Global account status replaces the embedded duplicate. Keep local options accessible in the content area. */
 html.embedded .topbar{display:none!important}
-html.embedded 
-html.embedded.native-mobile 
+
+
 /* Options now live inside the active tool's heading. */
 
 html.embedded body .topbar,html.embedded body .topbar>.top-actions,html.embedded #forgeApiBadge,#settingsButton[hidden]{display:none!important}
