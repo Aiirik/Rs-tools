@@ -126,8 +126,8 @@ async function route(request,env,identity){
   let group,target,name,source,game,length,word;
   if(path==='/api/player-stats'){
     name=(q.get('name')||'').trim();if(!name||name.length>12||!allowedName.test(name))return error('Invalid RuneScape name',400);
-    const view=q.get('view')||'skills';if(!['skills','quests'].includes(view))return error('Invalid player view',400);
-    group='jagex';target=view==='skills'?'https://secure.runescape.com/m=hiscore/index_lite.json?player='+encodeURIComponent(name):'https://secure.runescape.com/m=adventurers-log/api/v1/playerData/'+encodeURIComponent(name)+'?includeQuests=true';
+    const view=q.get('view')||'skills';if(!['skills','quests','details','events'].includes(view))return error('Invalid player view',400);
+    group='jagex';target=view==='skills'?'https://secure.runescape.com/m=hiscore/index_lite.json?player='+encodeURIComponent(name):view==='details'?'https://secure.runescape.com/m=website-data/playerDetails.ws?'+new URLSearchParams({names:JSON.stringify([name]),callback:'rsDetails'}):view==='events'?'https://secure.runescape.com/m=adventurers-log/api/v1/playerEvents/'+encodeURIComponent(name):'https://secure.runescape.com/m=adventurers-log/api/v1/playerData/'+encodeURIComponent(name)+'?includeQuests=true';
   }else if(path==='/api/wom/page'){
     const status=q.get('status'),offset=q.get('offset');
     if(!['approved','pending'].includes(status)||!offset||!/^\d{1,8}$/.test(offset)||Number(offset)%50!==0)return error('Invalid WOM page',400);
@@ -161,12 +161,18 @@ async function route(request,env,identity){
     if(r.ok&&/^-?\d+,-?\d+,-?\d+(?:\r?\n|$)/.test(await r.text()))return json({name,found:true,upstreamStatus:200});
     return error('HiScores returned an unexpected response',502,{upstreamStatus:r.status});
   }
-  const data=await r.json().catch(()=>null);
+  let data;
+  if(path==='/api/player-stats'&&q.get('view')==='details'){
+    const raw=await r.text();let rows;try{rows=JSON.parse(raw.replace(/^\s*rsDetails\s*\(/,'').replace(/\)\s*;?\s*$/,''))}catch{}
+    const item=Array.isArray(rows)?rows.find(x=>canonical(x?.name)===canonical(name)):null;
+    if(!r.ok||!item)return error('Clan details unavailable',502);
+    data={name,clan:typeof item.clan==='string'?item.clan:null};
+  }else data=await r.json().catch(()=>null);
   if(path==='/api/player-stats'){
     if(r.status===404)return error('Player not found or not ranked in this service.',404);
     if(!r.ok||!data||typeof data.name!=='string')return error('Player data unavailable (HTTP '+r.status+').',502);
     const view=q.get('view')||'skills';
-    if(view==='skills'&&!Array.isArray(data.skills)||view==='quests'&&(!data.quests||typeof data.quests!=='object'))return error('Unexpected player data response',502);
+    if(view==='skills'&&!Array.isArray(data.skills)||view==='quests'&&(!data.quests||typeof data.quests!=='object')||view==='events'&&!Array.isArray(data.events))return error('Unexpected player data response',502);
     const payload={...data,fetchedAt:new Date().toISOString()};
     await shared.fetch(cacheKey,{method:'POST',body:JSON.stringify({at:Date.now(),data:payload})});
     return json(payload);
