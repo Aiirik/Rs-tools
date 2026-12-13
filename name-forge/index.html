@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css?v=20261212a" />
-<link rel="stylesheet" href="rs3-theme.css?v=20261212q" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261213h" />
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded");</script>
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
@@ -48,7 +48,7 @@
   <div class="settings-head"><div><span class="eyebrow">SETTINGS</span><h2>Rune Name Forge</h2></div><button id="settingsClose" class="settings-close" type="button" aria-label="Close settings">×</button></div>
   <div class="settings-section">
     <span class="settings-section-title">Interface</span>
-    <label class="settings-row"><span><strong>Filter sidepanel</strong><small>Move Previous Names filters into this panel to save page space.</small></span><span class="switch"><input id="sidepanelUI" type="checkbox"><span class="slider"></span></span></label>
+    <label class="settings-row"><span><strong>Filter sidepanel</strong><small>Move Previous Names filters into this panel on wider screens.</small></span><span class="switch"><input id="sidepanelUI" type="checkbox"><span class="slider"></span></span></label>
   </div>
   <div class="settings-section"><span class="settings-section-title">Live connection</span><p id="forgeApiStatus" role="status" class="settings-note">Loading connection controls…</p></div>
   <div class="settings-section"><span class="settings-section-title">On-device storage</span><p id="forgeStorageStatus" class="settings-note" role="status">Loading storage…</p><div class="api-actions"><button id="forgeStorageExport" class="more" type="button">Export backup</button><button id="forgeStorageImport" class="more" type="button">Import backup</button><input id="forgeStorageFile" type="file" accept=".json,application/json" hidden><button id="forgeStoragePersist" class="more" type="button">Keep storage</button><button id="forgeStorageClear" class="more" type="button">Clear cache</button></div></div>
@@ -82,7 +82,8 @@
     </div>
 
     <div id="filterShellAnchor"></div>
-    <div class="filter-shell">
+    <button id="mobileNameFilters" type="button" aria-expanded="true" aria-controls="nameFilterShell"><span>Filters</span><span data-filter-action>Hide</span></button>
+    <div class="filter-shell" id="nameFilterShell">
       <div class="filter-primary">
         <div id="nameLengthFilter" class="filter-control"><span class="filter-title">Name length</span><div class="stepper"><button id="lengthDown" type="button">−</button><input id="length" type="number" min="1" max="12" value="3"><button id="lengthUp" type="button">+</button></div></div>
         <label class="filter-control"><span class="filter-title">Characters</span><span class="select-wrap"><select id="chars"><option value="letters" selected>Letters only</option><option value="alnum">Letters + numbers</option></select></span></label>
@@ -271,8 +272,8 @@
 <footer>Rune Name Forge · Data from Wise Old Man · Not affiliated with Jagex</footer>
 <script src="local-core.js?v=20261211c"></script>
 <script src="rs3-api.js?v=20261212m"></script>
-<script src="app.js?v=20261211c"></script>
-<script src="perf.js?v=20261212q"></script>
+<script src="app.js?v=20261213h"></script>
+<script src="perf.js?v=20261213h"></script>
 <script src="forge-generator.js?v=20261211c"></script>
 <script src="forge.js?v=20261211c"></script>
 <script>

@@ -1,6 +1,12 @@
 // Large-cache UI optimization layer.
 // Loaded after app.js so expensive Previous Names work stays separate from the stable app.
 (() => {
+  const mobileFilters=document.getElementById('mobileNameFilters');
+  if(mobileFilters)mobileFilters.addEventListener('click',()=>{
+    const expanded=mobileFilters.getAttribute('aria-expanded')==='true';
+    mobileFilters.setAttribute('aria-expanded',String(!expanded));
+    mobileFilters.querySelector('[data-filter-action]').textContent=expanded?'Show':'Hide';
+  });
   const metaCache = new WeakMap();
   const stableWatchedHistory = watchedHistory;
   const EXACT_SEARCH_KEY = 'runeNameForge.exactSearch.v1';
@@ -121,6 +127,7 @@
       $('changeToolsAnchor'),
       changes.querySelector(':scope > .change-tools-row'),
       $('filterShellAnchor'),
+      $('mobileNameFilters'),
       changes.querySelector(':scope > .filter-shell'),
       changes.querySelector(':scope > .summary'),
       $('error'),

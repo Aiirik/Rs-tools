@@ -125,3 +125,92 @@ html.embedded body .topbar,html.embedded body .topbar>.top-actions,html.embedded
 @media(max-width:639px){html.embedded #changes .result-column-head{grid-template-columns:30px minmax(0,1fr) 16px minmax(0,1fr);gap:5px;padding:3px 8px 5px}html.embedded #changes .result-column-head>span:nth-child(n+5),html.embedded #changes .result-head-new>span:last-child{display:none}}
 body.filter-sidepanel-ui #changes .result-column-head{display:none}
 @media(max-width:820px){html:not(.embedded) #changes .result-column-head{display:none}}
+
+/* Phone-sized name workspace: account for the width already used by the host sidebar. */
+@media(max-width:639px){
+ html.embedded{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ html.embedded main{width:100%;min-width:0;padding:3px 0 10px!important}
+ html.embedded .panel{padding:8px!important}
+ html.embedded #changes .panel-head{display:block;min-height:0}
+ html.embedded #changes .panel-head h2{font-size:17px;margin-bottom:8px}
+ html.embedded #changes .cache-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;width:100%;align-items:end}
+ html.embedded #changes .cache-range-control{min-width:0!important;width:100%}
+ html.embedded #changes .cache-actions button{min-width:0;min-height:36px;height:auto;padding:6px 4px;font-size:11px;line-height:1.2;white-space:normal}
+ html.embedded #changes .cache-actions:has(#stop.hidden) #refreshLatest{grid-column:1/-1}
+ html.embedded #changes .change-tools-row{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px;margin:10px 0 7px}
+ html.embedded #changes .change-mode-switch{width:100%;height:auto;min-height:36px;padding:3px;gap:3px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.embedded #changes .change-mode{min-width:0;padding:7px 3px;text-align:center;overflow:visible}
+ html.embedded #changes .change-mode strong{font-size:11px;white-space:normal;line-height:1.2}
+ html.embedded #changes .change-mode span{display:none}
+ html.embedded #changes .change-status-filter{width:100%}
+ html.embedded #changes .change-quick-search{grid-column:1/-1;min-width:0}
+ html.embedded #changes .search-input-row{display:flex;flex-wrap:wrap;gap:5px}
+ html.embedded #changes .search-input-row .search-box{flex:1 1 100%;min-width:0;height:38px}
+ html.embedded #changes .search-box input{font-size:16px;width:0;min-width:0}
+ html.embedded #changes .search-icon{width:26px;flex:0 0 26px}
+ html.embedded #changes .exact-match-toggle{min-width:0;width:100%;height:30px}
+ html.embedded #changes .exact-toggle-copy small{display:none}
+ html.embedded #changes .filter-title{font-size:10px;letter-spacing:.04em}
+ html.embedded #changes .filter-shell{margin:6px 0 7px;padding:7px}
+ html.embedded #changes .filter-primary{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;gap:6px}
+ html.embedded #changes .filter-primary .filter-control{width:100%;max-width:none!important;min-width:0;grid-column:auto!important}
+ html.embedded #changes #nameLengthFilter{grid-column:1/-1!important;max-width:none}
+ html.embedded #changes .filter-control select{width:100%;height:36px;font-size:14px;padding:0 20px 0 6px;text-overflow:ellipsis}
+ html.embedded #changes .select-wrap:after{right:8px;top:13px;width:6px;height:6px}
+ html.embedded #changes .filter-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px;margin-top:6px}
+ html.embedded #changes .option-card{min-width:0;min-height:34px;padding:5px 6px;gap:4px}
+ html.embedded #changes .option-card>span:first-child{min-width:0}
+ html.embedded #changes .option-card strong{font-size:10px;line-height:1.25;overflow-wrap:normal}
+ html.embedded #changes .option-card .switch{flex:0 0 32px;width:32px;height:19px;transform:none}
+ html.embedded #changes .option-card .slider:before{width:13px;height:13px;left:2px;top:2px}
+ html.embedded #changes .option-card .switch input:checked+.slider:before{transform:translateX(13px)}
+ html.embedded #changes .summary{display:grid;grid-template-columns:1fr;gap:3px;padding:6px 0;font-size:10px;line-height:1.35}
+ html.embedded #changes #count{text-align:left;font-weight:700}
+ html.embedded #changes .result-column-head{grid-template-columns:32px minmax(0,1fr) 12px minmax(0,1fr);gap:5px;padding:3px 6px;font-size:9px;letter-spacing:0}
+ html.embedded #changes .results{gap:5px}
+ html.embedded #changes .results .row{grid-template-columns:32px minmax(0,1fr) 12px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;gap:4px 5px;padding:6px;min-width:0}
+ html.embedded #changes .results .row .watch-btn{grid-column:1;grid-row:1/3;align-self:start;width:32px;height:32px}
+ html.embedded #changes .results .row .old{grid-column:2;grid-row:1;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+ html.embedded #changes .results .row .arrow{grid-column:3;grid-row:1;font-size:12px}
+ html.embedded #changes .results .row .new{display:contents}
+ html.embedded #changes .results .row .new-name-text{grid-column:4;grid-row:1;white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:12px;line-height:1.2}
+ html.embedded #changes .results .row .name-status-pill{grid-column:4;grid-row:2;justify-self:end;margin:0;padding:2px 4px;font-size:8px;letter-spacing:0;max-width:100%}
+ html.embedded #changes .results .row .result-history-btn{grid-column:2;grid-row:2;justify-self:start;max-width:100%;font-size:9px;min-height:28px;height:auto;padding:3px 5px;background:var(--panel2);border-color:var(--line);color:var(--muted);white-space:normal;line-height:1.2}
+ html.embedded #changes .results .row .date{grid-column:2/4;grid-row:3;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:2px 4px;font-size:10px;line-height:1.2;white-space:normal}
+ html.embedded #changes .results .row .result-date-time{margin:0;font-size:9px}
+ html.embedded #changes .results .row .age{grid-column:4;grid-row:3;justify-self:end;font-size:10px;line-height:1.2}
+ html.embedded #changes .results .tag{display:inline-block;margin:2px 0 0 3px;font-size:8px;padding:1px 3px}
+ html.embedded #changes .result-pagination{gap:4px;padding:6px 0;margin:8px 0 0;flex-wrap:wrap}
+ html.embedded #changes .page-numbers{gap:3px;flex-wrap:wrap;justify-content:center}
+ html.embedded #changes .page-number,html.embedded #changes .page-arrow{min-width:25px;height:30px;padding:0 5px}
+ html.embedded #changes .page-ellipsis{min-width:12px}
+ html.embedded #changes .fineprint{font-size:10px;line-height:1.35;margin-top:9px}
+ html.embedded #watched .watch-card{padding:8px;min-width:0}
+ html.embedded #watched .watch-actions{flex-wrap:wrap;gap:5px}
+ html.embedded #watched .release-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.embedded #watched .release-date{padding:6px;overflow-wrap:anywhere}
+ html.embedded #watched .watch-overview-row .watch-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ html.embedded #watched .watch-overview-row .watch-summary-card{display:block;min-width:0;padding:5px}
+ html.embedded #watched .watch-overview-row .watch-summary-card span{overflow-wrap:anywhere}
+ html.embedded #forge .forge-config{min-width:0}
+ html.embedded #forge .forge-config-row{gap:6px}
+ html.embedded #forge .forge-field{max-width:100%;min-width:0}
+ html.embedded #forge .forge-tile-name{font-size:18px}
+ html.embedded #forge .forge-tile-name.long{font-size:15px}
+ html.embedded #forge .namegrid.forge-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+}
+@media(max-width:300px){
+ html.embedded #changes .filter-primary{grid-template-columns:1fr!important}
+ html.embedded #changes .option-card strong{font-size:9px}
+ html.embedded #changes .results .row .old,html.embedded #changes .results .row .new-name-text{font-size:11px}
+}
+#mobileNameFilters{display:none}
+@media(max-width:639px){
+ html.embedded #mobileNameFilters{display:flex;align-items:center;justify-content:space-between;width:100%;padding:5px 7px;min-height:32px;margin:3px 0 0;font-size:11px;color:var(--text);background:var(--panel2);border:1px solid var(--line)}
+ html.embedded #mobileNameFilters[aria-expanded=false]+.filter-shell{display:none}
+}
+@media(max-width:820px){
+ html.embedded body.filter-sidepanel-ui main,html.embedded body.filter-sidepanel-ui footer{margin-left:0}
+}
+
+@media(max-width:639px){html.embedded #previousControlsSticky:has(#mobileNameFilters[aria-expanded=false]) .filter-shell,html.embedded #changes:has(#mobileNameFilters[aria-expanded=false]) .filter-shell{display:none!important}}

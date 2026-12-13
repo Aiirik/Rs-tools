@@ -12,7 +12,7 @@ function saveUiPrefs(){localStorage.setItem(UI_PREFS_KEY,JSON.stringify({sidepan
 function openSettings(){document.body.classList.add('settings-open');$('settingsPanel').classList.add('open');$('settingsPanel').setAttribute('aria-hidden','false');$('settingsBackdrop').classList.remove('hidden')}
 function closeSettings(){document.body.classList.remove('settings-open');$('settingsPanel').classList.remove('open');$('settingsPanel').setAttribute('aria-hidden','true');$('settingsBackdrop').classList.add('hidden')}
 function applyUiLayout(){
-  const side=$('sidepanelUI')?.checked===true,tools=document.querySelector('.change-tools-row'),shell=document.querySelector('.filter-shell'),mount=$('sidepanelFilterMount');
+  const side=$('sidepanelUI')?.checked===true&&window.matchMedia('(min-width:821px)').matches,tools=document.querySelector('.change-tools-row'),shell=document.querySelector('.filter-shell'),mount=$('sidepanelFilterMount');
   document.body.classList.toggle('filter-sidepanel-ui',side);
   $('filterRail')?.classList.toggle('active',side);
   if(side){
@@ -333,6 +333,7 @@ $('settingsButton').onclick=openSettings;
 $('settingsClose').onclick=closeSettings;
 $('settingsBackdrop').onclick=closeSettings;
 $('sidepanelUI').onchange=applyUiLayout;
+window.matchMedia('(min-width:821px)').addEventListener('change',applyUiLayout);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('settingsPanel').classList.contains('open'))closeSettings()});
 restoreUiPrefs();
 $('refinedMode').onclick=()=>setChangeMode('refined');
