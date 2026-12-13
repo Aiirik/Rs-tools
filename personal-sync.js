@@ -31,8 +31,7 @@
         if(dirty&&!newer){changes[k]={rev:known.rev,value:local};continue}
         if(cloud)apply[k]=cloud;
       }
-      if(conflicts.length&&!allowApply){publish('Cloud changes available; reopen the page to synchronize.');return false}
-      if(conflicts.length){
+      if(conflicts.length&&allowApply){
         const useCloud=window.confirm('RS3 Tools found different saved data on this device and in the cloud. Press OK to use cloud data for the '+conflicts.length+' conflicting setting(s), or Cancel to keep this device\'s data and upload it. A local backup is saved first.');
         const backup=readJSON(backupKey,{});for(const k of conflicts)backup[k]=before[k];localStorage.setItem(backupKey,JSON.stringify(backup));
         for(const k of conflicts){if(useCloud&&remote[k])apply[k]=remote[k];else changes[k]={rev:remote[k]?.rev||0,value:before[k]}}
@@ -50,7 +49,7 @@
       }
       for(const [k,v] of Object.entries(sent.entries))if(v&&!sent.conflicts?.includes(k))base[k]=v;
       localStorage.setItem(baselineKey+'-'+window.RS3Account.session().sub,JSON.stringify(base));
-      publish(sent.conflicts?.length?'Cloud sync conflict; retrying on next sync.':'Cloud synced · '+new Date().toLocaleTimeString());
+      publish(conflicts.length&&!allowApply?'Cloud changes available; reopen the page to synchronize.':sent.conflicts?.length?'Cloud sync conflict; retrying on next sync.':'Cloud synced · '+new Date().toLocaleTimeString());
       if(changed&&loaded)pendingReload=true;
       return changed;
     }catch(e){publish('Sync: '+(e.message||'Unavailable'));return false}
@@ -64,7 +63,7 @@
   window.addEventListener('storage',e=>{if(e.key===connection&&loaded)void refresh()});
   // Save promptly after edits, but coalesce rapid inputs and avoid reloads while typing.
   let editTimer=0;
-  const queueSync=()=>{if(!loaded||!token())return;clearTimeout(editTimer);editTimer=setTimeout(()=>{if(running){queueSync();return}void sync(false)},900)};
+  const queueSync=()=>{if(!loaded||!token())return;clearTimeout(editTimer);editTimer=setTimeout(()=>{if(running){queueSync();return}const session=window.RS3Account?.session();if(!session)return;const base=readJSON(baselineKey+'-'+session.sub,{});if(keys.some(k=>current(k)!==(base[k]?.value??null)))void sync(false)},900)};
   window.RS3Sync.queue=queueSync;
   window.addEventListener('storage',e=>{if(keys.includes(e.key))queueSync()});
   document.addEventListener('input',queueSync,true);

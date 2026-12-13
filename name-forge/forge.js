@@ -712,4 +712,16 @@ window.addEventListener('storage',event=>{if(event.key===forgeSavedKey){forgeSta
 forgeRestorePrefs();
 forgeSyncStyle();
 setInterval(()=>{if(!document.hidden&&$('forge').classList.contains('active')&&!forgeState.run&&!forgeState.generating)renderForge()},60000);
-void forgeGenerate(true);
+// The embedded name tools also load on Previous Names and Watched Names.
+ // Start the Forge only when it is first opened, so saved Auto-check does not
+ // spend requests or generation history on a hidden batch.
+let forgeOpened=false;
+function forgeOpenInitial(){
+  if(forgeOpened||!$('forge').classList.contains('active'))return;
+  forgeOpened=true;void forgeGenerate(true);
+}
+new MutationObserver(forgeOpenInitial).observe($('forge'),{attributes:true,attributeFilter:['class']});
+forgeOpenInitial();
+window.addEventListener('forge-wom-cache-ready',()=>{
+  if(forgeOpened&&$('forge').classList.contains('active')&&$('style').value==='wom'&&!forgeState.names.length&&!forgeState.generating&&!forgeState.run)void forgeGenerate(true);
+});
