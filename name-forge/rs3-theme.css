@@ -372,3 +372,10 @@ html.embedded .settings-row:has(>input[type=checkbox]){gap:12px;padding:10px 12p
 
 #forge .forge-auto-note{font-size:11px;line-height:1.35;color:var(--muted);margin:0 0 7px}
 #forge #forgeNextBatch:disabled{opacity:.5;cursor:wait}
+
+/* Make positive evidence easy to spot without claiming availability. */
+#forge .forge-tile[data-tone=provisional]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--panel2))}
+#forge [data-tone=provisional] .forge-tile-status,#forge #forgeDetailVerdict[data-tone=provisional]{color:var(--warn);font-weight:700}
+#forge .forge-tile[data-tone=lead] .forge-tile-status{color:var(--accent2);font-weight:750}
+#forge .forge-tile[data-tone=lead]{box-shadow:inset 3px 0 0 var(--accent2)}
+#forge .forge-tile[data-tone=provisional]{box-shadow:inset 3px 0 0 var(--warn)}

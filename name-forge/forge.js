@@ -121,10 +121,14 @@ function forgeEvidence(name, sources = forgeEnabledSources()) {
   const allSources=Object.keys(forgeSources).every(source=>forgeScreened(checks[source]));
   const lead = !found && manual !== 'taken' && (manual === 'available' || (complete && allSources && wom.level<3));
   const strong = lead && cleared && allSources && wom.level===1;
+  const missing=Object.keys(forgeSources).filter(source=>!forgeScreened(checks[source]));
+  const absent=Object.values(checks).filter(state=>state==='absent').length;
+  const provisional=!found&&manual!=='taken'&&!lead&&wom.level<2&&absent>=3&&missing.length===1;
+  const missingLabel=missing.map(source=>forgeSources[source].short).join(', ');
   const score = found || manual === 'taken' ? 9 : manual === 'available' ? 0 :
-    strong ? 1 : lead && wom.level===0 && !historical ? 2 : lead ? 3 :
+    strong ? 1 : lead && wom.level===0 && !historical ? 2 : lead ? 3 : provisional ? 3.5 :
     wom.level>=3 ? 8 : wom.level===2 ? 7 : checked ? 4 : 5;
-  return {name, checks, wom, manual, found, matched, checked, total: sources.length, cleared, complete, allSources, historical, strong, lead, score};
+  return {name, checks, wom, manual, found, matched, checked, total: sources.length, cleared, complete, allSources, historical, strong, lead, provisional, missing, missingLabel, score};
 }
 function forgeDue(name){
   const row=forgeEvidence(name);
@@ -135,7 +139,7 @@ function forgeViewRows() {
   forgeRefreshWom();
   const view = $('forgeView').value;
   let rows = (view === 'saved' ? [...forgeState.saved.keys()] : forgeState.names).map(name => forgeEvidence(name));
-  if (view === 'leads') rows = rows.filter(row => row.lead);
+  if (view === 'leads') rows = rows.filter(row => row.lead || row.provisional);
   if (view !== 'saved') {
     if ($('forgeHideFound').checked) rows = rows.filter(row => !row.found && row.manual !== 'taken');
     if ($('forgeHideWom').checked) rows = rows.filter(row => row.wom.level < 2);
@@ -154,11 +158,17 @@ function forgePresentation(row) {
   if (wom.level >= 3) return {status: 'Possible hold / owner', tone: 'match'};
   if (row.lead && wom.joined) return {status: 'Previously claimed · verify', tone: ''};
   if (wom.joined) return {status: 'Previously claimed', tone: ''};
-  if (row.strong) return {status: 'Release lead · verify', tone: 'lead'};
+  if (row.strong) return {status: 'Promising release · verify in-game', tone: 'lead'};
   if (row.lead && wom.level===2) return {status: 'May be reserved · verify', tone: ''};
   if (row.lead && row.historical) return {status: 'Old record · verify', tone: ''};
-  if (row.lead) return {status: 'Unlisted · verify', tone: ''};
-  if (row.complete && !row.allSources) return {status: 'Partial screening', tone: ''};
+  if (row.lead) return {status: 'Likely candidate · verify in-game', tone: 'lead'};
+  if (row.provisional) {
+    const source=row.missing[0], paused=(forgeState.cooldowns.get(forgeSources[source].group)||0)>Date.now()||forgeState.run?.paused?.has(forgeSources[source].group);
+    const active=forgeState.run?.active;
+    const pending=active?.name===name&&active.source===source?(active.waiting?'waiting':'checking'):paused?'paused':forgeState.run?.queued.has(name)?'pending':row.checks[source]==='error'?'retry':'not checked';
+    return {status:'Possible candidate · '+row.missingLabel+' '+pending,tone:'provisional'};
+  }
+  if (row.complete && !row.allSources) return {status: 'Incomplete · '+row.missingLabel+' not checked', tone: 'retry'};
   const active = forgeState.run?.active;
   if (active?.name === name) return {
     status: (active.waiting ? 'Waiting for ' : 'Checking ') + forgeSources[active.source].short,
@@ -168,7 +178,7 @@ function forgePresentation(row) {
   if (forgeEnabledSources().some(source => checks[source] === 'error')) {
     return {status: checked ? progress + ' · retry' : 'Check failed', tone: 'retry'};
   }
-  if (checked) return {status: progress, tone: ''};
+  if (checked) return {status: forgeState.run?.queued.has(name)?progress+' · queued':'Incomplete · '+row.missingLabel, tone: forgeState.run?.queued.has(name)?'':'retry'};
   return {status: forgeState.run?.queued.has(name) ? 'Queued' : 'Unchecked', tone: ''};
 }
 
@@ -229,7 +239,8 @@ function renderForge() {
   const host = $('forgeResults'), active = host.contains(document.activeElement) ? document.activeElement.dataset : null;
   const rows = forgeViewRows(), batch = forgeState.names.map(name => forgeEvidence(name));
   const hideWom = $('forgeHideWom').checked;
-  const leads = batch.filter(row => row.lead && (!hideWom || row.wom.level < 2)).length;
+  const candidates=batch.filter(row=>(row.lead||row.provisional)&&(!hideWom||row.wom.level<2));
+  const leads=candidates.length, promising=candidates.filter(row=>row.lead).length, partial=candidates.filter(row=>row.provisional).length;
   const screened = batch.filter(row => row.found || row.complete).length;
   const due=[...forgeState.saved.keys()].filter(forgeDue).length;
   $('forgeRecheckDue').disabled=forgeState.generating||Boolean(forgeState.run)||!due;
@@ -242,12 +253,12 @@ function renderForge() {
   for (const button of document.querySelectorAll('[data-forge-view]')) {
     button.setAttribute('aria-pressed', String(button.dataset.forgeView === view.value));
   }
-  $('forgeResultSummary').textContent = shown + (view.value === 'batch' && screened ? ' · ' + screened + ' screened' : '');
+  $('forgeResultSummary').textContent = shown + (view.value === 'batch' && screened ? ' · ' + screened + ' screened' : '') + (view.value!=='saved' && leads ? ' · '+promising+' screened candidates'+(partial?' · '+partial+' partial':'') : '');
   const message = forgeState.progress || forgeState.message;
   if ($('forgeStatus').textContent !== message) $('forgeStatus').textContent = message;
   $('checkAll').disabled = forgeState.generating || (!forgeState.run && !rows.length);
   $('forgeNextBatch').disabled = forgeState.generating;
-  $('checkAll').textContent = forgeState.run ? 'Stop checks' : view.value==='saved' ? 'Check saved' : 'Check shown';
+  $('checkAll').textContent = forgeState.run ? 'Stop checks' : view.value==='saved' ? 'Check saved' : rows.some(row=>row.provisional||Object.values(row.checks).includes('error'))?'Retry incomplete':'Check shown';
   $('forgeSaveHint').textContent = view.value==='saved' ? 'Tap a name for details and an individual check. Tap its star to remove it.' : 'Tap any name to save or unsave it. Use the info icon for details.';
   $('forgeCopyList').disabled = !rows.length;
 
@@ -423,9 +434,9 @@ async function forgeRunChecks(names, recheck = false) {
     renderForge();
     return;
   }
-  const run = {controller: new AbortController(), active: null, queued: new Set(), singleName: recheck ? names[0] : null};
+  const run = {controller: new AbortController(), active: null, queued: new Set(), singleName: recheck ? names[0] : null, paused:new Map()};
   forgeState.run = run;
-  const failures = new Map(), paused = new Map();
+  const failures = new Map(), paused = run.paused;
   let completed = 0, errors = 0;
   try {
     for (const source of sources) {
@@ -439,8 +450,9 @@ async function forgeRunChecks(names, recheck = false) {
       const now = Date.now();
       const nextRequest = Math.max(now, forgeState.lastRequest + 500);
       const nextWomRequest = forgeState.lastWomRequest + forgeSources.wom.delay;
-      // Use gaps between WOM requests to check other names.
-      const ready = targets.findIndex(target => target.source !== 'wom' || nextRequest >= nextWomRequest);
+      // Give WOM a turn as soon as its interval permits; fill the gaps with other lookups.
+      const womReady=nextRequest>=nextWomRequest?targets.findIndex(target=>target.source==='wom'):-1;
+      const ready=womReady>=0?womReady:targets.findIndex(target=>target.source!=='wom');
       const [target] = targets.splice(Math.max(0, ready), 1);
       const {name, source} = target;
       const {label, group} = forgeSources[source];
@@ -490,7 +502,10 @@ async function forgeRunChecks(names, recheck = false) {
         errors++;
         const consecutive = (failures.get(group) || 0) + 1;
         failures.set(group, consecutive);
-        if (consecutive >= 3 && !paused.has(group)) paused.set(group, label + ' paused after repeated failures.');
+        if (consecutive >= 3 && !paused.has(group)) {
+          const retry=60000;forgeState.cooldowns.set(group,Date.now()+retry);
+          paused.set(group, label + ' paused after repeated failures. Retry in 60s.');
+        }
       }
       completed++;
       run.active = null;
@@ -503,7 +518,8 @@ async function forgeRunChecks(names, recheck = false) {
       forgeState.run = null;
       forgeState.progress = '';
       const count = completed + ' lookup requests completed' + (errors ? ' · ' + errors + ' failed' : '') + '.';
-      forgeState.message = [count, ...paused.values()].join(' ');
+      const remaining=names.filter(name=>{const row=forgeEvidence(name,sources);return !row.found&&!row.complete}).length;
+      forgeState.message = [count,remaining?remaining+' names still have incomplete checks. Use Retry incomplete when the source is ready.':'', ...paused.values()].filter(Boolean).join(' ');
       if (recheck && forgeState.detailName === names[0] && paused.size) {
         $('forgeDetailFeedback').textContent = [...paused.values()].join(' ');
       }

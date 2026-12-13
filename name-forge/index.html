@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css?v=20261212a" />
-<link rel="stylesheet" href="rs3-theme.css?v=20261213r" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261213s" />
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded");</script>
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
@@ -242,7 +242,7 @@
         <span id="forgeResultSummary"></span>
         <span id="forgeStatus" role="status"></span>
       </div>
-      <p class="forge-check-note" style="margin:4px 0 7px">Public lookups screen names, not claimability. Only Jagex can confirm availability. Release candidates prioritize older approved WOM changes; cached checks expire.</p><div class="forge-save-hint"><span id="forgeSaveHint"></span><span id="forgeSaveFeedback" role="status" aria-live="polite"></span></div><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
+      <p class="forge-check-note" style="margin:4px 0 7px">Green: screened candidate. Amber: promising but one check is missing. Neither confirms claimability; verify in-game.</p><div class="forge-save-hint"><span id="forgeSaveHint"></span><span id="forgeSaveFeedback" role="status" aria-live="polite"></span></div><div id="forgeResults" class="namegrid forge-results" aria-label="Name results"></div>
     </div>
 
     <dialog class="forge-dialog forge-detail-dialog" id="forgeDetailDialog" aria-labelledby="forgeDetailName">
@@ -275,7 +275,7 @@
 <script src="app.js?v=20261213q"></script>
 <script src="perf.js?v=20261213q"></script>
 <script src="forge-generator.js?v=20261211c"></script>
-<script src="forge.js?v=20261213r"></script>
+<script src="forge.js?v=20261213s"></script>
 <script>
 (() => {
   const latestButton = document.getElementById('refreshLatest');
