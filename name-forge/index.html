@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css?v=20261212a" />
-<link rel="stylesheet" href="rs3-theme.css?v=20261213v" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261213x" />
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded");</script>
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
@@ -148,7 +148,7 @@
       
     </div>
 
-    <form id="forgeFilters" class="forge-shell forge-config" aria-label="Forge settings"><p class="forge-auto-note">Names update automatically when you change an option.</p>
+    <form id="forgeFilters" class="forge-shell forge-config" aria-label="Forge settings"><p class="forge-auto-note">Names update automatically when you change an option. Scan to check them, then Next batch to find and scan more.</p>
       <div class="forge-config-row">
         <label class="filter-control forge-field forge-length"><span class="filter-title">Exact length</span><span class="select-wrap"><select id="forgeLength">
           <option>1</option><option>2</option><option selected>3</option><option>4</option>
@@ -234,9 +234,9 @@
           <label class="select-wrap forge-sort"><select id="forgeSort" aria-label="Sort results">
             <option value="evidence">Best evidence</option><option value="batch">Batch order</option><option value="az">Name A–Z</option>
           </select></label>
-          <button id="checkAll" class="forge-secondary" type="button">Check shown</button>
+          <button id="checkAll" class="forge-secondary" type="button" hidden>Retry incomplete</button>
           <button id="forgeCopyList" class="forge-secondary" type="button">Copy shown</button>
-          <button id="forgeNextBatch" class="forge-check-button" type="button" title="Find another batch using the current options">Next batch</button>
+          <button id="forgeNextBatch" class="forge-check-button" type="button" title="Scan the current batch for player matches" disabled>Scan</button>
         </div>
       </div>
       <div class="forge-status-line">
@@ -276,7 +276,7 @@
 <script src="app.js?v=20261213w"></script>
 <script src="perf.js?v=20261213w"></script>
 <script src="forge-generator.js?v=20261211c"></script>
-<script src="forge.js?v=20261213w"></script>
+<script src="forge.js?v=20261213x"></script>
 <script>
 (() => {
   const latestButton = document.getElementById('refreshLatest');

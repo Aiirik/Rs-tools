@@ -384,3 +384,6 @@ html.embedded .settings-row:has(>input[type=checkbox]){gap:12px;padding:10px 12p
 #forge .forge-actions #forgeNextBatch{min-width:100px;font-weight:750}
 #forge .forge-actions #checkAll{background:var(--panel2);color:var(--text)}
 @media(max-width:639px){#forge .forge-actions #forgeNextBatch{min-width:0;flex:1 1 auto}}
+
+#forge #checkAll[hidden]{display:none!important}
+#forge #forgeNextBatch:disabled{cursor:default}
