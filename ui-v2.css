@@ -787,3 +787,24 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q22-item-tile>.q9-compact>div+div{border-left:1px solid var(--rs3-border);padding-left:6px}
 .q22-item-tile>.q9-compact span,.q22-item-tile>.q9-compact small{font-size:10px;line-height:1.3}
 .q22-item-tile>.q9-compact strong{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+
+
+/* Price Tracker: opt-in sticky search and refresh, in both list and grid views. */
+#root main .q23-price-controls{position:relative;z-index:31;min-width:0;overflow:visible}
+#root main .q23-price-controls[data-pinned=true]{position:sticky;top:0;background:var(--rs3-panel);box-shadow:0 4px 12px #0002}
+.q23-price-controls-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin-bottom:8px;min-width:0}
+#root main .q23-price-controls-head h3{margin:0;min-width:0}
+.q23-price-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
+#root main .q23-refresh-all,#root main .q23-pin-controls{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 9px;border:1px solid var(--rs3-border);background:var(--rs3-input);color:var(--rs3-text);font-size:12px;font-weight:600;cursor:pointer}
+#root main .q23-refresh-all:disabled{opacity:.5}
+#root main .q23-pin-controls{width:34px;padding:0;color:var(--ui-muted)}
+#root main .q23-pin-controls[aria-pressed=true]{color:var(--ui-accent);border-color:var(--ui-accent);background:var(--ui-hover)}
+#root main .q23-pin-controls:hover{color:var(--ui-accent)}
+@media(max-width:1023px){
+ #root main .q23-price-controls[data-pinned=true]{top:calc(env(safe-area-inset-top,0px) + 4px)}
+ #root .flex.flex-col:has(>header.q18-floating-header) main .q23-price-controls[data-pinned=true]{top:calc(env(safe-area-inset-top,0px) + 68px)}
+}
+@media(max-width:639px){
+ #root main .q23-price-controls-head h3{font-size:13px}
+ #root main .q23-refresh-all,#root main .q23-pin-controls{min-height:34px}
+}
