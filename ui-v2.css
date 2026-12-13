@@ -658,3 +658,19 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
   min-height:0!important;max-height:none;
  }
 }
+
+
+/* Price Tracker item focus: full market view, without changing the Bond dialog. */
+.q20-inline-head{margin:8px 0 0}
+.q5-trend-dialog.q20-item-focus{width:min(1140px,calc(100vw - 28px))}
+.q20-item-focus .q5-dialog-head{position:sticky;top:-20px;z-index:3;margin:-20px -20px 16px;padding:16px 20px 12px;background:var(--rs3-panel);border-bottom:1px solid var(--rs3-border)}
+.q20-focus-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px;min-width:0}
+.q20-focus-summary>.q9-quote{grid-column:span 2}
+.q20-guide-price{min-width:0;padding:8px 10px;border:1px solid var(--rs3-border);border-radius:6px;background:var(--rs3-input)}
+.q20-guide-price span,.q20-guide-price small{display:block;color:var(--ui-muted);font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.q20-guide-price strong{display:block;font-size:15px;font-variant-numeric:tabular-nums;color:var(--rs3-gold,var(--rs3-heading));overflow-wrap:anywhere}
+.q20-focus-content{display:grid;gap:16px;min-width:0}
+.q20-focus-section{min-width:0;border:1px solid var(--rs3-border);border-radius:8px;padding:14px}
+.q20-focus-section>h4{font-size:15px;font-weight:600;color:var(--rs3-heading);margin:0 0 8px}
+.q20-focus-section .q15-trades{padding-top:0}
+@media(max-width:560px){.q5-trend-dialog.q20-item-focus{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}.q20-item-focus .q5-dialog-head{top:-12px;margin:-12px -12px 12px;padding:12px}.q20-focus-summary{grid-template-columns:minmax(0,1fr)}.q20-focus-summary>.q9-quote{grid-column:1}.q20-focus-section{padding:8px}.q20-focus-content{gap:10px}}
