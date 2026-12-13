@@ -231,3 +231,32 @@ html.embedded .name-tool-heading .name-tool-options:not([hidden]){display:inline
  html.embedded #forge .forge-head{flex-wrap:wrap;gap:7px}
  html.embedded #forge .forge-head .primary{width:100%}
 }
+
+/* Watched names: size controls to the iframe's available width, not desktop minimums. */
+@media(max-width:760px){
+ #watched .watched-view,#watched .watched-toolbar-compact,#watched .manual-watch-form,
+ #watched .manual-watch-fields,#watched .watch-overview-row,#watched .watch-grid{
+  min-width:0;max-width:100%;
+ }
+ #watched .manual-watch-fields{grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch}
+ #watched .manual-watch-fields .filter-control{width:100%;min-width:0;max-width:100%}
+ #watched .manual-watch-fields input,#watched .manual-watch-fields .primary{
+  display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:40px;
+ }
+ #watched .manual-watch-fields input{font-size:16px}
+ #watched input[type=date]{-webkit-appearance:none;appearance:none}
+ #watched input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+ #watched .watch-overview-row{grid-template-columns:minmax(0,1fr)}
+ #watched .watch-overview-row .watch-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #watched .watch-overview-row .watch-summary-card{display:block;min-width:0;padding:6px}
+ #watched .watch-summary-card span{overflow-wrap:anywhere}
+ #watched .watch-sort-compact,#watched .watch-sort-compact .select-wrap,
+ #watched .watch-sort-compact select,#watched .watch-check-all{min-width:0;max-width:100%;width:100%}
+ #watched .watched-subtabs,#watched .watched-subtab{min-width:0;max-width:100%}
+ #watched .watched-subtab{height:auto;min-height:32px;padding:4px;white-space:normal}
+ #watched .watch-grid{grid-template-columns:minmax(0,1fr)}
+ #watched .watch-card,#watched .watch-head>*,#watched .release-date{min-width:0;max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:300px){
+ #watched .watch-overview-row .watch-summary{grid-template-columns:minmax(0,1fr)}
+}
