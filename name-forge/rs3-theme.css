@@ -480,3 +480,15 @@ html.pin-top-controls-enabled .settings-panel{max-height:100%;overflow-y:auto}
  html.pin-top-controls-enabled #previousControlsSticky{max-height:50%}
  html.pin-top-controls-enabled #forge>.forge-config{max-height:35%}
 }
+
+
+/* Watched names: visible monitoring state and possible-release cues. */
+#watched .watch-monitor-status{margin:2px 0 8px;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+#watched .watch-card.watch-release-candidate{border:1px solid var(--accent2,var(--accent));background:color-mix(in srgb,var(--accent2,var(--accent)) 8%,var(--panel2));box-shadow:inset 3px 0 0 var(--accent2,var(--accent))}
+#watched .watch-pill.candidate{color:var(--accent2,var(--accent));border-color:var(--accent2,var(--accent));background:color-mix(in srgb,var(--accent2,var(--accent)) 12%,var(--panel2));font-weight:700}
+#watched .watch-last-check{display:block;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+#watched .watch-candidate-banner{display:grid;gap:3px;margin:9px 0 0;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent2,var(--accent)) 45%,var(--line));border-radius:6px;background:var(--panel2);line-height:1.45;min-width:0;overflow-wrap:anywhere}
+#watched .watch-candidate-banner strong{color:var(--accent2,var(--accent));font-size:12px}
+#watched .watch-candidate-banner span{color:var(--muted);font-size:11px}
+#watched .watch-candidate-banner a{color:var(--accent2,var(--accent));text-decoration:underline}
+#watched .watch-check:disabled{opacity:.55;cursor:default}
