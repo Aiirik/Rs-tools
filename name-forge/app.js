@@ -93,7 +93,7 @@ function loadWatched(){try{return JSON.parse(localStorage.getItem(WATCH_KEY)||'[
 function saveWatched(){localStorage.setItem(WATCH_KEY,JSON.stringify(watched));renderWatched()}
 function watchKey(name,resolvedAt){return cleanName(name).toLowerCase()+'|'+(resolvedAt||'manual')}
 function isWatched(name,resolvedAt){const k=watchKey(name,resolvedAt);return watched.some(x=>watchKey(x.name,x.resolvedAt)===k)}
-function toggleWatch(name,newName,resolvedAt){const k=watchKey(name,resolvedAt),i=watched.findIndex(x=>watchKey(x.name,x.resolvedAt)===k);if(i>=0)watched.splice(i,1);else watched.push({name:cleanName(name),newName:cleanName(newName),resolvedAt});saveWatched();render()}
+function toggleWatch(name,newName,resolvedAt){const k=watchKey(name,resolvedAt),i=watched.findIndex(x=>watchKey(x.name,x.resolvedAt)===k);if(i>=0){watched.splice(i,1);watchedChecks.delete(k);saveWatchedChecks()}else watched.push({name:cleanName(name),newName:cleanName(newName),resolvedAt,addedAt:new Date().toISOString()});saveWatched();render();if(i<0)void checkWatchedName(watched[watched.length-1])}
 function addMonths(date,n){const d=new Date(date),day=d.getUTCDate();d.setUTCMonth(d.getUTCMonth()+n);if(d.getUTCDate()!==day)d.setUTCDate(0);return d}
 function fmtDate(d){return new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
 function fmtDateTime(d){return new Date(d).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
@@ -101,6 +101,9 @@ const WATCH_CHECKS_KEY='runeNameForge.watchedChecks.v1';
 function loadWatchedChecks(){try{return new Map(Object.entries(JSON.parse(localStorage.getItem(WATCH_CHECKS_KEY)||'{}')))}catch{return new Map()}}
 function saveWatchedChecks(){try{localStorage.setItem(WATCH_CHECKS_KEY,JSON.stringify(Object.fromEntries(watchedChecks)))}catch{}}
 const watchedChecks=loadWatchedChecks();
+for(const [k,v] of watchedChecks)if(v?.state==='checking')watchedChecks.delete(k);
+const WATCH_INTERVAL=600000,watchQueue=new Map();let watchRunning=null,watchActiveKey=null,watchCooldownUntil=0,watchLastEntry=0,watchLastRequest=0,watchLastTracker=0;
+function watchCandidate(item){const c=watchedChecks.get(watchKey(item.name,item.resolvedAt));return c?.version===2&&['candidate','possible'].includes(c.state)}
 
 function daysUntil(date){
   const diff=Math.ceil((new Date(date).getTime()-Date.now())/86400000);
@@ -168,6 +171,7 @@ function renderWatched(){
   const dated=activeWatched.filter(x=>x.resolvedAt);
   const sort=$('watchSort')?.value||'stars';
   const rows=[...activeWatched].sort((a,b)=>{
+    const candidateOrder=Number(watchCandidate(b))-Number(watchCandidate(a));if(candidateOrder)return candidateOrder;
     const aa=watchChainAlert(a),ba=watchChainAlert(b),ar=aa?(aa.type==='second'?2:1):0,br=ba?(ba.type==='second'?2:1):0;if(br!==ar)return br-ar;
     if(sort==='stars'){const d=(Number(b.rating)||0)-(Number(a.rating)||0);if(d)return d;const ad=a.resolvedAt?new Date(a.resolvedAt).getTime():Infinity,bd=b.resolvedAt?new Date(b.resolvedAt).getTime():Infinity;return ad-bd||cleanName(a.name).localeCompare(cleanName(b.name))}
     if(sort==='az')return cleanName(a.name).localeCompare(cleanName(b.name));
@@ -179,17 +183,20 @@ function renderWatched(){
   });
   const urgent=dated.filter(x=>watchPriority(x).rank===0).length;
   const mature=dated.filter(x=>Math.floor((Date.now()-new Date(x.resolvedAt))/86400000)>=35).length;
-  const absent=activeWatched.filter(x=>watchedChecks.get(watchKey(x.name,x.resolvedAt))?.state==='absent').length;
-  if(summary)summary.innerHTML='<div class="watch-summary-card"><strong>'+urgent+'</strong><span>Near / past 6 months</span></div><div class="watch-summary-card"><strong>'+mature+'</strong><span>Past 35-day minimum</span></div><div class="watch-summary-card"><strong>'+absent+'</strong><span>Not on HiScores now</span></div>';
+  const absent=activeWatched.filter(watchCandidate).length;
+  if(summary)summary.innerHTML='<div class="watch-summary-card"><strong>'+urgent+'</strong><span>Near / past 6 months</span></div><div class="watch-summary-card"><strong>'+mature+'</strong><span>Past 35-day minimum</span></div><div class="watch-summary-card"><strong>'+absent+'</strong><span>Possible releases</span></div>';
   host.innerHTML=rows.map(x=>{
     const hasDate=Boolean(x.resolvedAt),changed=hasDate?new Date(x.resolvedAt):null;
     const priority=hasDate?watchPriority(x):{label:'No date',className:'neutral'};
     const milestones=hasDate?watchedMilestones(changed):[],nextIndex=milestones.findIndex(([,d])=>d>Date.now());
     const key=watchKey(x.name,x.resolvedAt),check=watchedChecks.get(key);
     const chainAlert=watchChainAlert(x),historyInfo=watchedHistoryInfo(x),release=confirmedReleaseFor(x);
-    const checkLabel=check?.state==='checking'?'Checking…':check?.state==='found'?'On HiScores':check?.state==='absent'?'Not on HiScores':check?.state==='error'?'Check failed':'HiScores not checked';
+    const checking=watchActiveKey===key||watchQueue.has(key),candidate=watchCandidate(x);
+    const checkLabel=checking?'Checking…':check?.state==='found'?(check.source==='wom'?'Tracker match':check.source?'Taken · '+(check.source==='rs'?'RS':'OSRS')+' HiScores':'On HiScores · recheck needed'):check?.version===2&&check.state==='candidate'?'Possible release':check?.version===2&&check.state==='possible'?'Possible release · partial check':check?.state==='absent'?'Recheck needed':check?.state==='error'?'Check failed':'Not checked';
+    const checkInfo=check?.checkedAt?'Last checked '+fmtDateTime(check.checkedAt):'';
+    const candidateNote=check?.state==='candidate'?(check.historical?'The player tracker records this as a previous name.':'No current match on either HiScores or the OSRS player tracker.'):check?.state==='possible'?'Not found on either HiScores; the player tracker could not be checked.':'';
     const meta=x.manual?(hasDate?'Manually added · change date '+fmtDate(changed)+' · '+when(changed):'Manually added · no change date'):'Changed to <strong class="watch-new-name">'+esc(x.newName||'unknown')+'</strong> · Recorded '+fmtDateTime(changed)+' · '+when(changed);
-    return '<div class="watch-card '+(hasDate?'':'no-date ')+'priority-'+priority.className+'"><div class="watch-head"><div><div class="watch-name-row"><div class="watch-name">'+esc(x.name)+'</div>'+(historyInfo.history.length?'<button type="button" class="watch-history-btn '+(historyInfo.frequent?'frequent':'')+'" data-history="'+encodeURIComponent(key)+'" title="'+(historyInfo.frequent?'Frequent name changer — view history':'View name history')+'">'+(historyInfo.frequent?'!':'Name history')+'</button>':'')+'</div><div class="watch-meta">'+meta+'</div><div class="watch-rating" data-rating-key="'+encodeURIComponent(key)+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="rating-star '+(n<=(Number(x.rating)||0)?'filled':'')+'" data-rate="'+n+'" title="'+n+' star'+(n===1?'':'s')+'">★</button>').join('')+'<button type="button" class="rating-clear '+((Number(x.rating)||0)?'':'hidden')+'" data-rate="0" title="Clear rating">×</button></div><div class="watch-statusline"><span class="watch-pill '+priority.className+'">'+priority.label+'</span><span class="watch-pill '+(check?.state||'')+'">'+checkLabel+'</span></div></div><div class="watch-actions">'+(hasDate?(release?'<span class="watch-release-badge" title="Confirmed available '+fmtDateTime(release.confirmedAt)+'">Released '+observedDays(release.changedAt,release.confirmedAt).toFixed(1)+'d</span>':'<button class="watch-confirm-release" data-confirm-release="'+encodeURIComponent(key)+'" type="button" title="Record this name as confirmed available">Confirm release</button>'):'')+'<button class="watch-check" data-watch-check="'+encodeURIComponent(key)+'" type="button">Check HiScores</button><button class="watch-btn active" data-unwatch="'+encodeURIComponent(key)+'" title="Remove from watched">★</button></div></div>'+(hasDate?'<div class="release-grid">'+milestones.map(([label,d,note],i)=>'<div class="release-date '+(d<=new Date()?'passed ':'')+(i===nextIndex?'next':'')+'"><strong>'+label+'</strong><span>'+fmtDate(d)+'</span><span class="countdown">'+note+' · '+daysUntil(d)+'</span></div>').join('')+'</div>':'')+(chainAlert?'<div class="watch-chain-alert '+chainAlert.type+'"><span class="watch-chain-icon">'+(chainAlert.type==='second'?'🔔':'!')+'</span><div><strong>'+(chainAlert.type==='second'?'Second name change detected':'Case-only name change detected')+'</strong><span>'+esc(chainAlert.oldName)+' → '+esc(chainAlert.newName)+' · '+fmtDateTime(chainAlert.resolvedAt)+'</span><small>'+(chainAlert.type==='second'?'The account changed names again. Check the original watched name now; this is a strong release signal, not proof of availability.':'The follow-up change only changed capitalization. Treat the original watched name as still unavailable/reserved unless separately confirmed.')+'</small></div></div>':'')+(x.note?'<div class="watch-note">'+esc(x.note)+'</div>':'')+'<div class="watch-note-actions"><button class="watch-note-btn" data-note="'+encodeURIComponent(key)+'" type="button">'+(x.note?'Edit note':'Add note')+'</button></div></div>';
+    return '<div class="watch-card '+(hasDate?'':'no-date ')+'priority-'+priority.className+(candidate?' watch-release-candidate':'')+'"><div class="watch-head"><div><div class="watch-name-row"><div class="watch-name">'+esc(x.name)+'</div>'+(historyInfo.history.length?'<button type="button" class="watch-history-btn '+(historyInfo.frequent?'frequent':'')+'" data-history="'+encodeURIComponent(key)+'" title="'+(historyInfo.frequent?'Frequent name changer — view history':'View name history')+'">'+(historyInfo.frequent?'!':'Name history')+'</button>':'')+'</div><div class="watch-meta">'+meta+'</div><div class="watch-rating" data-rating-key="'+encodeURIComponent(key)+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="rating-star '+(n<=(Number(x.rating)||0)?'filled':'')+'" data-rate="'+n+'" title="'+n+' star'+(n===1?'':'s')+'">★</button>').join('')+'<button type="button" class="rating-clear '+((Number(x.rating)||0)?'':'hidden')+'" data-rate="0" title="Clear rating">×</button></div><div class="watch-statusline"><span class="watch-pill '+priority.className+'">'+priority.label+'</span><span class="watch-pill '+(checking?'checking':candidate?'candidate':(check?.state||''))+'">'+checkLabel+'</span></div>'+(checkInfo?'<small class="watch-last-check" title="'+esc(check?.message||'')+'">'+esc(checkInfo)+'</small>':'')+'</div><div class="watch-actions">'+(hasDate?(release?'<span class="watch-release-badge" title="Confirmed available '+fmtDateTime(release.confirmedAt)+'">Released '+observedDays(release.changedAt,release.confirmedAt).toFixed(1)+'d</span>':'<button class="watch-confirm-release" data-confirm-release="'+encodeURIComponent(key)+'" type="button" title="Record this name as confirmed available">Confirm release</button>'):'')+'<button class="watch-check" data-watch-check="'+encodeURIComponent(key)+'" type="button"'+(checking?' disabled':'')+'>Check name</button><button class="watch-btn active" data-unwatch="'+encodeURIComponent(key)+'" title="Remove from watched">★</button></div></div>'+(candidate?'<div class="watch-candidate-banner"><strong>Check in-game now</strong><span>'+esc(candidateNote)+' The name may still be reserved. <a href="https://secure.runescape.com/m=displaynames/name" target="_blank" rel="noopener noreferrer">Verify availability ↗</a></span></div>':'')+(hasDate?'<div class="release-grid">'+milestones.map(([label,d,note],i)=>'<div class="release-date '+(d<=new Date()?'passed ':'')+(i===nextIndex?'next':'')+'"><strong>'+label+'</strong><span>'+fmtDate(d)+'</span><span class="countdown">'+note+' · '+daysUntil(d)+'</span></div>').join('')+'</div>':'')+(chainAlert?'<div class="watch-chain-alert '+chainAlert.type+'"><span class="watch-chain-icon">'+(chainAlert.type==='second'?'🔔':'!')+'</span><div><strong>'+(chainAlert.type==='second'?'Second name change detected':'Case-only name change detected')+'</strong><span>'+esc(chainAlert.oldName)+' → '+esc(chainAlert.newName)+' · '+fmtDateTime(chainAlert.resolvedAt)+'</span><small>'+(chainAlert.type==='second'?'The account changed names again. Check the original watched name now; this is a strong release signal, not proof of availability.':'The follow-up change only changed capitalization. Treat the original watched name as still unavailable/reserved unless separately confirmed.')+'</small></div></div>':'')+(x.note?'<div class="watch-note">'+esc(x.note)+'</div>':'')+'<div class="watch-note-actions"><button class="watch-note-btn" data-note="'+encodeURIComponent(key)+'" type="button">'+(x.note?'Edit note':'Add note')+'</button></div></div>';
   }).join('')||'<div class="fineprint">No watched names yet. Star a name in Previous Names or add one manually above.</div>';
   host.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{const k=decodeURIComponent(b.dataset.history),item=watched.find(x=>watchKey(x.name,x.resolvedAt)===k),card=b.closest('.watch-card');if(!item||!card)return;const old=card.querySelector('.watch-history-panel');if(old){old.remove();return}const info=watchedHistoryInfo(item),rows=info.history.slice().reverse().map((r,i)=>'<div class="watch-history-row"><span class="watch-history-dot"></span><div><strong>'+esc(cleanName(r.oldName))+' → '+esc(cleanName(r.newName))+'</strong><small>'+fmtDateTime(r.resolvedAt)+(i===0?' · watched change':'')+'</small></div></div>').join('');const panel=document.createElement('div');panel.className='watch-history-panel';panel.dataset.historyPanel=k;panel.innerHTML='<div class="watch-history-head"><div><strong>Name-change history</strong><span>'+info.history.length+' recorded change'+(info.history.length===1?'':'s')+' found in this chain</span></div><button type="button" aria-label="Close">×</button></div>'+rows+'<small class="watch-history-note">Based on the name-change records currently stored in your local cache. Older changes may be missing.</small>';card.querySelector('.watch-head').insertAdjacentElement('afterend',panel);panel.querySelector('button').onclick=()=>panel.remove()});
   openHistoryKeys.forEach(k=>{const b=host.querySelector('[data-history="'+CSS.escape(encodeURIComponent(k))+'"]');if(b)b.click()});
@@ -209,35 +216,79 @@ function renderWatched(){
   });
 }
 
-async function checkWatchedName(item){
+function watchPageActive(){return document.visibilityState!=='hidden'&&$('watched')?.classList.contains('active')}
+function watchRender(){if(!$('watchedResults')?.querySelector('.watch-note-editor'))renderWatched()}
+function watchStatus(){
+  const el=$('watchMonitorStatus'),button=$('checkWatched');
+  if(button){button.disabled=!!watchRunning;button.textContent=watchRunning?'Checking…':'Check all'}
+  if(!el)return;
+  el.textContent=watchCooldownUntil>Date.now()?'Checks paused by rate limit. Retry after '+new Date(watchCooldownUntil).toLocaleTimeString()+'.':watchRunning?'Monitoring '+(watchQueue.size+(watchActiveKey?1:0))+' name(s)…':'Auto-checks on open and every 10 min while Watched Names is visible.';
+}
+async function watchLookup(path,tracker=false){
+  const delay=Math.max(0,watchLastRequest+1000-Date.now(),tracker?watchLastTracker+3500-Date.now():0);
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+  if(watchCooldownUntil>Date.now())throw Error('Rate limit cooldown');
+  watchLastRequest=Date.now();if(tracker)watchLastTracker=watchLastRequest;
+  const r=await fetch(path,{cache:'no-store'}),d=await r.json().catch(()=>null);
+  if(r.status===429||d?.upstreamStatus===429||Number.isFinite(d?.retryAfterMs)){
+    watchCooldownUntil=Date.now()+Math.max(1000,Number(d?.retryAfterMs)||60000);
+    throw Error('Rate limit reached; retry later.');
+  }
+  if(!r.ok||typeof d?.found!=='boolean')throw Error(d?.error||'Name check unavailable');
+  return d;
+}
+async function watchEvidence(name,lookup=watchLookup){
+  let missing=0,errors=[];
+  for(const game of ['osrs','rs']){
+    try{const d=await lookup('/api/hiscore?name='+encodeURIComponent(name)+'&game='+game);if(d.found)return {state:'found',source:game};missing++}
+    catch(e){errors.push(e.message);if(watchCooldownUntil>Date.now())break}
+  }
+  if(missing!==2)return {state:'error',message:errors.join(' · ')||'HiScores checks incomplete'};
+  try{const d=await lookup('/api/forge/profile?name='+encodeURIComponent(name)+'&source=wom',true);if(d.found&&d.historical!==true)return {state:'found',source:'wom'};return {state:'candidate',historical:d.found&&d.historical===true}}
+  catch(e){return {state:'possible',message:e.message}}
+}
+function checkWatchedName(item){
+  if(!item||confirmedReleaseFor(item)||watchCooldownUntil>Date.now()){watchStatus();return Promise.resolve()}
   const key=watchKey(item.name,item.resolvedAt);
-  if(watchedChecks.get(key)?.state==='checking')return;
-  watchedChecks.set(key,{state:'checking'});
-  renderWatched();
-  try{
-    const r=await fetch('/api/hiscore?name='+encodeURIComponent(item.name),{cache:'no-store'});
-    const data=await r.json();
-    if(!r.ok||typeof data.found!=='boolean')throw new Error(data.error||'HiScores check failed');
-    watchedChecks.set(key,{state:data.found?'found':'absent',checkedAt:Date.now()});
-    saveWatchedChecks();
-  }catch(e){
-    watchedChecks.set(key,{state:'error',message:e.message,checkedAt:Date.now()});
-    saveWatchedChecks();
-  }
-  renderWatched();
+  if(key!==watchActiveKey&&!watchQueue.has(key))watchQueue.set(key,item);
+  return drainWatchQueue();
 }
-
-async function checkAllWatched(){
-  const button=$('checkWatched');
-  if(button)button.disabled=true;
+function drainWatchQueue(){
+  if(watchRunning)return watchRunning;
+  if(!watchQueue.size||watchCooldownUntil>Date.now()){watchStatus();return Promise.resolve()}
+  watchRunning=Promise.resolve().then(async()=>{
+    while(watchQueue.size&&watchCooldownUntil<=Date.now()){
+      const [key,item]=watchQueue.entries().next().value;watchQueue.delete(key);
+      if(!watched.some(x=>watchKey(x.name,x.resolvedAt)===key)||confirmedReleaseFor(item))continue;
+      watchActiveKey=key;watchStatus();watchRender();
+      let evidence;
+      try{evidence=await watchEvidence(item.name)}catch(e){evidence={state:'error',message:e.message}}
+      if(watched.some(x=>watchKey(x.name,x.resolvedAt)===key)&&!confirmedReleaseFor(item)){
+        const prior=watchedChecks.get(key);
+        watchedChecks.set(key,{...evidence,version:2,checkedAt:Date.now(),...(evidence.state==='found'?{lastFoundAt:Date.now()}:prior?.lastFoundAt?{lastFoundAt:prior.lastFoundAt}:{})});saveWatchedChecks();
+      }
+      watchActiveKey=null;watchRender();
+    }
+    if(watchCooldownUntil>Date.now())watchQueue.clear();
+  }).finally(()=>{watchRunning=null;watchActiveKey=null;watchStatus();watchRender()});
+  watchStatus();return watchRunning;
+}
+function checkAllWatched(dueOnly=false){
+  if(watchCooldownUntil>Date.now()){watchStatus();return Promise.resolve()}
   for(const item of watched.filter(x=>!confirmedReleaseFor(x))){
-    await checkWatchedName(item);
-    await new Promise(resolve=>setTimeout(resolve,550));
+    const key=watchKey(item.name,item.resolvedAt),prior=watchedChecks.get(key);
+    if(key!==watchActiveKey&&!watchQueue.has(key)&&(!dueOnly||prior?.version!==2||Date.now()-(prior?.checkedAt||0)>=WATCH_INTERVAL))watchQueue.set(key,item);
   }
-  if(button)button.disabled=false;
+  return drainWatchQueue();
+}
+function scheduleWatchCheck(onEntry=false){
+  if(!watchPageActive()||$('watchedResults')?.querySelector('.watch-note-editor'))return;
+  const force=onEntry&&Date.now()-watchLastEntry>30000;
+  if(force)watchLastEntry=Date.now();
+  void checkAllWatched(!force);
 }
 
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.tabpanel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.tabpanel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');if(b.dataset.tab==='watched')scheduleWatchCheck(true)});
 document.querySelectorAll('[data-watch-view]').forEach(b=>b.onclick=()=>{setWatchView(b.dataset.watchView);saveWatchPrefs()});
 function cutoff(){const v=$('months').value;if(v==='latest')return new Date(0);const d=new Date();d.setMonth(d.getMonth()-Number(v));return d}
 function cleanName(n){return String(n??'').normalize('NFKC').trim()}
@@ -332,7 +383,7 @@ function setLength(delta){const el=$('length');el.value=Math.max(1,Math.min(12,(
 $('lengthDown').onclick=()=>setLength(-1);$('lengthUp').onclick=()=>setLength(1);
 $('refresh').onclick=()=>fetchPage();$('stop').onclick=async()=>{$('stop').disabled=true;$('status').textContent='Stopping after the current history page…';try{await fetch('/api/stop',{method:'POST'})}finally{$('stop').disabled=false}};['length','chars','sort','spaces','hideCaseOnly','lowercaseI'].forEach(id=>$(id).onchange=()=>{savePrefs();render()});$('english').onchange=async()=>{if($('english').checked&&!englishWords){$('status').textContent='Loading English dictionary…';try{await loadEnglish()}catch(e){$('english').checked=false;$('error').textContent='Could not load English dictionary: '+e.message;$('error').classList.remove('hidden')}}savePrefs();render()};$('length').oninput=()=>{savePrefs();render()};$('months').onchange=()=>{savePrefs();render()};$('filter').oninput=()=>{savePrefs();render()};
 $('watchSort').onchange=()=>{saveWatchPrefs();renderWatched()};
-$('checkWatched').onclick=checkAllWatched;
+$('checkWatched').onclick=()=>checkAllWatched();
 $('manualWatchForm').onsubmit=e=>{
   e.preventDefault();
   const name=cleanName($('manualWatchName').value),dateValue=$('manualWatchDate').value,error=$('manualWatchError');
@@ -341,7 +392,7 @@ $('manualWatchForm').onsubmit=e=>{
   const resolvedAt=dateValue?new Date(dateValue+'T12:00:00').toISOString():null;
   if(watched.some(x=>cleanName(x.name).toLowerCase()===name.toLowerCase())){error.textContent='That name is already in your watched list.';error.classList.remove('hidden');return}
   watched.push({name,newName:'',resolvedAt,manual:true,addedAt:new Date().toISOString(),rating:0});
-  saveWatched();$('manualWatchName').value='';$('manualWatchDate').value='';
+  saveWatched();$('manualWatchName').value='';$('manualWatchDate').value='';void checkWatchedName(watched[watched.length-1]);
 };
 renderConfirmedReleases();
 const restoredWatchPrefs=readWatchPrefs();if([...$('watchSort').options].some(o=>o.value===restoredWatchPrefs.sort))$('watchSort').value=restoredWatchPrefs.sort;
@@ -383,4 +434,9 @@ function watchServerRestart() {
 }
 
 restoreTabAfterRestart();
+watchStatus();
+window.addEventListener('DOMContentLoaded',()=>scheduleWatchCheck(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleWatchCheck(true)});
+window.addEventListener('pageshow',()=>scheduleWatchCheck(true));
+setInterval(()=>{if(watchPageActive())scheduleWatchCheck()},60000);
 // Hosted client does not poll the Windows launcher.
