@@ -730,10 +730,8 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q22-watch-toolbar>.q4-muted[role=status]{flex:1 1 100%;order:2}
 #root main .q22-view-toggle{margin-left:auto;display:grid;place-items:center;width:32px;height:30px;flex:0 0 32px;padding:0;border:1px solid var(--rs3-border);background:var(--rs3-input);color:var(--ui-muted);cursor:pointer}
 #root main .q22-view-toggle:hover{color:var(--ui-accent);border-color:var(--ui-accent)}
-.q22-watch-list{display:grid;gap:0;min-width:0}
-#root main .q22-watch-list>.q4-watch-row:not(.q19-edit-row){padding:8px 2px 6px;background:transparent;border:0;border-bottom:1px solid var(--rs3-border);border-radius:0}
-#root main .q22-watch-list>.q4-watch-row:not(.q19-edit-row):first-child{border-top:1px solid var(--rs3-border)}
-#root main .q22-watch-list>.q4-watch-row:not(.q19-edit-row):last-child{border-bottom:0;padding-bottom:2px}
+.q22-watch-list{display:grid;gap:6px;min-width:0}
+#root main .q22-watch-list>.q4-watch-row:not(.q19-edit-row){box-sizing:border-box;padding:8px 10px;background:var(--rs3-input)!important;border:1px solid var(--rs3-border);border-radius:7px;min-width:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main{gap:3px 10px;grid-template-columns:28px minmax(0,1fr) minmax(0,1.8fr) minmax(88px,auto)}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main>img{width:28px;height:28px;background:transparent;border:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q13-item-identity .truncate{font-size:.94em}
@@ -852,7 +850,6 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 
 /* Watchlist: fluid tracks based on the actual available row width.
    The sparkline occupies its own centered column, never the name or quote cells. */
-#root main .q22-watch-list .q4-watch-row:not(.q19-edit-row){padding:6px 2px}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,18cqi,142px);gap:5px clamp(6px,1.4cqi,12px);align-items:center;margin:0;min-width:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout>.q4-watch-main{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.85fr) clamp(60px,11cqi,94px);grid-template-rows:auto auto;gap:3px clamp(5px,1.1cqi,10px);align-items:center;grid-column:1;grid-row:1;min-width:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>img{grid-area:1/1/2/2;width:26px;height:26px}
@@ -922,7 +919,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 }
 /* Narrow watchlist: dedicated identity, guide/trend, quote and action rows. */
 @container(max-width:560px){
- #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row){padding:12px 5px}
+ #root main .q22-watch-list>.q4-watch-row:not(.q19-edit-row){padding:12px 10px}
  #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout{row-gap:10px}
  #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout>.q4-watch-main{grid-template-columns:26px minmax(0,1fr) clamp(76px,29cqi,120px);grid-template-rows:auto auto auto;gap:9px 8px;align-items:center}
  #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q13-item-identity{grid-area:1/2/2/4}
@@ -948,6 +945,6 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q25-row-actions .q26-short-label{display:inline}
 }
 @media(max-width:639px){
- #root main .q22-compact-grid{gap:8px}
+ #root main .q22-compact-grid,#root main .q22-watch-list:not(.q19-edit-list){gap:8px}
  #root main .q22-item-tile{padding:10px;row-gap:8px}
 }
