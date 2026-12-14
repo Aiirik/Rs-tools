@@ -122,7 +122,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q4-watch-row{padding:10px 12px;min-width:0}
 .q4-watch-main{display:flex;align-items:center;gap:10px;min-width:0}
 .q4-watch-main>.text-right{min-width:0;max-width:45%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.q4-watch-main>img{width:32px;height:32px}
+.q4-watch-main>:is(img,.q27-wiki-icon){width:32px;height:32px}
 .q4-watch-main .truncate{white-space:normal;overflow-wrap:anywhere}
 .q4-mini-trend{flex:0 0 92px;text-align:right;color:var(--ui-muted);font-size:10px}
 .q4-spark{width:92px;height:26px;display:block}
@@ -277,7 +277,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q13-exact-price{font-size:inherit}
 @container (max-width:650px){
  #root main .q4-watch-main{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,auto) 34px;gap:8px;align-items:center}
- #root main .q4-watch-main>img{grid-column:1;grid-row:1;width:32px;height:32px}
+ #root main .q4-watch-main>:is(img,.q27-wiki-icon){grid-column:1;grid-row:1;width:32px;height:32px}
  #root main .q13-item-identity{grid-column:2/4;grid-row:1;min-width:0}
  #root main .q13-item-identity .truncate{white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.35}
  #root main .q13-item-identity .text-sm{font-size:11px;line-height:1.35}
@@ -432,7 +432,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q19-edit-row .q4-watch-main{display:grid;grid-template-columns:36px 32px minmax(0,1fr) 36px;align-items:center;gap:9px}
 #root main .q19-edit-row .q4-watch-main>.q19-grip{grid-column:1;grid-row:1;display:grid;place-items:center;width:36px;height:40px;min-width:36px;padding:0;margin:0;background:transparent;border:1px solid transparent;color:var(--ui-muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #root main .q19-edit-row .q4-watch-main>.q19-grip:hover{border-color:var(--rs3-border)}
-#root main .q19-edit-row .q4-watch-main>img{grid-column:2;grid-row:1;width:32px;height:32px;pointer-events:none}
+#root main .q19-edit-row .q4-watch-main>:is(img,.q27-wiki-icon){grid-column:2;grid-row:1;width:32px;height:32px;pointer-events:none}
 #root main .q19-edit-row .q4-watch-main>.q13-item-identity{grid-column:3;grid-row:1;min-width:0}
 #root main .q19-edit-row .q4-watch-main>.q13-item-identity .truncate{white-space:normal;word-break:normal;overflow-wrap:break-word}
 #root main .q19-edit-row .q4-watch-main>.q13-item-identity .text-sm,#root main .q19-edit-row .q4-watch-main>.q13-guide,#root main .q19-edit-row .q4-watch-main>.q9-compact,#root main .q19-edit-row .q4-watch-main>.q4-mini-trend{display:none}
@@ -677,7 +677,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 
 /* Compact watchlist: lay out by card width, not browser width. */
 #root main .q4-watch-row:not(.q19-edit-row) .q4-watch-main{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1.5fr) minmax(100px,auto);gap:7px 10px;align-items:center}
-#root main .q4-watch-row:not(.q19-edit-row) .q4-watch-main>img{grid-column:1;grid-row:1;width:32px;height:32px;object-fit:contain}
+#root main .q4-watch-row:not(.q19-edit-row) .q4-watch-main>:is(img,.q27-wiki-icon){grid-column:1;grid-row:1;width:32px;height:32px;object-fit:contain}
 #root main .q4-watch-row:not(.q19-edit-row) .q13-item-identity{grid-column:2/4;grid-row:1;min-width:0}
 #root main .q4-watch-row:not(.q19-edit-row) .q13-item-identity .truncate{white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.25}
 #root main .q4-watch-row:not(.q19-edit-row) .q13-item-identity .text-sm{font-size:11px;line-height:1.3}
@@ -733,7 +733,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q22-watch-list{display:grid;gap:6px;min-width:0}
 #root main .q22-watch-list>.q4-watch-row:not(.q19-edit-row){box-sizing:border-box;padding:8px 10px;background:var(--rs3-input)!important;border:1px solid var(--rs3-border);border-radius:7px;min-width:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main{gap:3px 10px;grid-template-columns:28px minmax(0,1fr) minmax(0,1.8fr) minmax(88px,auto)}
-#root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main>img{width:28px;height:28px;background:transparent;border:0}
+#root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main>:is(img,.q27-wiki-icon){width:28px;height:28px;background:transparent;border:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q13-item-identity .truncate{font-size:.94em}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main>.q20-view-item{min-height:26px;padding:3px 6px;border-color:transparent;background:transparent;font-size:11px}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q4-watch-main>.q20-view-item:hover{color:var(--ui-accent);background:var(--ui-hover)}
@@ -761,7 +761,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q22-compact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px;min-width:0}
 #root main .q22-item-tile{display:grid;grid-template-columns:28px minmax(0,1fr) 12px;align-items:center;gap:7px;text-align:left;width:100%;min-width:0;min-height:54px;padding:7px;border:1px solid var(--rs3-border);background:var(--rs3-input);color:var(--rs3-text);cursor:pointer}
 @media(hover:hover) and (pointer:fine){#root main .q22-item-tile:hover{border-color:var(--ui-accent);background:var(--ui-hover)}}
-.q22-item-tile>img{width:28px;height:28px;object-fit:contain}
+.q22-item-tile>:is(img,.q27-wiki-icon){width:28px;height:28px;object-fit:contain}
 .q22-tile-text{display:grid;gap:3px;min-width:0}
 .q22-tile-text>strong{font-size:12px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .q22-tile-text>small{font-size:11px;color:var(--ui-accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -777,7 +777,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 /* Compact tiles: market quotes and actual trade ages, no charts or extra controls. */
 .q22-compact-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,162px),1fr))}
 #root main .q22-item-tile{grid-template-rows:auto 1fr;align-items:start;row-gap:6px;padding:8px;min-height:100px}
-.q22-item-tile>img,.q22-item-tile>.q22-tile-arrow{align-self:center}
+.q22-item-tile>:is(img,.q27-wiki-icon),.q22-item-tile>.q22-tile-arrow{align-self:center}
 .q22-item-tile>.q22-tile-text{align-self:center}
 .q22-item-tile .q22-tile-text>small{font-size:10px}
 .q22-item-tile>.q9-compact{grid-column:1/-1;grid-row:2;align-self:end;width:100%;min-width:0;gap:6px;border-top:1px solid var(--rs3-border);padding-top:6px}
@@ -852,7 +852,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
    The sparkline occupies its own centered column, never the name or quote cells. */
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,18cqi,142px);gap:5px clamp(6px,1.4cqi,12px);align-items:center;margin:0;min-width:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout>.q4-watch-main{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1.85fr) clamp(60px,11cqi,94px);grid-template-rows:auto auto;gap:3px clamp(5px,1.1cqi,10px);align-items:center;grid-column:1;grid-row:1;min-width:0}
-#root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>img{grid-area:1/1/2/2;width:26px;height:26px}
+#root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>:is(img,.q27-wiki-icon){grid-area:1/1/2/2;width:26px;height:26px}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q13-item-identity{grid-area:1/2/2/4;min-width:0}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>.q13-guide{grid-area:2/1/3/3;text-align:left;min-width:0;max-width:none;line-height:1.3}
 #root main .q22-watch-list .q4-watch-row:not(.q19-edit-row) .q25-row-layout .q4-watch-main>.q9-compact{grid-area:2/3/3/4;width:100%;min-width:0;gap:clamp(4px,.8cqi,8px)}
@@ -948,3 +948,15 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q22-compact-grid,#root main .q22-watch-list:not(.q19-edit-list){gap:8px}
  #root main .q22-item-tile{padding:10px;row-gap:8px}
 }
+
+/* Wiki shortcuts are independent of the market-detail action. */
+#root main .q27-wiki-icon{display:grid;place-items:center;flex:none;position:relative;min-width:0;box-sizing:border-box;border-radius:4px;cursor:pointer;text-decoration:none}
+#root main .q27-wiki-icon>img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;border:0;background:transparent}
+#root main .q27-wiki-icon:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){#root main .q27-wiki-icon:hover{outline:1px solid var(--ui-accent);outline-offset:2px}}
+#root main .q5-dialog-head>.q27-wiki-icon{width:40px;height:40px}
+@media(max-width:560px){#root main .q5-dialog-head>.q27-wiki-icon{width:32px;height:32px}}
+#root main .q22-item-tile{position:relative;isolation:isolate;border-radius:6px}
+#root main .q22-item-tile>.q27-wiki-icon{grid-column:1;grid-row:1;z-index:2}
+#root main .q22-item-tile>.q27-tile-open{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;z-index:1;padding:0;margin:0;border:0;border-radius:inherit;background:transparent!important;box-shadow:none;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+#root main .q22-item-tile>.q27-tile-open:hover{background:transparent!important;filter:none}
