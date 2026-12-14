@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f16" />
   <title>Rune Name Forge</title>
   <link rel="stylesheet" href="styles.css?v=20261212a" />
-<link rel="stylesheet" href="rs3-theme.css?v=20261213ac" />
+<link rel="stylesheet" href="rs3-theme.css?v=20261213ad-watch-monitor" />
   <script>if(window.parent!==window)document.documentElement.classList.add("embedded");</script>
   <style>
     /* Compact app header: keep primary tabs in the global header instead of a separate row. */
@@ -127,10 +127,10 @@
         <div class="watch-overview-row">
           <label class="filter-control watch-sort-compact"><span class="filter-title">Sort</span><span class="select-wrap"><select id="watchSort"><option value="stars">Star rating</option><option value="priority">Timeline priority</option><option value="oldest">Oldest change first</option><option value="newest">Newest change first</option><option value="az">A–Z</option></select></span></label>
           <div id="watchSummary" class="watch-summary"></div>
-          <button id="checkWatched" class="primary watch-check-all" type="button">Check HiScores</button>
+          <button id="checkWatched" class="primary watch-check-all" type="button">Check all</button>
         </div>
       </div>
-      <div id="watchedResults" class="watch-grid"></div>
+      <div id="watchMonitorStatus" class="watch-monitor-status" role="status" aria-live="polite">Auto-checks on open and every 10 min while Watched Names is visible.</div><div id="watchedResults" class="watch-grid"></div>
     </div>
 
     <div id="releasedView" class="watched-view">
@@ -266,7 +266,7 @@
 <footer>Rune Name Forge · Data from Wise Old Man · Not affiliated with Jagex</footer>
 <script src="local-core.js?v=20261213t"></script>
 <script src="rs3-api.js?v=20261213w"></script>
-<script src="app.js?v=20261213aa"></script>
+<script src="app.js?v=20261213ab-watch-monitor"></script>
 <script src="perf.js?v=20261213aa"></script>
 <script src="forge-generator.js?v=20261211c"></script>
 <script src="forge.js?v=20261213y"></script>
