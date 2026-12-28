@@ -966,3 +966,46 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q28-date-status{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;padding:3px 0 7px;margin-bottom:6px;border-bottom:1px solid var(--rs3-border);font-size:11px;line-height:1.4}
 .q28-date-status strong{color:var(--q8-marker);font-size:12px;font-weight:600}
 .q28-date-status span{color:var(--ui-muted)}
+
+
+/* Player Lookup: independent saved-player removal and a persistent density preference. */
+.rs-player-lookup .rs-player-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rs-player-lookup .rs-player-heading .rs-player-title{margin:0;min-width:0}
+.rs-player-lookup [data-compact]{flex:none;white-space:nowrap;min-height:34px;padding:6px 10px}
+.rs-player-lookup [data-compact][aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on,#10261d);border-color:var(--ui-accent);font-weight:700}
+.rs-player-lookup .rs-player-favorite-chip{display:inline-flex;align-items:stretch;max-width:100%;border:1px solid var(--rs3-border);border-radius:6px;background:var(--ui-nav);overflow:hidden}
+.rs-player-lookup .rs-player-favorite-chip button{border:0;border-radius:0;background:transparent;min-height:28px;padding:4px 9px;line-height:1.3}
+.rs-player-lookup .rs-player-favorite-chip [data-name]{overflow-wrap:anywhere;min-width:0}
+.rs-player-lookup .rs-player-favorite-chip [aria-current=true]{color:var(--ui-accent);font-weight:700}
+.rs-player-lookup .rs-player-favorite-chip .rs-player-favorite-remove{display:grid;place-items:center;flex:none;min-width:30px;border-left:1px solid var(--rs3-border);padding:0 7px;font-size:18px;color:var(--ui-muted)}
+.rs-player-lookup .rs-player-favorite-chip button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+@media(hover:hover){.rs-player-lookup .rs-player-favorite-chip button:hover{background:var(--ui-hover)}.rs-player-lookup .rs-player-favorite-chip .rs-player-favorite-remove:hover{color:var(--ui-negative)}}
+@media(pointer:coarse){.rs-player-lookup .rs-player-favorite-chip button{min-height:36px}.rs-player-lookup .rs-player-favorite-chip .rs-player-favorite-remove{min-width:36px}}
+.rs-player-lookup.rs-player-compact .rs-player-heading{margin-bottom:6px}
+.rs-player-lookup.rs-player-compact .rs-player-title{font-size:20px}
+.rs-player-lookup.rs-player-compact .rs-player-favorites{margin-top:5px;gap:4px}
+.rs-player-lookup.rs-player-compact .rs-player-status{margin:4px 0;line-height:1.3}
+.rs-player-lookup.rs-player-compact .rs-player-overview{margin:5px 0 6px}
+.rs-player-lookup.rs-player-compact .rs-player-overview>.rs-player-identity{padding:6px;gap:7px}
+.rs-player-lookup.rs-player-compact .rs-player-avatar{width:34px;height:34px}
+.rs-player-lookup.rs-player-compact .rs-player-identity strong{font-size:16px}
+.rs-player-lookup.rs-player-compact .rs-player-identity small{margin-top:1px}
+.rs-player-lookup.rs-player-compact .rs-player-metric{padding:5px 7px;gap:2px}
+.rs-player-lookup.rs-player-compact .rs-player-metric strong{font-size:clamp(12px,2cqi,16px)}
+.rs-player-lookup.rs-player-compact .rs-player-tabs{margin:5px 0;gap:4px}
+.rs-player-lookup.rs-player-compact .rs-player-tabs button{padding:5px 9px}
+.rs-player-lookup.rs-player-compact .rs-player-table-wrap table{font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
+.rs-player-lookup.rs-player-compact .rs-player-table-wrap th,.rs-player-lookup.rs-player-compact .rs-player-table-wrap td{padding:3px 6px}
+.rs-player-lookup.rs-player-compact .rs-player-table-wrap td:first-child{white-space:normal;overflow-wrap:anywhere}
+.rs-player-lookup.rs-player-compact .rs-player-table-wrap td:last-child{white-space:normal}
+.rs-player-lookup.rs-player-compact .rs-skill-label{gap:5px}
+.rs-player-lookup.rs-player-compact .rs-skill-icon{width:16px;height:16px}
+.rs-player-lookup.rs-player-compact .rs-player-quest-summary{margin:4px 0}
+.rs-player-lookup .rs-player-skill-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:start}
+@container(min-width:800px){.rs-player-lookup .rs-player-skill-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@container(max-width:430px){
+ .rs-player-lookup.rs-player-compact .rs-player-table-wrap table{font-size:11px}
+ .rs-player-lookup.rs-player-compact .rs-player-table-wrap th,.rs-player-lookup.rs-player-compact .rs-player-table-wrap td{padding:3px 4px}
+ .rs-player-lookup.rs-player-compact .rs-player-tabs button{padding:5px 7px}
+ .rs-player-lookup.rs-player-compact .rs-player-metric strong{font-size:13px}
+}
