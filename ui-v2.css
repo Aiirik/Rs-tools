@@ -981,31 +981,24 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .rs-player-lookup .rs-player-favorite-chip button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
 @media(hover:hover){.rs-player-lookup .rs-player-favorite-chip button:hover{background:var(--ui-hover)}.rs-player-lookup .rs-player-favorite-chip .rs-player-favorite-remove:hover{color:var(--ui-negative)}}
 @media(pointer:coarse){.rs-player-lookup .rs-player-favorite-chip button{min-height:36px}.rs-player-lookup .rs-player-favorite-chip .rs-player-favorite-remove{min-width:36px}}
-.rs-player-lookup.rs-player-compact .rs-player-heading{margin-bottom:6px}
-.rs-player-lookup.rs-player-compact .rs-player-title{font-size:20px}
-.rs-player-lookup.rs-player-compact .rs-player-favorites{margin-top:5px;gap:4px}
-.rs-player-lookup.rs-player-compact .rs-player-status{margin:4px 0;line-height:1.3}
-.rs-player-lookup.rs-player-compact .rs-player-overview{margin:5px 0 6px}
-.rs-player-lookup.rs-player-compact .rs-player-overview>.rs-player-identity{padding:6px;gap:7px}
-.rs-player-lookup.rs-player-compact .rs-player-avatar{width:34px;height:34px}
-.rs-player-lookup.rs-player-compact .rs-player-identity strong{font-size:16px}
-.rs-player-lookup.rs-player-compact .rs-player-identity small{margin-top:1px}
-.rs-player-lookup.rs-player-compact .rs-player-metric{padding:5px 7px;gap:2px}
-.rs-player-lookup.rs-player-compact .rs-player-metric strong{font-size:clamp(12px,2cqi,16px)}
-.rs-player-lookup.rs-player-compact .rs-player-tabs{margin:5px 0;gap:4px}
-.rs-player-lookup.rs-player-compact .rs-player-tabs button{padding:5px 9px}
-.rs-player-lookup.rs-player-compact .rs-player-table-wrap table{font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}
-.rs-player-lookup.rs-player-compact .rs-player-table-wrap th,.rs-player-lookup.rs-player-compact .rs-player-table-wrap td{padding:3px 6px}
-.rs-player-lookup.rs-player-compact .rs-player-table-wrap td:first-child{white-space:normal;overflow-wrap:anywhere}
-.rs-player-lookup.rs-player-compact .rs-player-table-wrap td:last-child{white-space:normal}
-.rs-player-lookup.rs-player-compact .rs-skill-label{gap:5px}
-.rs-player-lookup.rs-player-compact .rs-skill-icon{width:16px;height:16px}
-.rs-player-lookup.rs-player-compact .rs-player-quest-summary{margin:4px 0}
-.rs-player-lookup .rs-player-skill-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:start}
-@container(min-width:800px){.rs-player-lookup .rs-player-skill-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-@container(max-width:430px){
- .rs-player-lookup.rs-player-compact .rs-player-table-wrap table{font-size:11px}
- .rs-player-lookup.rs-player-compact .rs-player-table-wrap th,.rs-player-lookup.rs-player-compact .rs-player-table-wrap td{padding:3px 4px}
- .rs-player-lookup.rs-player-compact .rs-player-tabs button{padding:5px 7px}
- .rs-player-lookup.rs-player-compact .rs-player-metric strong{font-size:13px}
+
+/* Compact mode changes only the results, not the profile, search, saved list or tabs.
+   Every tile retains its complete name and every existing table value. */
+.rs-player-lookup .rs-player-result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,148px),1fr));gap:6px;align-items:stretch;min-width:0}
+.rs-player-lookup .rs-player-result-grid--skills{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+.rs-player-lookup .rs-player-result-grid--events{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr))}
+.rs-player-lookup .rs-player-result-cell{display:grid;grid-template-rows:auto 1fr;align-content:start;gap:4px;min-width:0;border:1px solid var(--rs3-border);border-radius:6px;padding:6px 7px;background:var(--ui-nav)}
+.rs-player-lookup .rs-player-result-name{min-width:0;color:var(--rs3-heading);font-size:12px;line-height:1.25;font-weight:650;overflow-wrap:anywhere}
+.rs-player-lookup .rs-player-result-cell .rs-skill-label{display:flex;align-items:center;gap:5px;min-width:0}
+.rs-player-lookup .rs-player-result-cell .rs-skill-label span{min-width:0;overflow-wrap:anywhere}
+.rs-player-lookup .rs-player-result-cell .rs-skill-icon{width:16px;height:16px}
+.rs-player-lookup .rs-player-result-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 5px;align-content:start;align-items:baseline;margin:0;min-width:0;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
+.rs-player-lookup .rs-player-result-details dt{color:var(--ui-muted);margin:0;white-space:nowrap}
+.rs-player-lookup .rs-player-result-details dd{margin:0;min-width:0;text-align:right;color:var(--rs3-text);overflow-wrap:anywhere}
+.rs-player-lookup .rs-player-result-grid--events .rs-player-result-details{grid-template-columns:minmax(0,1fr)}
+.rs-player-lookup .rs-player-result-grid--events .rs-player-result-details dd{text-align:left}
+.rs-player-lookup .rs-player-empty{margin:8px 0;color:var(--ui-muted);font-size:12px}
+@container(max-width:400px){
+ .rs-player-lookup .rs-player-result-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}
+ .rs-player-lookup .rs-player-result-grid--skills{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
 }
