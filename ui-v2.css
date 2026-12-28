@@ -1002,3 +1002,95 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  .rs-player-lookup .rs-player-result-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr))}
  .rs-player-lookup .rs-player-result-grid--skills{grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
 }
+
+/* Price Tracker: equipment sets share price sources and details, not the individual watchlist. */
+#root main .q29-price-tabs{display:flex;gap:4px;align-items:center;border:1px solid var(--rs3-border);border-radius:8px;background:var(--rs3-input);padding:3px;width:max-content;max-width:100%}
+#root main .q29-price-tabs button{padding:7px 14px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ui-muted);font-size:13px;font-weight:600;white-space:nowrap}
+#root main .q29-price-tabs button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on,#10261d);border-color:var(--ui-accent)}
+#root main .q29-equipment-sets{display:grid;gap:12px;min-width:0}
+#root main .q29-equipment-sets button:not(.q29-set-summary):not(.q29-member-open){border:1px solid var(--rs3-border);border-radius:6px;color:var(--rs3-text);background:var(--rs3-input);font-size:12px;line-height:1.3;padding:7px 10px}
+#root main .q29-equipment-sets button:not(:disabled):hover{background:var(--ui-hover)}
+#root main .q29-equipment-sets button:focus-visible,#root main .q29-price-tabs button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+#root main .q29-equipment-sets button:disabled{opacity:.55;cursor:default}
+#root main .q29-equipment-sets .q29-set-primary,#root main .q29-equipment-sets .q29-pin-button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on,#10261d);font-weight:650;border-color:var(--ui-accent)}
+#root main .q29-set-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#root main .q29-set-controls{container-type:inline-size}
+#root main .q29-set-picker,#root main .q29-set-editor{display:grid;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--rs3-border)}
+#root main .q29-set-picker>input,#root main .q29-set-field input{width:100%;min-width:0;background:var(--rs3-input);color:var(--rs3-text);border:1px solid var(--rs3-border);border-radius:6px;padding:7px 10px;font-size:13px}
+#root main .q29-preset-list,#root main .q29-set-matches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:5px;max-height:300px;overflow:auto;padding:2px}
+#root main .q29-preset-list button,#root main .q29-set-matches button{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;justify-content:space-between}
+#root main .q29-preset-list button>span:first-child{min-width:0;display:grid;gap:2px}
+#root main .q29-preset-list button strong{font-size:12px;overflow-wrap:anywhere;font-weight:650}
+#root main .q29-preset-list button small{font-size:11px;color:var(--ui-muted)}
+#root main .q29-preset-add{color:var(--ui-accent);font-size:11px;font-weight:650;flex:none}
+#root main .q29-set-matches button span{flex:1;overflow-wrap:anywhere}
+#root main .q29-set-matches button strong{color:var(--ui-accent)}
+#root main .q29-set-editor{max-width:820px}
+#root main .q29-set-edit-title,#root main .q29-set-list-head,#root main .q29-set-detail-bar{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+#root main .q29-set-edit-title h3,#root main .q29-set-list-head h3{margin:0;font-weight:650;font-size:15px}
+#root main .q29-set-field{display:grid;gap:4px;color:var(--ui-muted);font-size:12px}
+#root main .q29-set-draft-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:5px}
+#root main .q29-set-draft-list>div{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--rs3-border);border-radius:6px;background:var(--rs3-input);min-width:0;font-size:12px}
+#root main .q29-set-draft-list>div>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#root main .q29-set-draft-list button{padding:2px 7px;font-size:17px}
+#root main .q29-set-editor>.q29-set-actions{justify-content:flex-end}
+#root main .q29-set-status,#root main .q29-set-note,#root main .q29-set-detail-bar>small{font-size:11px;line-height:1.4;color:var(--ui-muted)}
+#root main .q29-set-error,#root main .q29-equipment-sets .q29-set-remove{color:var(--ui-negative)}
+#root main .q29-set-empty{font-size:13px;color:var(--ui-muted);padding:16px 2px}
+#root main .q29-set-list-head{margin-bottom:8px}
+#root main .q29-set-list{display:grid;gap:8px;min-width:0}
+#root main .q29-set-card{container-type:inline-size;min-width:0;border:1px solid var(--rs3-border);border-radius:8px;background:var(--ui-nav);overflow:hidden}
+#root main .q29-set-summary{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(0,1.4fr) auto;align-items:center;gap:12px;text-align:left;width:100%;min-width:0;padding:11px;border:0;background:transparent;color:var(--rs3-text)}
+#root main .q29-set-identity{display:flex;gap:8px;align-items:center;min-width:0}
+#root main .q29-set-icon-stack{display:flex;align-items:center;flex:none}
+#root main .q29-set-icon-stack img{object-fit:contain;width:25px;height:25px;margin-left:-7px;filter:drop-shadow(0 1px 2px #0004)}
+#root main .q29-set-icon-stack img:first-child{margin-left:0}
+#root main .q29-set-icon-stack img[hidden]{display:none}
+#root main .q29-set-name{display:grid;gap:3px;min-width:0}
+#root main .q29-set-name strong{font-size:13px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;color:var(--rs3-heading)}
+#root main .q29-set-name small,#root main .q29-set-total>span,#root main .q29-set-total small{font-size:10px;color:var(--ui-muted);line-height:1.35}
+#root main .q29-set-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-width:0}
+#root main .q29-set-total{display:grid;align-content:start;gap:3px;min-width:0;padding-left:8px;border-left:1px solid var(--rs3-border)}
+#root main .q29-set-total strong{font-size:13px;line-height:1.2;color:var(--rs3-heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#root main .q29-set-total small{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#root main .q29-buy strong{color:var(--ui-positive)}
+#root main .q29-sell strong{color:var(--ui-negative)}
+#root main .q29-set-chevron{font-size:11px;color:var(--ui-muted);text-align:center}
+#root main .q29-set-details{border-top:1px solid var(--rs3-border);padding:8px 10px;min-width:0}
+#root main .q29-set-detail-bar{margin-bottom:7px}
+#root main .q29-member-list{border:1px solid var(--rs3-border);border-radius:6px;overflow:hidden;min-width:0}
+#root main .q29-member{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--rs3-border);background:var(--rs3-input)}
+#root main .q29-member:last-child{border-bottom:0}
+#root main .q29-member-identity{display:flex;align-items:center;min-width:0;gap:7px}
+#root main .q29-member-identity .q27-wiki-icon{width:28px;height:28px;flex:none}
+#root main .q29-member-open{min-width:0;background:none;border:0;color:var(--rs3-text);font-size:12px;font-weight:600;text-align:left;line-height:1.3;overflow-wrap:anywhere;padding:3px 0}
+#root main .q29-member-open:hover{color:var(--ui-accent)}
+#root main .q29-member-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+#root main .q29-member-prices>div{display:grid;align-content:start;gap:2px;min-width:0}
+#root main .q29-member-prices small{font-size:10px;line-height:1.3;color:var(--ui-muted);overflow-wrap:anywhere}
+#root main .q29-member-prices strong{font-size:11px;font-variant-numeric:tabular-nums;line-height:1.3;overflow-wrap:anywhere}
+#root main .q29-set-note{margin:8px 0 0}
+@container(max-width:650px){
+ #root main .q29-set-summary{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #root main .q29-set-identity{grid-column:1;grid-row:1}
+ #root main .q29-set-chevron{grid-column:2;grid-row:1}
+ #root main .q29-set-totals{grid-column:1/-1;grid-row:2}
+ #root main .q29-set-total:first-child{padding-left:0;border-left:0}
+ #root main .q29-member{grid-template-columns:minmax(0,1fr);gap:6px}
+ #root main .q29-member-prices{padding-top:3px}
+}
+@container(max-width:350px){
+ #root main .q29-set-summary{padding:8px}
+ #root main .q29-set-total{padding-left:5px;gap:2px}
+ #root main .q29-set-total strong{font-size:12px}
+ #root main .q29-set-total small{font-size:9px}
+ #root main .q29-member{padding:7px 5px}
+ #root main .q29-member-prices strong{font-size:10px}
+}
+@media(max-width:639px){
+ #root main .q29-price-tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root main .q29-price-tabs button{padding:7px 5px;font-size:12px}
+}
+@media(pointer:coarse){
+ #root main .q29-equipment-sets button:not(.q29-set-summary):not(.q29-member-open){min-height:34px}
+}
