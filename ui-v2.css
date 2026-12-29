@@ -1008,8 +1008,8 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-price-tabs button{padding:7px 14px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ui-muted);font-size:13px;font-weight:600;white-space:nowrap}
 #root main .q29-price-tabs button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on,#10261d);border-color:var(--ui-accent)}
 #root main .q29-equipment-sets{display:grid;gap:12px;min-width:0}
-#root main .q29-equipment-sets button:not(.q29-set-summary):not(.q29-member-open){border:1px solid var(--rs3-border);border-radius:6px;color:var(--rs3-text);background:var(--rs3-input);font-size:12px;line-height:1.3;padding:7px 10px}
-#root main .q29-equipment-sets button:not(:disabled):hover{background:var(--ui-hover)}
+#root main .q29-equipment-sets :where(button:not(.q29-set-summary,.q29-member-open,.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove)){border:1px solid var(--rs3-border);border-radius:6px;color:var(--rs3-text);background:var(--rs3-input);font-size:12px;line-height:1.3;padding:7px 10px}
+#root main .q29-equipment-sets :where(button:not(.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove):not(:disabled)):hover{background:var(--ui-hover)}
 #root main .q29-equipment-sets button:focus-visible,#root main .q29-price-tabs button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
 #root main .q29-equipment-sets button:disabled{opacity:.55;cursor:default}
 #root main .q29-equipment-sets .q29-set-primary,#root main .q29-equipment-sets .q29-pin-button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on,#10261d);font-weight:650;border-color:var(--ui-accent)}
@@ -1092,7 +1092,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q29-price-tabs button{padding:7px 5px;font-size:12px}
 }
 @media(pointer:coarse){
- #root main .q29-equipment-sets button:not(.q29-set-summary):not(.q29-member-open){min-height:34px}
+ #root main .q29-equipment-sets :where(button:not(.q29-set-summary,.q29-member-open,.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove)){min-height:34px}
 }
 
 /* Equipment set catalogue and reusable item history layout. */
@@ -1101,7 +1101,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-catalog-search input:focus{outline:2px solid var(--ui-accent);outline-offset:-1px}
 #root main .q29-catalog-search button{flex:none;white-space:nowrap}
 #root main .q29-style-filters{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
-#root main .q29-style-filters button[aria-pressed=true],#root main .q29-history button[aria-pressed=true],#root main .q29-member-wrap button[aria-expanded=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--ui-accent-contrast,#141414)!important;font-weight:650}
+#root main .q29-style-filters button[aria-pressed=true],#root main .q29-type-filters button[aria-pressed=true],#root main .q29-history button[aria-pressed=true],#root main .q29-member-wrap button[aria-expanded=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--ui-on,#141414)!important;font-weight:650}
 #root main .q29-catalog-status{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ui-muted)}
 #root main .q29-catalog-results{display:grid;gap:6px;max-height: min(58vh,620px);overflow:auto;overscroll-behavior:contain;padding:2px}
 #root main .q29-catalog-card{border:1px solid var(--rs3-border);border-radius:7px;min-width:0;background:var(--rs3-panel)}
@@ -1146,4 +1146,36 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q29-catalog-search input{font-size:12px;padding:8px}
  #root main .q29-catalog-search button{padding:6px!important}
  #root main .q29-catalog-head{gap:4px}
+}
+
+/* Same shared control chrome as Individual Items; separate set-specific list layouts. */
+#root main .q29-type-filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px}
+#root main .q29-type-filters button{font-size:11px;padding:5px 9px}
+#root main .q29-set-controls[data-pinned=true] .q29-catalog-results{max-height:min(33vh,340px)}
+#root main .q29-set-controls[data-pinned=true] .q29-set-editor{max-height:min(42vh,440px);overflow:auto;overscroll-behavior:contain}
+#root main .q29-set-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));align-items:start}
+#root main .q29-set-grid .q29-compact-card[data-expanded=true]{grid-column:1/-1}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false]{height:100%;background:var(--rs3-input)}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-summary{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px;height:100%;align-content:start}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-identity{grid-column:1;grid-row:1}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-chevron{grid-column:2;grid-row:1}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-totals{grid-column:1/-1;grid-row:2;border-top:1px solid var(--rs3-border);padding-top:6px;gap:5px}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-total{padding-left:5px}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-total:first-child{padding-left:0;border-left:0}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-total strong{font-size:12px}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-total small{font-size:9px}
+#root main .q29-set-edit-row{position:relative;display:grid;grid-template-columns:36px minmax(130px,.8fr) minmax(0,1.4fr) auto;gap:10px;align-items:center;padding:8px;overflow:visible}
+#root main .q29-set-edit-row .q19-grip{display:grid;place-items:center;width:36px;height:40px;padding:0;color:var(--ui-muted);background:transparent;border:1px solid transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#root main .q29-set-edit-row .q19-grip:hover{border-color:var(--rs3-border)}
+#root main .q29-set-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+#root main .q29-set-edit-actions .q13-remove{display:grid;place-items:center;width:36px;height:36px;padding:6px;margin:0;color:var(--ui-negative)}
+#root main .q29-set-edit-actions .q13-remove:hover{background:var(--ui-hover)}
+@media(max-width:760px){
+ #root main .q29-set-edit-row{grid-template-columns:36px minmax(0,1fr) auto;gap:6px}
+ #root main .q29-set-edit-row .q29-set-totals{grid-row:2;grid-column:2/-1}
+ #root main .q29-set-edit-actions{grid-column:3;grid-row:1}
+ #root main .q29-set-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+ #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-icon-stack img{width:20px;height:20px}
+ #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-identity{gap:4px}
+ #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-total strong{font-size:11px}
 }
