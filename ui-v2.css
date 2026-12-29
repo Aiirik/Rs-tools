@@ -1229,3 +1229,15 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-trend{grid-column:1/-1;grid-row:3;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-left:0;border-top:1px solid var(--rs3-border);padding:5px 1px 0;gap:7px}
 #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-spark{height:25px}
 #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-spark-caption{flex-direction:column;gap:1px;align-items:flex-end}
+
+/* Each mixed tracked set has an independent, non-destructive scope control. */
+#root main .q29-set-scope{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;padding:0 10px 8px;flex-wrap:wrap}
+#root main .q29-set-scope button{font-size:10px;line-height:1.15;padding:3px 9px;min-height:22px;border-radius:4px;color:var(--ui-muted)}
+#root main .q29-set-scope button[aria-pressed=true]{background:var(--ui-accent-soft,var(--rs3-input));border-color:var(--ui-positive);color:var(--ui-positive);font-weight:650}
+#root main .q29-set-scope button:focus-visible{outline:2px solid var(--ui-positive);outline-offset:2px}
+#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false]{display:flex;flex-direction:column}
+#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false] .q29-set-summary{height:auto;flex:1}
+#root main .q29-set-grid .q29-compact-card .q29-set-scope{padding:0 8px 7px}
+#root main .q29-set-draft-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+#root main .q29-kind-select{max-width:105px;min-width:0;flex:none;font-size:11px;color:var(--rs3-text);background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:4px;padding:4px}
+@media (pointer:coarse){#root main .q29-set-scope button{min-height:30px;padding:5px 10px}}
