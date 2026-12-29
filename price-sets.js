@@ -156,6 +156,7 @@
   const name=normalize(i.name);
   const known=roleById.get(i.id)||roleByName.get(canonicalName(i.name));
   if(known)return known;
+  if(/^ahrim s book of magic(?: broken)?$/.test(name))return 'weapons';
   if(/\b(wand|staff|stave|orb|crossbow|bow|shortbow|longbow|sword|longsword|rapier|dagger|maul|hammer|greataxe|warspear|halberd|scimitar|mace|claw|glaive|flail|katana|khopesh|hammers|singularity)\b/.test(name))return 'weapons';
   if(equipmentPart(i.name))return 'armour';
   if(/\b(helm|helmet|hat|hood|cowl|coif|mask|crown|robe|robetop|robeskirt|platebody|platelegs|plateskirt|chestplate|hauberk|chaps|gloves|gauntlets|boots|vambraces|greaves|tassets|brassard|chainskirt|visor|poncho|leggings|hand wraps?|foot wraps?)\b/.test(name))return 'armour';
@@ -457,7 +458,12 @@
    const part=equipmentPart(i.name),kind=part?'armour':itemKind(i);
    if(activeFilterCount(f)>0&&kind==='other')return [];
    if(type==='Gear'&&kind!=='armour'||type==='Weapons'&&kind!=='weapons')return [];
-   const meta=curatedItems.get(canonicalName(i.name))||partMetadata(part);
+   const baseName=canonicalName(i.name.replace(/\s*\(broken\)$/i,''));
+   const barrowsBox=name.match(/^barrows (ahrim|karil|dharok|guthan|torag|verac|akrisae|linza) s set$/);
+   // Sealed GE set boxes aren't equippable, but their family still belongs
+   // in the appropriate style's raw search, not Other.
+   const boxStyle=barrowsBox?familyStats.get(barrowsBox[1]+' s')?.[0]:null;
+   const meta=curatedItems.get(baseName)||partMetadata(part)||(baseName==='ahrim s book of magic'?{style:magic,tier:70,armourClass:null}:boxStyle?{style:boxStyle,tier:null,armourClass:null}:null);
    const inferred=meta?.style||(part?inferredStyle([{part}]):kind==='weapons'?(/\b(wand|orb|staff|singularity)\b/.test(name)?magic:/\b(crossbow|bow|glaive)\b/.test(name)?range:melee):'Other');
    if(style!=='All styles'&&style!==inferred)return [];
    const metadata={tier:meta?.tier??null,armourClass:meta?.armourClass??null};
