@@ -41,7 +41,7 @@
  ]) add(id,name+' armour',magic,tier,pref(name,parts),'mage');
  add('tumeken-resplendence','Tumeken’s resplendence armour',magic,95,['Mask','Robe top','Robe bottom','Gloves','Boots'].map(n=>n+" of Tumeken's resplendence"),'mage sanctum');
  add('subjugation','Robes of Subjugation',magic,70,['Hood of subjugation','Garb of subjugation','Gown of subjugation','Gloves of subjugation','Boots of subjugation'],'mage zamorak');
- add('ahrim','Ahrim the Blighted – armour & staff',magic,70,["Ahrim's hood","Ahrim's robetop","Ahrim's robeskirt","Ahrim's staff"],'barrows mage');
+ add('ahrim','Ahrim the Blighted – armour & staff',magic,70,["Ahrim's hood","Ahrim's robe top","Ahrim's robe skirt","Ahrim's staff"],'barrows mage');
  for(const [id,name,tier,names] of [
   ['cywir','Cywir wand & orb',85,['Wand of the Cywir elders','Orb of the Cywir elders']],
   ['seismic','Seismic wand & singularity',90,['Seismic wand','Seismic singularity']],
@@ -56,9 +56,9 @@
   ['sirenic','Sirenic',90,'mask|hauberk|chaps'],
   ['masterwork-ranged','Masterwork ranged',100,'cowl|body|chaps|vambraces|boots'],
   ['dracolich','Dracolich',90,'coif|hauberk|chaps|vambraces|boots'],
-  ['undead-dhide','Undead dragonhide',85,'coif|body|chaps|vambraces|boots'],
+  ['undead-dhide','Undead dragonhide',75,'coif|body|chaps|vambraces|boots'],
  ]) add(id,name+' armour',range,tier,pref(name,parts),'range archer');
- add('karil','Karil the Tainted – armour & crossbow',range,70,["Karil's coif","Karil's leathertop","Karil's leatherskirt","Karil's crossbow"],'barrows range');
+ add('karil','Karil the Tainted – armour & crossbow',range,70,["Karil's coif","Karil's leather top","Karil's leather skirt","Karil's crossbow"],'barrows range');
  for(const [id,name,tier,items] of [
   ['ascension','Ascension crossbows',90,['Ascension crossbow','Off-hand ascension crossbow']],
   ['blightbound','Blightbound crossbows',92,['Blightbound crossbow','Off-hand blightbound crossbow']],
@@ -80,6 +80,8 @@
   add(id+'-armour',name+' armour',melee,tier,pref(name,'full helm|platebody|platelegs|gauntlets|armoured boots'),'smithing');
  }
  for(const [id,name,parts] of [['dharok','Dharok','helm|platebody|platelegs|greataxe'],['guthan','Guthan','helm|platebody|chainskirt|warspear'],['torag','Torag','helm|platebody|platelegs|hammers'],['verac','Verac','helm|brassard|plateskirt|flail']])add(id,name+' – armour & weapon',melee,70,parts.split('|').map(x=>name+"'s "+x),'barrows');
+ add('akrisae','Akrisae the Doomed – armour & mace',hybrid,70,["Akrisae's hood","Akrisae's robe top","Akrisae's robe skirt","Akrisae's war mace"],'barrows');
+ add('linza','Linza the Disgraced – armour & hammer',melee,80,["Linza's helm","Linza's cuirass","Linza's greaves","Linza's shield","Linza's hammer"],'barrows');
  for(const [id,name,tier,items] of [
   ['drygore-rapiers','Drygore rapiers',90,['Drygore rapier','Off-hand drygore rapier']],
   ['drygore-longswords','Drygore longswords',90,['Drygore longsword','Off-hand drygore longsword']],
@@ -118,8 +120,8 @@
  // RuneScape Wiki: Armour, Armour/Magic_armour, Armour/Ranged_armour, Armour/Melee_armour,
  // Armour/Necromancy_armour and individual equipment pages.
  const powerPresets=new Set(['necro95-full','necro95-armour','elite-tectonic','vestments','trimmed-masterwork','masterwork-magic','elite-sirenic','elite-dracolich','skeletal','virtus','tectonic','tumeken-resplendence','subjugation','spined','armadyl','pernix','sirenic','masterwork-ranged','dracolich','bandos','torva','malevolent','masterwork','dragon','rock-shell','anima-seren','anima-zamorak','anima-zaros','refined-anima-seren','refined-anima-zamorak','refined-anima-zaros']);
- const tankPresets=new Set(['third-age-melee','third-age-ranged','third-age-magic','third-age-druidic','third-age-druidic-full','second-age-melee','second-age-magic','second-age-ranged','gilded-rune-lg','gilded-rune-sk','cryptbloom','batwing','mystic','splitbark','grifolic','ganodermic','ahrim','karil','dharok','guthan','torag','verac','green-dhide','blue-dhide','red-dhide','black-dhide','royal-dhide','undead-dhide','granite','bronze-armour','iron-armour','steel-armour','mithril-armour','adamant-armour','rune-armour','orikalkum-armour','necronium-armour','bane-armour','elder-rune-armour']);
- const hybridPresets=new Set(['obsidian','anima-sliske','refined-anima-sliske','gemstone']);
+ const tankPresets=new Set(['third-age-melee','third-age-ranged','third-age-magic','third-age-druidic','third-age-druidic-full','second-age-melee','second-age-magic','second-age-ranged','gilded-rune-lg','gilded-rune-sk','cryptbloom','batwing','mystic','splitbark','grifolic','ganodermic','ahrim','karil','linza','dharok','guthan','torag','verac','green-dhide','blue-dhide','red-dhide','black-dhide','royal-dhide','undead-dhide','granite','bronze-armour','iron-armour','steel-armour','mithril-armour','adamant-armour','rune-armour','orikalkum-armour','necronium-armour','bane-armour','elder-rune-armour']);
+ const hybridPresets=new Set(['obsidian','akrisae','anima-sliske','refined-anima-sliske','gemstone']);
  function presetArmourClass(p){
   if(p.type==='Weapons')return null;
   if(powerPresets.has(p.id)||p.id.startsWith('deathdealer-'))return 'Power';
@@ -128,7 +130,7 @@
   return null;
  }
  const types=['All types','Gear','Weapons','Full sets'];
- const mixedIds=new Set(['third-age-druidic-full','second-age-melee','second-age-magic','second-age-ranged','necro95-full','ahrim','karil','dharok','guthan','torag','verac']);
+ const mixedIds=new Set(['third-age-druidic-full','second-age-melee','second-age-magic','second-age-ranged','necro95-full','ahrim','karil','dharok','guthan','torag','verac','akrisae','linza']);
  for(const p of presets){
   p.type=mixedIds.has(p.id)?'Full sets':p.id.endsWith('-weapons')||/\bweapons?\b/i.test(p.tags)?'Weapons':'Gear';
   p.armourClass=presetArmourClass(p);if(p.armourClass)p.tags+=' '+p.armourClass.toLowerCase()+' armour';
@@ -138,28 +140,30 @@
   presets.push({...p,id:p.id+'-gear',name:p.name.replace(/ – armour & .+$/,' – armour only'),type:'Gear',items:p.items.slice(0,-1)});
  }
  const normalize=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const canonicalName=s=>normalize(s).replace(/\b(robetop|robeskirt|leathertop|leatherskirt)\b/g,v=>({robetop:'robe top',robeskirt:'robe skirt',leathertop:'leather top',leatherskirt:'leather skirt'})[v]).replace(/^karil s (top|skirt)$/, 'karil s leather $1').replace(/^ahrim s (top|skirt)$/, 'ahrim s robe $1').replace(/^(ahrim s|akrisae s) robe bottom$/, '$1 robe skirt');
  // Recognise the catalogue's actual equipment roles for both new and saved sets.
  const kinds=['armour','weapons','other'],roleById=new Map(),roleByName=new Map(),armourClassById=new Map(),armourClassByName=new Map();
  for(const p of presets){
   p.items.forEach((i,index)=>{
    const kind=p.type==='Weapons'?'weapons':p.type==='Full sets'?(p.id==='necro95-full'?(necroWeapons.some(w=>w.id===i.id)?'weapons':'armour'):(index===p.items.length-1?'weapons':'armour')):'armour';
    if(i.id)roleById.set(i.id,kind);
-   roleByName.set(normalize(i.name),kind);
-   if(kind==='armour'&&p.armourClass){if(i.id)armourClassById.set(i.id,p.armourClass);armourClassByName.set(normalize(i.name),p.armourClass)}
+   roleByName.set(canonicalName(i.name),kind);
+   if(kind==='armour'&&p.armourClass){if(i.id)armourClassById.set(i.id,p.armourClass);armourClassByName.set(canonicalName(i.name),p.armourClass)}
   });
  }
  function itemKind(i){
   if(kinds.includes(i.kind))return i.kind;
   const name=normalize(i.name);
-  const known=roleById.get(i.id)||roleByName.get(name);
+  const known=roleById.get(i.id)||roleByName.get(canonicalName(i.name));
   if(known)return known;
-  if(/\b(wand|staff|stave|orb|crossbow|bow|shortbow|longbow|sword|longsword|rapier|dagger|maul|greataxe|warspear|halberd|scimitar|mace|claw|glaive|flail|katana|khopesh|hammers|singularity)\b/.test(name))return 'weapons';
+  if(/\b(wand|staff|stave|orb|crossbow|bow|shortbow|longbow|sword|longsword|rapier|dagger|maul|hammer|greataxe|warspear|halberd|scimitar|mace|claw|glaive|flail|katana|khopesh|hammers|singularity)\b/.test(name))return 'weapons';
+  if(equipmentPart(i.name))return 'armour';
   if(/\b(helm|helmet|hat|hood|cowl|coif|mask|crown|robe|robetop|robeskirt|platebody|platelegs|plateskirt|chestplate|hauberk|chaps|gloves|gauntlets|boots|vambraces|greaves|tassets|brassard|chainskirt|visor|poncho|leggings|hand wraps?|foot wraps?)\b/.test(name))return 'armour';
   return 'other';
  }
  function setArmourClass(set){
   const armour=set.items.filter(i=>itemKind(i)==='armour');
-  const classes=armour.map(i=>armourClassById.get(i.id)||armourClassByName.get(normalize(i.name)));
+  const classes=armour.map(i=>armourClassById.get(i.id)||armourClassByName.get(canonicalName(i.name))||partMetadata(equipmentPart(i.name))?.armourClass);
   return classes.length&&classes.every(c=>c&&c===classes[0])?classes[0]:null;
  }
  function setParts(set){
@@ -256,24 +260,23 @@
   const result={...set,items};
   return {set:result,...totals(items,quotes),checking,cached,failed};
  }
- function catalogueIndex(catalog){const index=new Map();for(const i of catalog||[]){const key=normalize(i.name);if(!index.has(key))index.set(key,i);else if(index.get(key)?.id!==i.id)index.set(key,null);index.set(i.id,i)}return index}
+ function catalogueIndex(catalog){const index=new Map();for(const i of catalog||[]){const key=canonicalName(i.name);if(!index.has(key))index.set(key,i);else if(index.get(key)?.id!==i.id)index.set(key,null);index.set(i.id,i)}return index}
  function resolveFromIndex(p,index){
-  const items=p.items.map(i=>{const match=i.id?index.get(i.id)||index.get(normalize(i.name)):index.get(normalize(i.name));const found=match||i;if(!found.id)throw Error('Could not match '+i.name+' in the GE catalogue.');return {id:found.id,name:found.name,price:positive(found.price)?found.price:0,lastUpdated:0}});
+  const items=p.items.map(i=>{const match=i.id?index.get(i.id)||index.get(canonicalName(i.name)):index.get(canonicalName(i.name));const found=match||i;if(!found.id)throw Error('Could not match '+i.name+' in the GE catalogue.');return {id:found.id,name:found.name,price:positive(found.price)?found.price:0,lastUpdated:0}});
   const result=cleanSet({id:'preset:'+p.id,name:p.name,items});if(!result)throw Error('Invalid preset');return result;
  }
  async function resolvePreset(p,getCatalog){return resolveFromIndex(p,catalogueIndex(p.items.some(i=>!i.id)?await getCatalog():[]))}
  // Discover additional equipment families using the live GE catalogue. Matching
  // names are grouped only across distinct equipment slots; upgrades and cosmetic
- // variants are separate. No tier or Power/Tank badge is guessed for these groups.
+ // variants are separate. Trusted metadata is applied when available; otherwise unknown.
  const slots=Object.entries({
-  head:'full helmet|full helm|medium helm|med helm|helmet|helm|headpiece|headdress|hood|hat|mask|coif|cowl|crown|wreath|mitre|visor|cap|circlet|tiara',
+  head:'full helmet|full helm|medium helm|med helm|helmet|helm|headpiece|headdress|hood|hat|mask|coif|cowl|crown|wreath|mitre|visor|cap|circlet',
   torso:'robe top|robe torso|robetop|leather top|leathertop|platebody|chestplate|chainbody|hauberk|brassard|cuirass|poncho|torso|jacket|shirt|tunic|body|top',
   legs:'robe bottom|robe bottoms|robe legs|robe skirt|robeskirt|leather skirt|leatherskirt|platelegs|plateskirt|chainskirt|leggings|trousers|greaves|tassets|chaps|bottoms|bottom|legs|skirt|robe',
   hands:'hand wraps|hand wrap|vambraces|gauntlets|gloves|bracers',
   feet:'armoured boots|foot wraps|foot wrap|boots|shoes|sandals',
   shield:'kiteshield|square shield|sq shield|shield|buckler',
   back:'cloak|cape',
-  neck:'amulet|stole|necklace'
  }).flatMap(([slot,names])=>names.split('|').map(word=>({word,slot}))).sort((a,b)=>b.word.length-a.word.length);
  const normalizeSearch=s=>normalize(s).replace(/\b3rd age\b/g,'third age').replace(/\b2nd age\b/g,'second age').replace(/\barmor\b/g,'armour');
  function equipmentPart(name){
@@ -284,19 +287,67 @@
    let family,display;
    if(n.endsWith(' '+word)){family=n.slice(0,-word.length-1);display=base.slice(0,base.length-word.length).trim()}
    else if(n.startsWith(word+' of ')){family=n.slice(word.length+4);display=base.slice(base.toLowerCase().indexOf(' of ')+4).trim()}
-   if(!family||family.length<2||/\b(?:token|kit|scroll|recipe|blueprint|protean|set|dummy)\b/.test(family))continue;
+   if(!family||family.length<2||/\b(?:token|kit|scroll|recipe|blueprint|protean|set|dummy)\b/.test(family)||(/^(top|bottom)$/.test(word)&&/\b(?:bow|crossbow|staff|wand|sword)\b/.test(family)))continue;
    return {family,display,variant,slot,word,key:family+'|'+variant.toLowerCase()};
   }
   return null;
  }
+ // GE mapping has names/prices, not combat stats. Use audited exact families
+ // and exact curated piece/slot identities, never a tier guessed from the name.
+ const familyStats=new Map([
+  ['ahrim s',[magic,'Tank',70]],['karil s',[range,'Tank',70]],
+  ['akrisae s',[hybrid,'Hybrid',70]],['linza s',[melee,'Tank',80]],
+  ['dharok s',[melee,'Tank',70]],['guthan s',[melee,'Tank',70]],['torag s',[melee,'Tank',70]],['verac s',[melee,'Tank',70]],
+  ['carapace',[range,'Tank',30]],['demon slayer',[range,'Power',60]],['robin hood',[range,'Power',40]],
+  ['dragonstone',[hybrid,'Hybrid',50]],['crystal',[hybrid,'Hybrid',70]],
+  ['enchanted',[magic,'Tank',45]],['fungal',[magic,'Tank',25]],['imphide',[magic,'Tank',10]],
+  ['spider silk',[magic,'Tank',20]],['infinity',[magic,'Tank',55]],['dagon hai',[magic,'Power',40]],
+  ['starbloom',[magic,'Tank',85]],['seasinger s',[magic,'Tank',83]],
+  ['zuriel s',[magic,null,null]],['corrupt zuriel s',[magic,null,65]],
+  ['granite',[melee,'Tank',55]],['ancient',[magic,'Tank',40]],['elemental',[magic,'Tank',null]],['mind',[magic,'Tank',null]],['body',[magic,'Tank',null]],['cosmic',[magic,'Tank',null]],['chaos',[magic,'Tank',null]],['elite black',[melee,'Power',40]],
+  ['cryptbloom',[magic,'Tank',90]],['warpriest of saradomin',[hybrid,'Hybrid',null]],
+  ['warpriest of zamorak',[hybrid,'Hybrid',null]],['warpriest of armadyl',[hybrid,'Hybrid',null]],['warpriest of bandos',[hybrid,'Hybrid',null]]
+ ]);
+ // Match the complete family and slot name, not just a shared adjective
+ // (e.g. Armadyl robes are not Armadyl chestplate armour).
+ const curatedParts=new Map(),curatedItems=new Map();
+ const partKey=part=>part.family+'|'+part.word.replace(/robetop/g,'robe top').replace(/robeskirt/g,'robe skirt').replace(/leathertop/g,'leather top').replace(/leatherskirt/g,'leather skirt');
+ for(const p of presets)for(const i of p.items){
+  const kind=roleById.get(i.id)||roleByName.get(canonicalName(i.name));
+  const data={style:p.style,tier:p.tier,armourClass:kind==='armour'?p.armourClass:null};
+  curatedItems.set(canonicalName(i.name),data);
+  if(kind==='armour'){const part=equipmentPart(i.name);if(part)curatedParts.set(partKey(part),data)}
+ }
+ function partMetadata(part){
+  if(!part)return null;
+  const exact=curatedParts.get(partKey(part)),family=familyStats.get(part.family);
+  let data=family?{style:family[0],armourClass:family[1],tier:family[2]}:exact;
+  // Bandos clue-scroll robes have different stats from GWD armour.
+  if(['bandos','armadyl'].includes(part.family)&&/robe|mitre|cloak|buckler/.test(part.word))data={style:part.family==='bandos'?melee:range,armourClass:'Tank',tier:40};
+  if(!data)return null;
+  const v=part.variant.toLowerCase();
+  if(!v||/^(\(broken\)|\(t\)|\(g\)|\(new\))$/.test(v))return data;
+  if(part.family==='starbloom'&&/^\+[1-5]$/.test(v))return {...data,tier:85+Number(v.slice(1))};
+  // Other upgraded/incomplete variants are classified by style only unless
+  // their specific tier is verified. No base-tier inheritance for upgrades.
+  return {...data,tier:null,armourClass:/incomplete|damaged|dormant/.test(v)?null:data.armourClass};
+ }
  function inferredStyle(parts){
+  const known=parts.map(p=>partMetadata(p.part)?.style).filter(Boolean);
+  if(known.length&&known.every(v=>v===known[0]))return known[0];
+  if(known.length)return 'Other';
   const family=parts[0].part.family,words=parts.map(p=>p.part.word).join(' ');
   if(/\b(necro|necromancy|deathwarden|deathdealer)\b/.test(family))return necro;
-  if(/\b(hybrid|trickster|vanguard|battlemage)\b/.test(family))return hybrid;
+  if(/\b(hybrid|trickster|vanguard|battlemage|warpriest)\b/.test(family))return hybrid;
   if(/\b(mage|magic|wizard|mystic|sorcerer|sorceress|infinity|dagon hai|splitbark|ganodermic|grifolic|batwing|skeletal)\b/.test(family))return magic;
-  if(/\b(range|ranged|ranger|dragonhide|archer|dhide)\b/.test(family)||/\b(chaps|vambraces|coif|leathertop|leatherskirt)\b/.test(words))return range;
+  if(/\b(range|ranged|ranger|dragonhide|archer|dhide)\b/.test(family)||/\b(chaps|vambraces|coif|leathertop|leatherskirt|leather top|leather skirt)\b/.test(words))return range;
   if(/\b(melee|warrior)\b/.test(family)||/\b(platebody|platelegs|plateskirt|chainbody|full helm|full helmet|kiteshield)\b/.test(words))return melee;
   return 'Other';
+ }
+ function inferredMetadata(parts){
+  const style=inferredStyle(parts),data=parts.map(p=>partMetadata(p.part));
+  const same=key=>data.length&&data.every(d=>d?.[key]!=null&&d[key]===data[0]?.[key])?data[0][key]:null;
+  return {style,tier:same('tier'),armourClass:same('armourClass')};
  }
  const signature=items=>items.map(i=>i.id).sort((a,b)=>a-b).join(',');
  const titleCase=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -306,11 +357,11 @@
  }
  function discoverSets(catalogue,curated){
   const covered=new Set(curated.flatMap(p=>p.set.items.map(i=>i.id))),knownSignatures=new Set(curated.map(p=>signature(p.set.items))),families=new Map(),results=[];
-  const addGroup=(key,name,style,type,entries)=>{
+  const addGroup=(key,name,style,type,entries,metadata={})=>{
    const items=entries.map(({item:i,kind})=>({id:i.id,name:i.name,price:i.price||0,lastUpdated:0,kind})),sig=signature(items);
    if(knownSignatures.has(sig))return;
    const id=familyId(key),set=cleanSet({id,name,items});if(!set)return;
-   knownSignatures.add(sig);results.push({id,name,style,type,tier:null,armourClass:null,source:'catalogue',tags:style+' '+(style===magic?'mage':style===range?'range ranger archer':style===necro?'necro':style===melee?'warrior':'')+' '+type+' equipment armour catalogue match',set});
+   knownSignatures.add(sig);results.push({id,name,style,type,tier:metadata.tier??null,armourClass:metadata.armourClass??null,source:'catalogue',tags:(metadata.tier?' t'+metadata.tier+' tier '+metadata.tier:'')+' '+(metadata.armourClass||'')+' '+style+' '+(style===magic?'mage':style===range?'range ranger archer':style===necro?'necro':style===melee?'warrior':'')+' '+type+' equipment armour catalogue match',set});
   };
   for(const i of catalogue){
    if(covered.has(i.id))continue;
@@ -331,7 +382,8 @@
     const pieces=[...Object.keys({head:1,torso:1,legs:1,hands:1,feet:1,shield:1,back:1,neck:1})].flatMap(slot=>bySlot.has(slot)?[alt?.part.slot===slot?alt:bySlot.get(slot)[0]]:[]);
     const variantName=({'(t)':'(trimmed)','(g)':'(gold-trimmed)'})[first.variant.toLowerCase()]||first.variant;
     const name=titleCase(first.display)+' gear'+(variantName?' '+variantName:'')+(alt?' – '+alt.part.word:'');
-    addGroup(key+(alt?'|'+normalize(alt.item.name):''),name,inferredStyle(pieces),'Gear',pieces);
+    const metadata=inferredMetadata(pieces);
+    addGroup(key+(alt?'|'+normalize(alt.item.name):''),name,metadata.style,'Gear',pieces,metadata);
    }
   }
   // Paired dual-wield weapons: require an exact main-hand name in the GE.
@@ -349,9 +401,45 @@
   const curated=presets.flatMap(p=>{try{return [{...p,set:resolveFromIndex(p,index)}]}catch{return []}});
   return [...curated,...discoverSets(catalog||[],curated)].sort((a,b)=>(b.tier??-1)-(a.tier??-1)||a.name.localeCompare(b.name));
  }
- function searchPresets(catalogue,query,style,type='All types'){
+ const DEFAULT_FILTERS={roles:[],tierOp:'any',tierMin:70,tierMax:95,includeUnknown:false,source:'any',condition:'any',tracking:'any',pieces:1,sort:'relevance'};
+ const roleOptions=['Power','Tank','Hybrid','Unknown','Weapons'];
+ const tierOps=['any','eq','gte','lte','gt','lt','between'];
+ function normalizeFilters(value){
+  const f=value&&typeof value==='object'?value:{},choice=(key,options)=>options.includes(f[key])?f[key]:DEFAULT_FILTERS[key],integer=(n,fallback,max)=>n!==''&&n!=null&&Number.isInteger(Number(n))?Math.max(1,Math.min(max,Number(n))):fallback;
+  return {roles:roleOptions.filter(r=>Array.isArray(f.roles)&&f.roles.includes(r)),tierOp:choice('tierOp',tierOps),tierMin:integer(f.tierMin,70,120),tierMax:integer(f.tierMax,95,120),includeUnknown:f.includeUnknown===true,source:choice('source',['any','preset','catalogue']),condition:choice('condition',['any','ready','variant','damaged']),tracking:choice('tracking',['any','tracked','untracked']),pieces:integer(f.pieces,1,MAX_ITEMS),sort:choice('sort',['relevance','tier-desc','tier-asc','name','size'])};
+ }
+ function activeFilterCount(f){
+  f=normalizeFilters(f);return Number(f.roles.length>0)+Number(f.tierOp!=='any')+Number(f.source!=='any')+Number(f.condition!=='any')+Number(f.tracking!=='any')+Number(f.pieces>1)+Number(f.sort!=='relevance');
+ }
+ function conditionOf(items){
+  if(items.some(i=>/\b(?:broken|incomplete|damaged|dormant|depleted)\b/i.test(i.name)))return 'damaged';
+  if(items.some(i=>/\+\d+$|\((?:t|g|trimmed|gold-trimmed|ornament|dyed)\)$/i.test(i.name)))return 'variant';
+  return 'ready';
+ }
+ function matchesFilters(p,f,tracked){
+  const role=p.type==='Weapons'?'Weapons':p.armourClass||'Unknown';
+  if(f.roles.length&&!f.roles.includes(role))return false;
+  if(f.tierOp!=='any'){
+   const n=p.tier,a=f.tierMin,b=f.tierMax;
+   if(!Number.isFinite(n)){if(!f.includeUnknown)return false}
+   else if(!({eq:n===a,gte:n>=a,lte:n<=a,gt:n>a,lt:n<a,between:n>=Math.min(a,b)&&n<=Math.max(a,b)})[f.tierOp])return false;
+  }
+  if(f.source!=='any'&&(p.source||'preset')!==f.source)return false;
+  const condition=conditionOf(p.set.items);
+  if(f.condition==='ready'&&condition==='damaged'||f.condition==='variant'&&condition!=='variant'||f.condition==='damaged'&&condition!=='damaged')return false;
+  if(f.pieces>p.set.items.length)return false;
+  if(f.tracking!=='any'&&(p.source==='item'||tracked.has(p.set.id)!==(f.tracking==='tracked')))return false;
+  return true;
+ }
+ function searchPresets(catalogue,query,style,type='All types',filters=DEFAULT_FILTERS,tracked=new Set()){
+  const f=normalizeFilters(filters);
   const q=normalizeSearch(query),tokens=q.split(' ').filter(Boolean);
-  const filtered=catalogue.filter(p=>(style==='All styles'||p.style===style)&&(type==='All types'||p.type===type)&&tokens.every(t=>normalizeSearch(p.name+' '+p.tags+' '+p.type+' set '+p.set.items.map(i=>i.name).join(' ')).includes(t)));
+  const filtered=catalogue.filter(p=>(style==='All styles'||p.style===style)&&(type==='All types'||p.type===type)&&matchesFilters(p,f,tracked)&&tokens.every(t=>normalizeSearch(p.name+' '+p.tags+' '+p.type+' set '+p.set.items.map(i=>i.name).join(' ')).includes(t)));
+  const byName=(a,b)=>a.name.localeCompare(b.name);
+  if(f.sort==='tier-desc')return filtered.sort((a,b)=>(b.tier??-1)-(a.tier??-1)||byName(a,b));
+  if(f.sort==='tier-asc')return filtered.sort((a,b)=>(a.tier??Infinity)-(b.tier??Infinity)||byName(a,b));
+  if(f.sort==='name')return filtered.sort(byName);
+  if(f.sort==='size')return filtered.sort((a,b)=>b.set.items.length-a.set.items.length||byName(a,b));
   if(!q)return filtered;
   const score=p=>{const n=normalizeSearch(p.name),items=p.set.items.map(i=>normalizeSearch(i.name));return n===q?0:n.startsWith(q)?1:n.includes(q)?2:items.some(n=>n===q)?3:items.some(n=>n.includes(q))?4:tokens.every(t=>n.includes(t))?5:6};
   return filtered.sort((a,b)=>score(a)-score(b)||Number(!!a.source)-Number(!!b.source)||(b.tier??-1)-(a.tier??-1)||a.name.localeCompare(b.name));
@@ -359,17 +447,22 @@
  // A single match can seed the existing custom-set editor. The GE catalogue has
  // no reliable equipable flag, so make raw item search available rather than
  // claiming an unknown item belongs to an inferred complete set.
- function matchingItems(catalogue,query,style,type,covered){
+ function matchingItems(catalogue,query,style,type,covered,filters=DEFAULT_FILTERS,tracked=new Set()){
+  const f=normalizeFilters(filters);
   const q=normalizeSearch(query),tokens=q.split(' ').filter(Boolean);
   if(q.length<2||type==='Full sets')return [];
   return catalogue.flatMap(i=>{
    if(covered.has(i.id))return [];
    const name=normalizeSearch(i.name);if(String(i.id)!==q&&!tokens.every(t=>name.includes(t)))return [];
    const part=equipmentPart(i.name),kind=part?'armour':itemKind(i);
+   if(activeFilterCount(f)>0&&kind==='other')return [];
    if(type==='Gear'&&kind!=='armour'||type==='Weapons'&&kind!=='weapons')return [];
-   const inferred=part?inferredStyle([{part}]):kind==='weapons'?(/\b(wand|orb|staff|singularity)\b/.test(name)?magic:/\b(crossbow|bow|glaive)\b/.test(name)?range:melee):'Other';
+   const meta=curatedItems.get(canonicalName(i.name))||partMetadata(part);
+   const inferred=meta?.style||(part?inferredStyle([{part}]):kind==='weapons'?(/\b(wand|orb|staff|singularity)\b/.test(name)?magic:/\b(crossbow|bow|glaive)\b/.test(name)?range:melee):'Other');
    if(style!=='All styles'&&style!==inferred)return [];
-   return [{item:i,kind,style:inferred,score:String(i.id)===q||name===q?0:name.startsWith(q)?1:name.includes(q)?2:3}];
+   const metadata={tier:meta?.tier??null,armourClass:meta?.armourClass??null};
+   if(!matchesFilters({style:inferred,type:kind==='weapons'?'Weapons':'Gear',source:'item',...metadata,set:{id:'item:'+i.id,items:[i]}},f,tracked))return [];
+   return [{item:i,kind,style:inferred,...metadata,score:String(i.id)===q||name===q?0:name.startsWith(q)?1:name.includes(q)?2:3}];
   }).sort((a,b)=>a.score-b.score||a.item.name.length-b.item.name.length||a.item.name.localeCompare(b.item.name));
  }
  const DAY=86400000;
@@ -553,12 +646,12 @@
    const paths=scope==='all'?['M12 3 3 8l9 5 9-5-9-5Z','m3 12 9 5 9-5','m3 16 9 5 9-5']:scope==='armour'?['M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6l-8-3Z','M12 7v10']:['M3 3h4l11 11-4 4L3 7V3Z','m12 20 8-8','m16 16 5 5','m19 21 2-2'];
    return h('svg',{className:'q29-scope-icon',width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.65,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:paths.map((d,i)=>h('path',{d},i))});
   }
-  function SetCard({set,activeSet,parts,onScope,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder}){
+  function SetCard({set,activeSet,parts,onScope,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder,popout=false,dialogMode=false}){
    const [showHistory,setShowHistory]=useState(false);
    const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
    const armourClass=setArmourClass(view),sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
    const wideArtwork=compact&&!expanded&&!editing;
-   const name=hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),hs('small',{className:'q29-set-meta',children:[scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'),armourClass?' ':null,armourBadge(armourClass)]})]},'name');
+   const name=hs('span',{className:'q29-set-name',children:[!dialogMode&&h('strong',{children:set.name}),hs('small',{className:'q29-set-meta',children:[scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'),armourClass?' ':null,armourBadge(armourClass)]})]},'name');
    const artwork=h(SetArtwork,{items,wide:wideArtwork},'artwork');
    const identity=hs('span',{className:'q29-set-identity',children:wideArtwork?[name,artwork]:[artwork,name]});
    const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:items.length,kind:'sell',mini:compact&&!expanded})]});
@@ -568,12 +661,12 @@
     identity,prices,
     hs('div',{className:'q29-set-edit-actions',children:[button('Edit set',onEdit,{'aria-label':'Edit '+set.name}),h(RemoveButton,{onClick:onDelete,label:'Remove '+set.name})]})
    ]});
-   return hs('article',{className:'q29-set-card'+(compact?' q29-compact-card':'')+(parts.mixed?' q29-has-scope':''),'data-expanded':expanded,children:[
+   return hs('article',{className:'q29-set-card'+(compact?' q29-compact-card':'')+(parts.mixed?' q29-has-scope':'')+(dialogMode?' q29-dialog-card':''),'data-expanded':expanded,children:[
     parts.mixed&&h('div',{className:'q29-set-scope',role:'group','aria-label':'Equipment included in '+set.name,children:[['all','All'],['armour','Armour'],['weapons','Weapons']].map(([value,label])=>button(h(ScopeIcon,{scope:value}),()=>onScope(value),{'aria-pressed':scope===value,'aria-label':label+' ('+parts[value].length+' items) for '+set.name,title:'Show '+label.toLowerCase()+' · '+parts[value].length+' items',key:value}))}),
-    hs('button',{type:'button',className:'q29-set-summary','aria-expanded':expanded,onClick:onToggle,children:[
+    hs(dialogMode?'div':'button',{className:'q29-set-summary',...(!dialogMode?{type:'button','aria-expanded':popout?undefined:expanded,'aria-haspopup':popout?'dialog':undefined,onClick:onToggle}:{}),children:[
      identity,prices,
      h(SetSpark,{trend:trend||setTrend(view,historyProps.hist)}),
-     h('span',{className:'q29-set-chevron','aria-hidden':true,children:expanded?'▲':'▼'})
+     !dialogMode&&h('span',{className:'q29-set-chevron','aria-hidden':true,children:popout?h('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round',children:h('path',{d:'M14 3h7v7M21 3l-9 9M21 14v7H3V3h7'})}):expanded?'▲':'▼'})
     ]}),
     expanded&&hs('div',{className:'q29-set-details',children:[
      hs('div',{className:'q29-set-detail-bar',children:[h('small',{children:last?'Guide checked '+new Date(last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(stale?' · some older or unavailable':''):'Guide prices not checked'}),hs('div',{className:'q29-set-actions',children:[button(showHistory?'Hide set history':scope==='all'?'Full set price history':scope==='armour'?'Armour price history':'Weapons price history',()=>setShowHistory(v=>!v),{'aria-expanded':showHistory,className:'q29-set-primary'}),button('Edit set',onEdit),button('Remove set',onDelete,{className:'q29-set-remove'})]})]}),
@@ -582,6 +675,38 @@
      h('p',{className:'q29-set-note',children:'Reported buy/sell totals combine the latest available trades, which may have different timestamps. Partial totals exclude items without prices.'})
     ]})
    ]});
+  }
+  // Same card/detail renderer as inline mode, using the native dialog used by
+  // individual item details. Nested item details can open over it normally.
+  function SetDialog({card,onClose}){
+   const ref=useRef(null);
+   useEffect(()=>{const el=ref.current,previous=document.activeElement;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close();if(previous?.isConnected)previous.focus({preventScroll:true})}},[]);
+   return h('dialog',{ref,className:'q5-trend-dialog q29-set-dialog','aria-label':card.set.name+' – equipment set details',onCancel:e=>{e.preventDefault();onClose()},onClick:e=>{if(e.target===e.currentTarget)onClose()},children:hs('div',{className:'q29-set-dialog-inner',children:[
+    hs('div',{className:'q29-set-dialog-head',children:[h('h3',{children:card.set.name}),button(h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round','aria-hidden':true,children:h('path',{d:'M6 6l12 12M18 6L6 18'})}),onClose,{className:'q5-close q29-dialog-close','aria-label':'Close set details',title:'Close set details',autoFocus:true})]}),
+    h(SetCard,{...card,expanded:true,compact:false,popout:false,dialogMode:true})
+   ]})});
+  }
+  function FilterDialog({draft,setDraft,onClose,onApply,count,loading}){
+   const ref=useRef(null),f=normalizeFilters(draft);
+   useEffect(()=>{const el=ref.current,previous=document.activeElement;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close();if(previous?.isConnected)previous.focus({preventScroll:true})}},[]);
+   const set=(key,value)=>setDraft(old=>({...old,[key]:value}));
+   const select=(label,key,options)=>hs('label',{className:'q29-filter-field',children:[h('span',{children:label}),h('select',{value:f[key],onChange:e=>set(key,e.target.value),children:options.map(([value,text])=>h('option',{value,children:text},value))})]});
+   const tierInput=(key,label)=>hs('label',{className:'q29-filter-field',children:[h('span',{children:label}),h('input',{type:'number',min:1,max:120,step:1,value:draft[key]??f[key],onChange:e=>set(key,e.target.value),onBlur:()=>set(key,normalizeFilters(draft)[key])})]});
+   return h('dialog',{ref,className:'q5-trend-dialog q29-filter-dialog','aria-label':'Equipment filters',onCancel:e=>{e.preventDefault();onClose()},onClick:e=>{if(e.target===e.currentTarget)onClose()},children:hs('div',{className:'q29-filter-inner',children:[
+    hs('div',{className:'q29-set-dialog-head',children:[h('h3',{children:'Equipment filters'}),button('×',onClose,{className:'q5-close q29-dialog-close','aria-label':'Close equipment filters',title:'Close filters',autoFocus:true})]}),
+    hs('div',{className:'q29-filter-body',children:[
+     hs('fieldset',{className:'q29-filter-group',children:[h('legend',{children:'Armour type'}),h('div',{className:'q29-filter-roles',children:roleOptions.map(r=>button(r,()=>set('roles',f.roles.includes(r)?f.roles.filter(x=>x!==r):[...f.roles,r]),{'aria-pressed':f.roles.includes(r),'data-role':r,key:r}))}),h('small',{children:'Select one or more. None selected includes every type.'})]}),
+     hs('fieldset',{className:'q29-filter-group',children:[h('legend',{children:'Equipment tier'}),h('div',{className:'q29-tier-fields',children:[select('Comparison','tierOp',[['any','Any tier'],['eq','Exactly'],['gte','At least (≥)'],['lte','At most (≤)'],['gt','Above (>)'],['lt','Below (<)'],['between','Between (inclusive)']]),f.tierOp!=='any'&&tierInput('tierMin',f.tierOp==='between'?'From tier':'Tier'),f.tierOp==='between'&&tierInput('tierMax','To tier')]}),f.tierOp!=='any'&&hs('label',{className:'q29-filter-check',children:[h('input',{type:'checkbox',checked:f.includeUnknown,onChange:e=>set('includeUnknown',e.target.checked)}),'Include unknown tiers']})]}),
+     hs('div',{className:'q29-filter-grid',children:[
+      select('Catalogue source','source',[['any','All sets'],['preset','Curated presets'],['catalogue','Discovered sets']]),
+      select('Equipment condition','condition',[['any','All conditions'],['ready','Exclude broken / incomplete'],['variant','Upgraded / trimmed variants'],['damaged','Broken / incomplete']]),
+      select('Tracking status','tracking',[['any','All sets'],['untracked','Not yet tracked'],['tracked','Already tracked']]),
+      select('Minimum pieces','pieces',[['1','Any size'],...Array.from({length:7},(_,i)=>[String(i+2),(i+2)+'+ pieces'])]),
+      select('Sort results','sort',[['relevance','Default / relevance'],['tier-desc','Highest tier first'],['tier-asc','Lowest tier first'],['name','Name (A–Z)'],['size','Most pieces first']])
+     ]})
+    ]}),
+    hs('div',{className:'q29-filter-footer',children:[button('Reset filters',()=>setDraft({...DEFAULT_FILTERS,roles:[]})),h('small',{role:'status',children:loading?'Catalogue loading…':count+' matching set'+(count===1?'':'s')}),button('Cancel',onClose),button('Apply filters',onApply,{className:'q29-set-primary'})]})
+   ]})});
   }
   function Editor({draft,setDraft,onSave,onCancel}){
    const [query,setQuery]=useState(()=>draft.query||''),[matches,setMatches]=useState([]),[status,setStatus]=useState(''),[retry,setRetry]=useState(0),editorRef=useRef(null);
@@ -603,13 +728,17 @@
    const [catalogItems,setCatalogItems]=useState([]),[resultLimit,setResultLimit]=useState(RESULT_PAGE),[itemLimit,setItemLimit]=useState(ITEM_PAGE),[showItems,setShowItems]=useState(false);
    const resetResults=()=>{setResultLimit(RESULT_PAGE);setItemLimit(ITEM_PAGE);setShowItems(false)};
    const [editing,setEditing]=useState(false),[sort,setSort]=usePrefs('priceSetSort','default'),[watchView,setWatchView]=usePrefs('priceSetView','list'),[scopes,setScopes]=usePrefs('priceSetScopes',{});
+   const [savedFilters,setSavedFilters]=usePrefs('priceSetFilters',DEFAULT_FILTERS),[filterDraft,setFilterDraft]=useState(null);
+   const filters=normalizeFilters(savedFilters),filterCount=activeFilterCount(filters),trackedIds=new Set(sets.map(s=>s.id));
+   const [popout,setPopout]=usePrefs('priceSetPopout',false),[popupId,setPopupId]=useState(null);
    const [previewRecords,setPreviewRecords]=useState({}),[priceRetry,setPriceRetry]=useState(0),lastPriceRetry=useRef(0);
    const reorder=useReorder(onMove),compactWatch=watchView==='compact'&&!editing;
-   const searchActive=browse||normalize(search).length>=1||style!=='All styles'||type!=='All types';
-   useEffect(()=>{if(!searchActive||catStatus==='ready')return;let current=true;setCatStatus('loading');getCatalog().then(c=>{if(current){setCatalogItems(c);setCatalogue(availablePresets(c));setCatStatus('ready')}}).catch(()=>{if(current)setCatStatus('error')});return()=>{current=false}},[searchActive,retry]);
-   const matches=searchPresets(catalogue,search,style,type),historyProps={hist,load,refresh,refreshing,refreshVersion,trendId,refreshMember};
+   const searchActive=!draft&&(browse||normalize(search).length>=1||style!=='All styles'||type!=='All types'||filterCount>0);
+   const needsCatalogue=searchActive||filterDraft!==null;
+   useEffect(()=>{if(!needsCatalogue||catStatus==='ready')return;let current=true;setCatStatus('loading');getCatalog().then(c=>{if(current){setCatalogItems(c);setCatalogue(availablePresets(c));setCatStatus('ready')}}).catch(()=>{if(current)setCatStatus('error')});return()=>{current=false}},[needsCatalogue,retry]);
+   const matches=searchPresets(catalogue,search,style,type,filters,trackedIds),historyProps={hist,load,refresh,refreshing,refreshVersion,trendId,refreshMember};
    const visibleMatches=matches.slice(0,resultLimit);
-   const rawMatches=searchActive?matchingItems(catalogItems,search,style,type,new Set(matches.flatMap(p=>p.set.items.map(i=>i.id)))):[];
+   const rawMatches=searchActive?matchingItems(catalogItems,search,style,type,new Set(matches.flatMap(p=>p.set.items.map(i=>i.id))),filters,trackedIds):[];
    const showRaw=showItems||!matches.length,visibleRaw=showRaw?rawMatches.slice(0,itemLimit):[];
    const priceIds=searchActive?[...new Set([...visibleMatches.flatMap(p=>p.set.items.map(i=>i.id)),...visibleRaw.map(p=>p.item.id)])].sort((a,b)=>a-b):[],priceKey=priceIds.join(',');
    useEffect(()=>{
@@ -629,9 +758,11 @@
    const previewFailed=priceIds.some(id=>previewRecords[id]?.failed);
    const refreshWithPreview=()=>{refresh();if(searchActive)setPriceRetry(n=>n+1)};
 
-   const toggle=id=>setExpanded(old=>{const n=new Set(compactWatch?[]:old);if(old.has(id))n.delete(id);else n.add(id);return n});
-   const switchView=v=>{setExpanded(new Set());setWatchView(v)};
-   const toggleEditing=()=>{reorder.stop();if(!editing){setSort('default');setExpanded(new Set())}else if(draft?.id)setDraft(null);setEditing(v=>!v)};
+   const toggle=id=>{if(popout){setExpanded(new Set());setPopupId(id);return}setExpanded(old=>{const n=new Set(compactWatch?[]:old);if(old.has(id))n.delete(id);else n.add(id);return n})};
+   const switchView=v=>{setPopupId(null);setExpanded(new Set());setWatchView(v)};
+   const togglePopout=()=>{setPopupId(null);setExpanded(new Set());setPopout(v=>!v)};
+   const closePopup=()=>setPopupId(null);
+   const toggleEditing=()=>{reorder.stop();closePopup();if(!editing){setSort('default');setExpanded(new Set())}else if(draft?.id)setDraft(null);setEditing(v=>!v)};
    const trackedItems=sets.flatMap(s=>s.items),guideChecked=Math.max(0,...trackedItems.map(i=>Number(i.lastUpdated)||0)),guidePartial=trackedItems.some(i=>!i.lastUpdated||guideChecked-Number(i.lastUpdated)>1000);
    const guideStatus=refreshing?'Checking guide prices…':guideChecked?'Guide checked: '+new Date(guideChecked).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(guidePartial?' (some older)':''):'Guide prices not checked';
    const partsById=new Map(sets.map(s=>[s.id,setParts(s)]));
@@ -641,18 +772,23 @@
    const setChange=s=>trends.get(s.id)?.change??-1e12;
    const setPrice=s=>{const items=views.get(s.id).items,result=totals(items,quotes).guide;return result.count===items.length?result.sum:-1};
    const ordered=[...sets].sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='price'?setPrice(b)-setPrice(a):sort==='change'?setChange(b)-setChange(a):0);
-   const open=id=>setExpanded(old=>new Set(compactWatch?[id]:[...old,id]));
+   const open=id=>{if(popout){setExpanded(new Set());setPopupId(id)}else setExpanded(old=>new Set(compactWatch?[id]:[...old,id]))};
    const clearSearch=()=>{resetResults();setBrowse(false);setSearch('');setStyle('All styles');setType('All types')};
    const track=p=>{setNotice('');try{onSave(p.set);open(p.set.id);clearSearch()}catch(e){setNotice(e.message||'Unable to track set')}};
    const startCustom=(match,estimate)=>{const part=equipmentPart(match.item.name);clearSearch();setNotice('');setDraft({id:null,name:(part?titleCase(part.display)+' gear'+(part.variant?' '+part.variant:''):match.item.name).slice(0,80),query:part?.display||'',items:estimate.set.items})};
    const saveDraft=()=>{if(!draft)return;try{const id=draft.id||'custom:'+(window.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),set={...draft,id};onSave(set);open(id);setDraft(null);setNotice('');clearSearch()}catch(e){setNotice(e.message||'Unable to save set')}};
-   const edit=set=>{setDraft({id:set.id,name:set.name,items:set.items.map(i=>({...i}))});clearSearch();setNotice('')};
-   const remove=set=>{if(!window.confirm('Remove "'+set.name+'" from your tracked equipment sets?'))return;onRemove(set.id);setScopes(old=>{const next={...old};delete next[set.id];return next});setExpanded(old=>{const next=new Set(old);next.delete(set.id);return next});if(draft?.id===set.id)setDraft(null)};
+   const edit=set=>{closePopup();setDraft({id:set.id,name:set.name,items:set.items.map(i=>({...i}))});clearSearch();setNotice('')};
+   const remove=set=>{if(!window.confirm('Remove "'+set.name+'" from your tracked equipment sets?'))return;onRemove(set.id);if(popupId===set.id)closePopup();setScopes(old=>{const next={...old};delete next[set.id];return next});setExpanded(old=>{const next=new Set(old);next.delete(set.id);return next});if(draft?.id===set.id)setDraft(null)};
+   const cardProps=set=>({set,activeSet:views.get(set.id),parts:partsById.get(set.id),onScope:scope=>changeScope(set.id,scope),quotes,onToggle:()=>toggle(set.id),onOpen,onEdit:()=>edit(set),onDelete:()=>remove(set),historyProps,trend:trends.get(set.id)});
+   const popupSet=popout&&!editing?sets.find(s=>s.id===popupId):null;
    return hs('div',{className:'q29-equipment-sets',children:[
     hs('div',{className:'bg-rs3-panel rounded-lg p-6 q22-add-panel q23-price-controls q29-set-controls','data-pinned':pinControls,children:[
      h(ControlsHead,{title:'Add equipment sets to track',count:sets.length,refreshing,refresh:refreshWithPreview,pinControls,setPinControls}),
      hs('div',{className:'q29-catalog-search',children:[hs('div',{className:'q29-search-input',children:[hs('svg',{className:'q29-search-icon',width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:[h('circle',{cx:11,cy:11,r:7}),h('path',{d:'m20 20-4-4'})]}),h('input',{value:search,placeholder:'Search equipment sets',autoComplete:'off',spellCheck:false,'aria-label':'Search equipment sets',onChange:e=>{resetResults();setSearch(e.target.value);setDraft(null)},onKeyDown:e=>{if(e.key==='Escape')clearSearch()}})]}),button('+ Custom set',()=>{setDraft({id:null,name:'',items:[]});clearSearch();setNotice('')},{disabled:sets.length>=MAX_SETS})]}),
-     h('div',{className:'q29-style-filters',role:'group','aria-label':'Combat style',children:styles.map(v=>button(v,()=>{resetResults();setStyle(v);setBrowse(true);setDraft(null)},{'aria-pressed':style===v&&(v!=='All styles'||searchActive),key:v}))}),
+     hs('div',{className:'q29-style-row',children:[
+      h('div',{className:'q29-style-filters',role:'group','aria-label':'Combat style',children:styles.map(v=>button(v,()=>{resetResults();setStyle(v);setBrowse(true);setDraft(null)},{'aria-pressed':style===v&&(v!=='All styles'||searchActive),key:v}))}),
+      button(hs('span',{className:'q29-filter-button-content',children:[h('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round','aria-hidden':true,children:h('path',{d:'M4 7h16M4 17h16M9 4v6M15 14v6'})}), 'Filters'+(filterCount?' ('+filterCount+')':'')]}),()=>setFilterDraft(filters),{className:'q29-filter-button','aria-label':'Equipment filters'+(filterCount?' ('+filterCount+' active)':''),'aria-haspopup':'dialog','aria-pressed':filterCount>0,title:'Refine equipment results'})
+     ]}),
      searchActive&&h('div',{className:'q29-type-filters',role:'group','aria-label':'Equipment type',children:types.map(v=>button(v,()=>{resetResults();setType(v);setBrowse(true);setDraft(null)},{'aria-pressed':type===v,key:v}))}),
      searchActive&&hs('div',{className:'q29-set-picker',children:[
       hs('div',{className:'q29-catalog-status',children:[h('small',{role:'status',children:catStatus==='loading'?'Loading equipment catalogue…':matches.length+' matching set'+(matches.length===1?'':'s')+(matches.length>resultLimit?' · showing '+resultLimit:'')}),button('Clear search',clearSearch)]}),
@@ -665,7 +801,7 @@
       rawMatches.length>0&&hs('div',{className:'q29-raw-matches',children:[
        matches.length>0&&button((showRaw?'Hide':'Show')+' matching GE items ('+rawMatches.length+')',()=>setShowItems(v=>!v),{'aria-expanded':showRaw,className:'q29-more-results'}),
        showRaw&&h('div',{className:'q29-catalog-results',children:[
-        ...visibleRaw.map(match=>{const i=match.item,set={id:'item:'+i.id,name:i.name,items:[{id:i.id,name:i.name,price:i.price||0,lastUpdated:0,kind:match.kind}]},p={id:set.id,name:i.name,style:match.style,type:match.kind==='weapons'?'Weapons':'Gear',source:'item',set},estimate=previewEstimate(set,previewRecords,known,quotes);return h(PreviewCard,{preset:p,estimate,quotes,quoteReady,quoteError:liveError,tracked:false,disabled:sets.length>=MAX_SETS,onTrack:()=>startCustom(match,estimate),onOpen,records:previewRecords,historyProps},p.id)}),
+        ...visibleRaw.map(match=>{const i=match.item,set={id:'item:'+i.id,name:i.name,items:[{id:i.id,name:i.name,price:i.price||0,lastUpdated:0,kind:match.kind}]},p={id:set.id,name:i.name,style:match.style,type:match.kind==='weapons'?'Weapons':'Gear',source:'item',tier:match.tier,armourClass:match.armourClass,set},estimate=previewEstimate(set,previewRecords,known,quotes);return h(PreviewCard,{preset:p,estimate,quotes,quoteReady,quoteError:liveError,tracked:false,disabled:sets.length>=MAX_SETS,onTrack:()=>startCustom(match,estimate),onOpen,records:previewRecords,historyProps},p.id)}),
         rawMatches.length>itemLimit&&button('Show more items ('+(rawMatches.length-itemLimit)+' remaining)',()=>setItemLimit(n=>n+ITEM_PAGE),{className:'q29-more-results'})
        ]})
       ]})
@@ -675,11 +811,13 @@
     ]}),
     hs('div',{className:'bg-rs3-panel rounded-lg p-6 q22-tracked-panel q29-set-tracked',children:[
      h(TrackedHead,{title:'Tracked Sets',count:sets.length,noun:'set',editing,onEdit:toggleEditing,guideStatus}),
-     sets.length>0&&h(WatchToolbar,{editing,sort,setSort,refreshing,trendError:trackedItems.some(i=>hist[i.id]?.error),liveError,cachedQuotes:Object.keys(quotes).length>0,seriesError:false,compactWatch,setWatchView:switchView}),
-     sets.length?h('div',{ref:reorder.list,className:compactWatch?'q22-compact-grid q29-set-grid':'q29-set-list'+(editing?' q19-edit-list':''),'aria-label':compactWatch?'Compact tracked sets':'Tracked equipment sets',children:ordered.map(set=>h(SetCard,{set,activeSet:views.get(set.id),parts:partsById.get(set.id),onScope:scope=>changeScope(set.id,scope),quotes,expanded:!editing&&expanded.has(set.id),onToggle:()=>toggle(set.id),onOpen,onEdit:()=>edit(set),onDelete:()=>remove(set),historyProps,trend:trends.get(set.id),editing,compact:compactWatch,reorder},set.id))}):h('p',{className:'q29-set-empty',children:'No sets tracked yet. Search or select a combat style to find equipment.'})
-    ]})
+     sets.length>0&&h(WatchToolbar,{editing,sort,setSort,refreshing,trendError:trackedItems.some(i=>hist[i.id]?.error),liveError,cachedQuotes:Object.keys(quotes).length>0,seriesError:false,compactWatch,setWatchView:switchView,popout,onTogglePopout:togglePopout}),
+     sets.length?h('div',{ref:reorder.list,className:compactWatch?'q22-compact-grid q29-set-grid':'q29-set-list'+(editing?' q19-edit-list':''),'aria-label':compactWatch?'Compact tracked sets':'Tracked equipment sets',children:ordered.map(set=>h(SetCard,{...cardProps(set),expanded:!editing&&!popout&&expanded.has(set.id),editing,compact:compactWatch,reorder,popout},set.id))}):h('p',{className:'q29-set-empty',children:'No sets tracked yet. Search or select a combat style to find equipment.'})
+    ]}),
+    filterDraft&&h(FilterDialog,{draft:filterDraft,setDraft:setFilterDraft,onClose:()=>setFilterDraft(null),onApply:()=>{const f=normalizeFilters(filterDraft);setSavedFilters(f);setFilterDraft(null);resetResults();setBrowse(true);setDraft(null)},count:searchPresets(catalogue,search,style,type,filterDraft,trackedIds).length,loading:catStatus!=='ready'}),
+    popupSet&&h(SetDialog,{card:cardProps(popupSet),onClose:closePopup},popupSet.id)
    ]});
   };
  }
- window.RS3EquipmentSets={presets,discoverSets,equipmentPart,matchingItems,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,itemKind,setArmourClass,setParts,scopedSet,artworkLayout,createPreviewPriceLoader,previewEstimate,createComponent};
+ window.RS3EquipmentSets={presets,discoverSets,equipmentPart,matchingItems,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,normalizeFilters,activeFilterCount,conditionOf,combineGuide,combineTrades,setTrend,itemKind,setArmourClass,setParts,scopedSet,artworkLayout,createPreviewPriceLoader,previewEstimate,createComponent};
 })();
