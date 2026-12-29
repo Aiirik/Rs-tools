@@ -108,13 +108,40 @@
   presets.push({...p,id:p.id+'-gear',name:p.name.replace(/ – armour & .+$/,' – armour only'),type:'Gear',items:p.items.slice(0,-1)});
  }
  const normalize=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ // Recognise the catalogue's actual equipment roles for both new and saved sets.
+ const kinds=['armour','weapons','other'],roleById=new Map(),roleByName=new Map();
+ for(const p of presets){
+  p.items.forEach((i,index)=>{
+   const kind=p.type==='Weapons'?'weapons':p.type==='Full sets'?(p.id==='necro95-full'?(necroWeapons.some(w=>w.id===i.id)?'weapons':'armour'):(index===p.items.length-1?'weapons':'armour')):'armour';
+   if(i.id)roleById.set(i.id,kind);
+   roleByName.set(normalize(i.name),kind);
+  });
+ }
+ function itemKind(i){
+  if(kinds.includes(i.kind))return i.kind;
+  const name=normalize(i.name);
+  const known=roleById.get(i.id)||roleByName.get(name);
+  if(known)return known;
+  if(/\b(wand|staff|stave|orb|crossbow|bow|shortbow|longbow|sword|longsword|rapier|dagger|maul|greataxe|warspear|halberd|scimitar|mace|claw|glaive|flail|katana|khopesh|hammers|singularity)\b/.test(name))return 'weapons';
+  if(/\b(helm|helmet|hat|hood|cowl|coif|mask|crown|robe|robetop|robeskirt|platebody|platelegs|plateskirt|chestplate|hauberk|chaps|gloves|gauntlets|boots|vambraces|greaves|tassets|brassard|chainskirt|visor|poncho|leggings|hand wraps?|foot wraps?)\b/.test(name))return 'armour';
+  return 'other';
+ }
+ function setParts(set){
+  const armour=[],weapons=[];
+  for(const i of set.items){const k=itemKind(i);if(k==='armour')armour.push(i);else if(k==='weapons')weapons.push(i)}
+  return {all:set.items,armour,weapons,mixed:!!(armour.length&&weapons.length)};
+ }
+ function scopedSet(set,requested,parts=setParts(set)){
+  const scope=parts.mixed&&['armour','weapons'].includes(requested)?requested:'all';
+  return {...set,scope,items:parts[scope]};
+ }
  const positive=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
  function cleanSet(set){
   if(!set||typeof set.id!=='string'||!set.id||set.id.length>100||typeof set.name!=='string'||!set.name.trim()||set.name.length>80||!Array.isArray(set.items)||!set.items.length||set.items.length>MAX_ITEMS)return null;
   const seen=new Set(),items=[];
   for(const i of set.items){
    if(!i||!Number.isSafeInteger(i.id)||i.id<=0||typeof i.name!=='string'||!i.name.trim()||i.name.length>200||seen.has(i.id))return null;
-   seen.add(i.id);items.push({id:i.id,name:i.name,price:positive(i.price)?i.price:0,lastUpdated:positive(i.lastUpdated)?i.lastUpdated:0});
+   seen.add(i.id);items.push({id:i.id,name:i.name,price:positive(i.price)?i.price:0,lastUpdated:positive(i.lastUpdated)?i.lastUpdated:0,...(kinds.includes(i.kind)?{kind:i.kind}:{})});
   }
   return {id:set.id,name:set.name.trim(),items};
  }
@@ -221,7 +248,7 @@
    const onMonth=m=>{setMonth(m);setDay(d=>m?Math.min(d,new Date(Date.UTC(2024,m,0)).getUTCDate()):0);if(m&&mode==='trades')setRange('1y')};
    const onMode=m=>{setMode(m);if(m==='trades'&&month)setRange('1y')};
    return hs('section',{className:'q29-history q11-history-panel',children:[
-    h('h4',{children:'Full set price history & analysis'}),
+    h('h4',{children:set.scope==='armour'?'Armour price history & analysis':set.scope==='weapons'?'Weapons price history & analysis':'Full set price history & analysis'}),
     h('div',{className:'q9-mode',role:'group','aria-label':'Set price data source',children:[['trades','Reported trades'],['guide','GE guide history']].map(([v,label])=>button(label,()=>onMode(v),{'aria-pressed':mode===v,key:v}))}),
     hs('div',{className:'q5-periods',children:[h('div',{className:'q5-period-group',role:'group','aria-label':'Set price history period',children:(mode==='guide'?guidePeriods:tradePeriods).map(([v,label])=>button(label,()=>mode==='guide'?setPeriod(v):setRange(v),{'aria-pressed':(mode==='guide'?period:range)===v,key:v}))}),button(current?'Refresh history':'Loading…',()=>setRetry(n=>n+1),{disabled:!current})]}),
     h(SeasonControls,{month,day,onMonth,onDay:d=>{setDay(d);if(month&&mode==='trades')setRange('1y')}}),
@@ -264,27 +291,29 @@
     hs('small',{className:'q29-spark-caption',children:[h('strong',{className:delta===null?'':delta>=0?'q29-spark-up':'q29-spark-down',children:pct}),h('span',{children:'GE / 7d'+(stale?' · stale':'')})]})
    ]});
   }
-  function SetCard({set,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder}){
+  function SetCard({set,activeSet,parts,onScope,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder}){
    const [showHistory,setShowHistory]=useState(false);
-   const sum=totals(set.items,quotes),last=Math.max(0,...set.items.map(i=>i.lastUpdated||0)),stale=set.items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
-   const identity=hs('span',{className:'q29-set-identity',children:[h('span',{className:'q29-set-icon-stack','aria-hidden':true,children:set.items.slice(0,3).map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:25,height:25,alt:'',loading:'lazy',onError:e=>{e.currentTarget.hidden=true}},i.id))}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:set.items.length+' items'})]})]});
-   const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:set.items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:set.items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:set.items.length,kind:'sell',mini:compact&&!expanded})]});
+   const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
+   const sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
+   const identity=hs('span',{className:'q29-set-identity',children:[h('span',{className:'q29-set-icon-stack','aria-hidden':true,children:items.slice(0,3).map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:25,height:25,alt:'',loading:'lazy',onError:e=>{e.currentTarget.hidden=true}},i.id))}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons')})]})]});
+   const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:items.length,kind:'sell',mini:compact&&!expanded})]});
    const visual=reorder?.visual,dragging=visual?.id===set.id,drop=visual?.target===set.id&&!dragging?(visual.after?' q19-drop-after':' q19-drop-before'):'';
    if(editing)return hs('article',{className:'q29-set-card q29-set-edit-row q19-edit-row'+(dragging?' q19-dragging':'')+drop,'data-watch-id':set.id,children:[
     h('button',{type:'button',className:'q19-grip',title:'Drag to reorder or use arrow keys','aria-label':'Reorder '+set.name,...reorder?.handle?.(set.id),children:h(Grip,{})}),
     identity,prices,
     hs('div',{className:'q29-set-edit-actions',children:[button('Edit set',onEdit,{'aria-label':'Edit '+set.name}),h(RemoveButton,{onClick:onDelete,label:'Remove '+set.name})]})
    ]});
-   return hs('article',{className:'q29-set-card'+(compact?' q29-compact-card':''),'data-expanded':expanded,children:[
+   return hs('article',{className:'q29-set-card'+(compact?' q29-compact-card':'')+(parts.mixed?' q29-has-scope':''),'data-expanded':expanded,children:[
     hs('button',{type:'button',className:'q29-set-summary','aria-expanded':expanded,onClick:onToggle,children:[
      identity,prices,
-     h(SetSpark,{trend:trend||setTrend(set,historyProps.hist)}),
+     h(SetSpark,{trend:trend||setTrend(view,historyProps.hist)}),
      h('span',{className:'q29-set-chevron','aria-hidden':true,children:expanded?'▲':'▼'})
     ]}),
+    parts.mixed&&h('div',{className:'q29-set-scope',role:'group','aria-label':'Equipment included in '+set.name,children:[['all','All'],['armour','Armour'],['weapons','Weapons']].map(([value,label])=>button(label,()=>onScope(value),{'aria-pressed':scope===value,'aria-label':label+' ('+parts[value].length+' items) for '+set.name,title:'Show '+label.toLowerCase()+' · '+parts[value].length+' items',key:value}))}),
     expanded&&hs('div',{className:'q29-set-details',children:[
-     hs('div',{className:'q29-set-detail-bar',children:[h('small',{children:last?'Guide checked '+new Date(last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(stale?' · some older or unavailable':''):'Guide prices not checked'}),hs('div',{className:'q29-set-actions',children:[button(showHistory?'Hide set history':'Full set price history',()=>setShowHistory(v=>!v),{'aria-expanded':showHistory,className:'q29-set-primary'}),button('Edit set',onEdit),button('Remove set',onDelete,{className:'q29-set-remove'})]})]}),
-     showHistory&&h(SetHistory,{set,refreshVersion:historyProps.refreshVersion}),
-     h('div',{className:'q29-member-list',children:set.items.map(i=>{const q=quotes[i.id]||{};const summary=hs('div',{className:'q29-member',children:[
+     hs('div',{className:'q29-set-detail-bar',children:[h('small',{children:last?'Guide checked '+new Date(last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(stale?' · some older or unavailable':''):'Guide prices not checked'}),hs('div',{className:'q29-set-actions',children:[button(showHistory?'Hide set history':scope==='all'?'Full set price history':scope==='armour'?'Armour price history':'Weapons price history',()=>setShowHistory(v=>!v),{'aria-expanded':showHistory,className:'q29-set-primary'}),button('Edit set',onEdit),button('Remove set',onDelete,{className:'q29-set-remove'})]})]}),
+     showHistory&&h(SetHistory,{set:view,refreshVersion:historyProps.refreshVersion}),
+     h('div',{className:'q29-member-list',children:items.map(i=>{const q=quotes[i.id]||{};const summary=hs('div',{className:'q29-member',children:[
       hs('div',{className:'q29-member-identity',children:[h(WikiIcon,{item:i,size:28}),button(i.name,()=>onOpen(i),{className:'q29-member-open',title:'Open item details for '+i.name})]}),
       hs('div',{className:'q29-member-prices',children:[hs('div',{children:[h('small',{children:'GE guide'}),h('strong',{children:money(i.price)})]}),hs('div',{className:'q29-buy',children:[h('small',{children:'Instant buy'}),h('strong',{children:money(q.high)}),q.highTime?h('small',{title:new Date(q.highTime).toLocaleString(),children:age(q.highTime)}):null]}),hs('div',{className:'q29-sell',children:[h('small',{children:'Instant sell'}),h('strong',{children:money(q.low)}),q.lowTime?h('small',{title:new Date(q.lowTime).toLocaleString(),children:age(q.lowTime)}):null]})]})
      ]});return h('div',{className:'q29-member-wrap',children:WatchDetail?h(WatchDetail,{item:i,history:historyProps.hist[i.id],load:historyProps.load,quote:q,refreshAll:()=>historyProps.refreshMember?historyProps.refreshMember(i.id):historyProps.refresh(),refreshing:historyProps.refreshing,refreshVersion:historyProps.refreshVersion,suspended:historyProps.trendId===i.id,summary,onOpen}):summary},i.id)})}),
@@ -303,13 +332,13 @@
     hs('label',{className:'q29-set-field',children:['Add equipment',h('input',{value:query,placeholder:'Search GE items…',autoComplete:'off',onChange:e=>setQuery(e.target.value),onKeyDown:e=>{if(e.key==='Escape')setQuery('');if(e.key==='Enter'&&matches.length){e.preventDefault();add(matches[0])}}})]}),
     status?h('div',{className:'q29-set-status',role:'status',children:status==='Item catalogue unavailable'?button(status+' · Retry',()=>setRetry(x=>x+1)):status}):normalize(query).length>=2&&!matches.length?h('p',{className:'q29-set-status',children:'No matching items'}):null,
     matches.length>0&&h('div',{className:'q29-set-matches',children:matches.map(i=>{const added=draft.items.some(x=>x.id===i.id);return hs('button',{type:'button',disabled:added||draft.items.length>=MAX_ITEMS,onClick:()=>add(i),children:[h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,alt:'',width:24,height:24}),h('span',{children:i.name}),h('strong',{children:added?'Added':'+'})]},i.id)})}),
-    draft.items.length>0?h('div',{className:'q29-set-draft-list',children:draft.items.map(i=>hs('div',{children:[h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,alt:'',width:24,height:24}),h('span',{children:i.name}),button('×',()=>setDraft(old=>({...old,items:old.items.filter(x=>x.id!==i.id)})),{'aria-label':'Remove '+i.name+' from draft',title:'Remove '+i.name})]},i.id))}):h('p',{className:'q29-set-status',children:'No items in this set yet.'}),
+    draft.items.length>0?h('div',{className:'q29-set-draft-list',children:draft.items.map(i=>hs('div',{children:[h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,alt:'',width:24,height:24}),h('span',{children:i.name}),h('select',{className:'q29-kind-select','aria-label':'Equipment type for '+i.name,value:i.kind||'auto',onChange:e=>{const value=e.target.value;setDraft(old=>({...old,items:old.items.map(x=>x.id===i.id?{...x,kind:value==='auto'?undefined:value}:x)}))},children:[['auto','Auto · '+itemKind({...i,kind:undefined})],['armour','Armour'],['weapons','Weapon'],['other','Other']].map(([value,label])=>h('option',{value,children:label},value))}),button('×',()=>setDraft(old=>({...old,items:old.items.filter(x=>x.id!==i.id)})),{'aria-label':'Remove '+i.name+' from draft',title:'Remove '+i.name})]},i.id))}):h('p',{className:'q29-set-status',children:'No items in this set yet.'}),
     hs('div',{className:'q29-set-actions',children:[h('span',{className:'q29-set-status',children:draft.items.length+' items'}),button('Save set',onSave,{className:'q29-set-primary',disabled:!draft.name.trim()||!draft.items.length})]})
    ]});
   }
   return function EquipmentSets({sets,quotes={},refreshing,refresh,onOpen,onSave,onRemove,pinControls,setPinControls,liveError,hist={},load,refreshVersion=0,trendId,refreshMember,onMove}){
    const [browse,setBrowse]=useState(false),[search,setSearch]=useState(''),[style,setStyle]=useState('All styles'),[type,setType]=useState('All types'),[draft,setDraft]=useState(null),[notice,setNotice]=useState(''),[expanded,setExpanded]=useState(()=>new Set()),[catalogue,setCatalogue]=useState(()=>availablePresets([])),[catStatus,setCatStatus]=useState('idle'),[retry,setRetry]=useState(0);
-   const [editing,setEditing]=useState(false),[sort,setSort]=usePrefs('priceSetSort','default'),[watchView,setWatchView]=usePrefs('priceSetView','list');
+   const [editing,setEditing]=useState(false),[sort,setSort]=usePrefs('priceSetSort','default'),[watchView,setWatchView]=usePrefs('priceSetView','list'),[scopes,setScopes]=usePrefs('priceSetScopes',{});
    const reorder=useReorder(onMove),compactWatch=watchView==='compact'&&!editing;
    const searchActive=browse||normalize(search).length>=1||style!=='All styles'||type!=='All types';
    useEffect(()=>{if(!searchActive||catStatus==='ready')return;let current=true;setCatStatus('loading');getCatalog().then(c=>{if(current){setCatalogue(availablePresets(c));setCatStatus('ready')}}).catch(()=>{if(current)setCatStatus('error')});return()=>{current=false}},[searchActive,retry]);
@@ -319,16 +348,19 @@
    const toggleEditing=()=>{reorder.stop();if(!editing){setSort('default');setExpanded(new Set())}else if(draft?.id)setDraft(null);setEditing(v=>!v)};
    const trackedItems=sets.flatMap(s=>s.items),guideChecked=Math.max(0,...trackedItems.map(i=>Number(i.lastUpdated)||0)),guidePartial=trackedItems.some(i=>!i.lastUpdated||guideChecked-Number(i.lastUpdated)>1000);
    const guideStatus=refreshing?'Checking guide prices…':guideChecked?'Guide checked: '+new Date(guideChecked).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(guidePartial?' (some older)':''):'Guide prices not checked';
-   const trends=new Map(sets.map(s=>[s.id,setTrend(s,hist)]));
+   const partsById=new Map(sets.map(s=>[s.id,setParts(s)]));
+   const views=new Map(sets.map(s=>[s.id,scopedSet(s,scopes[s.id],partsById.get(s.id))]));
+   const trends=new Map(sets.map(s=>[s.id,setTrend(views.get(s.id),hist)]));
+   const changeScope=(id,scope)=>setScopes(old=>({...old,[id]:scope}));
    const setChange=s=>trends.get(s.id)?.change??-1e12;
-   const setPrice=s=>{const result=totals(s.items,quotes).guide;return result.count===s.items.length?result.sum:-1};
+   const setPrice=s=>{const items=views.get(s.id).items,result=totals(items,quotes).guide;return result.count===items.length?result.sum:-1};
    const ordered=[...sets].sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='price'?setPrice(b)-setPrice(a):sort==='change'?setChange(b)-setChange(a):0);
    const open=id=>setExpanded(old=>new Set(compactWatch?[id]:[...old,id]));
    const clearSearch=()=>{setBrowse(false);setSearch('');setStyle('All styles');setType('All types')};
    const track=p=>{setNotice('');try{onSave(p.set);open(p.set.id);clearSearch()}catch(e){setNotice(e.message||'Unable to track set')}};
    const saveDraft=()=>{if(!draft)return;try{const id=draft.id||'custom:'+(window.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)),set={...draft,id};onSave(set);open(id);setDraft(null);setNotice('');clearSearch()}catch(e){setNotice(e.message||'Unable to save set')}};
    const edit=set=>{setDraft({id:set.id,name:set.name,items:set.items.map(i=>({...i}))});clearSearch();setNotice('')};
-   const remove=set=>{if(!window.confirm('Remove "'+set.name+'" from your tracked equipment sets?'))return;onRemove(set.id);setExpanded(old=>{const next=new Set(old);next.delete(set.id);return next});if(draft?.id===set.id)setDraft(null)};
+   const remove=set=>{if(!window.confirm('Remove "'+set.name+'" from your tracked equipment sets?'))return;onRemove(set.id);setScopes(old=>{const next={...old};delete next[set.id];return next});setExpanded(old=>{const next=new Set(old);next.delete(set.id);return next});if(draft?.id===set.id)setDraft(null)};
    return hs('div',{className:'q29-equipment-sets',children:[
     hs('div',{className:'bg-rs3-panel rounded-lg p-6 q22-add-panel q23-price-controls q29-set-controls','data-pinned':pinControls,children:[
      h(ControlsHead,{title:'Add equipment sets to track',count:sets.length,refreshing,refresh,pinControls,setPinControls}),
@@ -346,10 +378,10 @@
     hs('div',{className:'bg-rs3-panel rounded-lg p-6 q22-tracked-panel q29-set-tracked',children:[
      h(TrackedHead,{title:'Tracked Sets',count:sets.length,noun:'set',editing,onEdit:toggleEditing,guideStatus}),
      sets.length>0&&h(WatchToolbar,{editing,sort,setSort,refreshing,trendError:trackedItems.some(i=>hist[i.id]?.error),liveError,cachedQuotes:Object.keys(quotes).length>0,seriesError:false,compactWatch,setWatchView:switchView}),
-     sets.length?h('div',{ref:reorder.list,className:compactWatch?'q22-compact-grid q29-set-grid':'q29-set-list'+(editing?' q19-edit-list':''),'aria-label':compactWatch?'Compact tracked sets':'Tracked equipment sets',children:ordered.map(set=>h(SetCard,{set,quotes,expanded:!editing&&expanded.has(set.id),onToggle:()=>toggle(set.id),onOpen,onEdit:()=>edit(set),onDelete:()=>remove(set),historyProps,trend:trends.get(set.id),editing,compact:compactWatch,reorder},set.id))}):h('p',{className:'q29-set-empty',children:'No sets tracked yet. Search or select a combat style to find equipment.'})
+     sets.length?h('div',{ref:reorder.list,className:compactWatch?'q22-compact-grid q29-set-grid':'q29-set-list'+(editing?' q19-edit-list':''),'aria-label':compactWatch?'Compact tracked sets':'Tracked equipment sets',children:ordered.map(set=>h(SetCard,{set,activeSet:views.get(set.id),parts:partsById.get(set.id),onScope:scope=>changeScope(set.id,scope),quotes,expanded:!editing&&expanded.has(set.id),onToggle:()=>toggle(set.id),onOpen,onEdit:()=>edit(set),onDelete:()=>remove(set),historyProps,trend:trends.get(set.id),editing,compact:compactWatch,reorder},set.id))}):h('p',{className:'q29-set-empty',children:'No sets tracked yet. Search or select a combat style to find equipment.'})
     ]})
    ]});
   };
  }
- window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,createComponent};
+ window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,itemKind,setParts,scopedSet,createComponent};
 })();
