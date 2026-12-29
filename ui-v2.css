@@ -1274,6 +1274,11 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-armour-class[data-armour-class=hybrid]:is(.theme-light *){--armour-class-text:#8f3263;--armour-class-bg:#fce7f4;--armour-class-border:#d6a2bf}
 #root main .q29-set-meta .q29-armour-class{padding:0 4px;margin-left:2px;font-size:9px}
 #root main .q29-catalog-head>.q29-set-primary{flex:none;white-space:nowrap}
+/* Icon-only track action keeps room for longer set names and price labels. */
+#root main .q29-equipment-sets .q29-track-button{display:grid;place-items:center;flex:none;width:34px;height:34px;min-width:34px;padding:0;border-radius:6px}
+#root main .q29-track-button svg{display:block;pointer-events:none}
+#root main .q29-equipment-sets .q29-track-button[data-tracked=true]{background:var(--rs3-input);color:var(--ui-accent);border-color:var(--rs3-border);opacity:1}
+@media(pointer:coarse){#root main .q29-equipment-sets .q29-track-button{width:38px;height:38px;min-width:38px}}
 #root main .q29-preview-price{flex:0 0 auto;width:clamp(158px,25cqi,184px);display:grid;gap:3px;align-self:center;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}
 #root main .q29-preview-guide,#root main .q29-preview-trade{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 5px;text-align:left}
 #root main .q29-preview-guide>span{font-size:10px;color:var(--ui-muted);line-height:1.2}
