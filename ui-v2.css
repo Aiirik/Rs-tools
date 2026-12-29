@@ -1350,3 +1350,70 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
    price requests. Matching raw items can start a user-defined set. */
 #root main .q29-more-results{justify-self:center;align-self:center;margin:3px 0;padding:6px 12px;font-size:11px}
 #root main .q29-raw-matches{display:grid;gap:6px;min-width:0}
+
+/* The pop-out preference is a peer of the compact toggle. Set details reuse
+   the same card/member/chart markup in an accessible, scrollable native modal. */
+#root main .q22-watch-toolbar .q29-popout-toggle{margin-left:0;border-radius:6px;padding:0}
+#root main .q22-watch-toolbar .q29-popout-toggle[aria-pressed=true]{color:var(--ui-on,#10261d);background:var(--ui-accent);border-color:var(--ui-accent)}
+#root main .q29-popout-toggle:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+#root main .q29-set-chevron svg{display:block}
+.q5-trend-dialog.q29-set-dialog{width:min(1120px,calc(100vw - 28px));max-height:calc(100dvh - 28px)}
+.q29-set-dialog-inner{min-width:0;padding:0 14px 14px}
+.q29-set-dialog-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -14px 10px;padding:12px 14px;background:var(--rs3-panel);border-bottom:1px solid var(--rs3-border)}
+.q29-set-dialog-head h3{font-size:17px;line-height:1.3;min-width:0;overflow-wrap:anywhere;margin:0}
+#root main .q29-set-dialog .q29-dialog-close{display:grid;place-items:center;flex:0 0 34px;padding:0}
+#root main .q29-dialog-card .q29-set-summary{cursor:default;grid-template-columns:minmax(110px,.72fr) minmax(0,1.5fr) clamp(90px,16cqi,175px)}
+#root main .q29-dialog-card .q29-set-identity{align-items:center}
+#root main .q29-dialog-card .q29-set-name small{font-size:12px}
+#root main .q29-dialog-card .q29-set-scope{align-self:stretch;justify-content:center}
+@container(max-width:650px){
+ #root main .q29-set-card.q29-dialog-card .q29-set-summary{grid-template-columns:minmax(0,1fr) clamp(78px,23cqi,130px)}
+ #root main .q29-set-card.q29-dialog-card .q29-set-identity{grid-area:1/1}
+ #root main .q29-set-card.q29-dialog-card .q29-set-trend{grid-area:1/2}
+ #root main .q29-set-card.q29-dialog-card .q29-set-totals{grid-area:2/1/3/-1;border-top:1px solid var(--rs3-border);padding-top:7px}
+ #root main .q29-set-card.q29-dialog-card .q29-set-total:first-child{border-left:0;padding-left:0}
+}
+@media(max-width:560px){
+ .q5-trend-dialog.q29-set-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ .q29-set-dialog-inner{padding:0 8px 8px}
+ .q29-set-dialog-head{margin:0 -8px 8px;padding:9px 8px}
+ .q29-set-dialog-head h3{font-size:15px}
+}
+
+/* Equipment catalogue filters: compact toolbar and reusable native dialog. */
+#root main .q29-style-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-top:9px}
+#root main .q29-style-row .q29-style-filters{margin-top:0;flex:1;min-width:0}
+#root main .q29-filter-button{flex:none;white-space:nowrap}
+#root main .q29-filter-button-content{display:inline-flex;gap:5px;align-items:center;justify-content:center}
+#root main .q29-filter-button[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--ui-on,#141414)!important;border-color:var(--ui-accent)!important;font-weight:650}
+.q5-trend-dialog.q29-filter-dialog{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#root main .q29-filter-inner{display:flex;flex-direction:column;min-width:0;padding:0 14px}
+#root main .q29-filter-body{display:grid;gap:12px;padding:2px 0 13px}
+#root main .q29-filter-group{display:grid;gap:8px;border:1px solid var(--rs3-border);border-radius:7px;padding:9px 10px 10px;min-width:0;margin:0}
+#root main .q29-filter-group legend{font-size:13px;font-weight:650;padding:0 5px;color:var(--rs3-text)}
+#root main .q29-filter-group small{color:var(--ui-muted);font-size:11px}
+#root main .q29-filter-roles{display:flex;gap:6px;flex-wrap:wrap}
+#root main .q29-filter-roles button[aria-pressed=true]{background:var(--role-bg,var(--ui-accent))!important;color:var(--role-fg,var(--ui-on,#141414))!important;border-color:var(--role-border,var(--ui-accent))!important;font-weight:650}
+#root main .q29-filter-roles button[data-role=Power]{--role-bg:#352746;--role-fg:#cdb1ff;--role-border:#a481d7}
+#root main .q29-filter-roles button[data-role=Tank]{--role-bg:#463020;--role-fg:#ffb77d;--role-border:#cf9166}
+#root main .q29-filter-roles button[data-role=Hybrid]{--role-bg:#442b3a;--role-fg:#f1a8d1;--role-border:#d28ab6}
+#root main .q29-filter-roles button[data-role=Power]:is(.theme-light *){--role-bg:#eee4ff;--role-fg:#5e2d93;--role-border:#bba1df}
+#root main .q29-filter-roles button[data-role=Tank]:is(.theme-light *){--role-bg:#fff0e1;--role-fg:#914a10;--role-border:#dfa671}
+#root main .q29-filter-roles button[data-role=Hybrid]:is(.theme-light *){--role-bg:#fce7f4;--role-fg:#8f3263;--role-border:#d6a2bf}
+#root main .q29-tier-fields{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+#root main .q29-tier-fields .q29-filter-field:first-child{flex:2 1 142px}
+#root main .q29-tier-fields .q29-filter-field:not(:first-child){flex:1 1 70px;min-width:70px}
+#root main .q29-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#root main .q29-filter-field{display:grid;gap:5px;min-width:0;color:var(--ui-muted);font-size:12px}
+#root main .q29-filter-field select,#root main .q29-filter-field input{width:100%;min-width:0;min-height:34px;background:var(--rs3-input);color:var(--rs3-text);border:1px solid var(--rs3-border);border-radius:5px;font:inherit;font-size:13px;padding:6px 8px}
+#root main .q29-filter-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--rs3-text)}
+#root main .q29-filter-check input{accent-color:var(--ui-accent)}
+#root main .q29-filter-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;margin:0 -14px;padding:10px 14px;background:var(--rs3-panel);border-top:1px solid var(--rs3-border)}
+#root main .q29-filter-footer small{margin-right:auto;color:var(--ui-muted);font-size:11px}
+#root main .q29-filter-dialog .q29-dialog-close{display:grid;place-items:center;flex:0 0 34px;font-size:22px;padding:0}
+@media(max-width:450px){
+ #root main .q29-filter-inner{padding:0 8px}
+ #root main .q29-filter-grid{grid-template-columns:1fr}
+ #root main .q29-filter-footer{margin:0 -8px;padding:8px}
+ #root main .q29-filter-footer small{flex:1;min-width:80px}
+}
