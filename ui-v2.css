@@ -4,6 +4,9 @@ body,.theme-dark{--rs3-bg:#151719;--rs3-panel:#202326;--rs3-input:#191c1f;--rs3-
 .theme-light{--rs3-bg:#f5f6f7;--rs3-panel:#fff;--rs3-input:#f7f8f9;--rs3-border:#dce1e4;--rs3-text:#252b30;--rs3-heading:#161b20;--ui-muted:#5c6670;--ui-accent:#216b54;--ui-on:#fff;--ui-hover:#e5f1eb;--ui-nav:#fff;--ui-positive:#216b54;--ui-negative:#aa303a}
 .theme-midnight{--rs3-bg:#101721;--rs3-panel:#192331;--rs3-input:#121b27;--rs3-border:#354459;--rs3-text:#e4ebf4;--rs3-heading:#f3f6fa;--ui-muted:#a5b3c5;--ui-accent:#91baf5;--ui-on:#11233b;--ui-hover:#24364d;--ui-nav:#151e2b;--ui-positive:#81cfad;--ui-negative:#f49b9b}
 .theme-runescapre-2026{--rs3-bg:#191613;--rs3-panel:#25211d;--rs3-input:#1c1916;--rs3-border:#433b31;--rs3-text:#e1d7c8;--rs3-heading:#f1e7d8;--ui-muted:#b6a99a;--ui-accent:#d7b77b;--ui-on:#21190b;--ui-hover:#342c21;--ui-nav:#201c18;--ui-positive:#83c7a2;--ui-negative:#f49b9b}
+/* One trade palette across all cards, tables, charts and themes. */
+body,.theme-dark,.theme-light,.theme-midnight,.theme-runescapre-2026{--q9-buy:#8eb9f4;--q9-sell:var(--ui-positive)}
+.theme-light{--q9-buy:#285ca3}
 body{background:var(--rs3-bg);color:var(--rs3-text)}
 
 /* Classic layout: the original app controls and sections, with restrained styling. */
@@ -203,8 +206,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q8-season-table .q4-table th,.q8-season-table .q4-table td{padding:6px}
 
 /* RS3 reported transaction data; retain guide history and existing controls. */
-.q9-quote{--q9-buy:#8eb9f4;--q9-sell:var(--ui-positive);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
-.theme-light .q9-quote,.theme-light .q9-chart{--q9-buy:#285ca3}
+.q9-quote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 .q9-quote>div{padding:8px 10px;border:1px solid var(--rs3-border);border-radius:6px;background:var(--rs3-input);min-width:0}
 .q9-quote span,.q9-quote small{display:block;color:var(--ui-muted);font-size:10px;line-height:1.4;overflow-wrap:anywhere}
 .q9-quote strong{display:block;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -216,7 +218,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q9-mode button{flex:1;min-width:110px;padding:7px;background:var(--rs3-input);border:1px solid var(--rs3-border);font-size:13px;color:var(--rs3-text)}
 #root main .q9-mode button[aria-pressed=true]{background:var(--ui-hover);border-color:var(--ui-accent);color:var(--ui-accent)}
 .q9-trade-panel{min-width:0}
-.q9-chart{--q9-buy:#8eb9f4;--q9-sell:var(--ui-positive);margin:8px 0}
+.q9-chart{margin:8px 0}
 .q9-readout{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;font-size:12px;color:var(--ui-muted);padding:4px 8px}
 .q9-readout strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .q9-trade-panel a{color:var(--ui-accent);text-decoration:underline}
@@ -244,8 +246,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 .q11-history-panel .q9-readout>*,.q11-history-panel .q5-point-readout>*{min-width:0;overflow-wrap:anywhere}
 
 /* Compact trade analysis shared by inline and popup views. */
-.q12-analysis{--q9-buy:#8eb9f4;--q9-sell:var(--ui-positive);min-width:0;margin:12px 0;padding-top:10px;border-top:1px solid var(--rs3-border)}
-.theme-light .q12-analysis{--q9-buy:#285ca3}
+.q12-analysis{min-width:0;margin:12px 0;padding-top:10px;border-top:1px solid var(--rs3-border)}
 .q12-analysis-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .q12-analysis-head h4{font-size:14px;font-weight:600;color:var(--rs3-heading)}
 .q12-analysis-head>span{font-size:11px;color:var(--ui-muted)}
@@ -340,8 +341,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q15-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:36px;padding:7px 6px;border:1px solid var(--rs3-border);background:var(--rs3-input);color:var(--ui-muted);font-size:12px;font-weight:600;text-align:center;line-height:1.35}
 #root main .q15-tabs button[aria-expanded=true]{color:var(--ui-accent);border-color:var(--ui-accent);background:var(--ui-hover)}
 .q15-caret{flex-shrink:0}
-.q15-trades{--q9-buy:#8eb9f4;--q9-sell:var(--ui-positive);min-width:0;padding-top:10px}
-.theme-light .q15-trades{--q9-buy:#285ca3}
+.q15-trades{min-width:0;padding-top:10px}
 .q15-controls{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
 .q15-controls label{display:grid;gap:4px;flex:1 1 120px;min-width:0;color:var(--ui-muted);font-size:11px}
 #root main .q15-controls select{width:100%;font-size:12px;padding:5px 8px}
@@ -1054,8 +1054,8 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-set-total{display:grid;align-content:start;gap:3px;min-width:0;padding-left:8px;border-left:1px solid var(--rs3-border)}
 #root main .q29-set-total strong{font-size:13px;line-height:1.2;color:var(--rs3-heading);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 #root main .q29-set-total small{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-#root main .q29-buy strong{color:var(--ui-positive)}
-#root main .q29-sell strong{color:var(--ui-negative)}
+#root main .q29-set-total.q29-buy strong,#root main .q29-set-total small.q9-high{color:var(--q9-buy)}
+#root main .q29-set-total.q29-sell strong,#root main .q29-set-total small.q9-low{color:var(--q9-sell)}
 #root main .q29-set-chevron{font-size:11px;color:var(--ui-muted);text-align:center}
 #root main .q29-set-details{border-top:1px solid var(--rs3-border);padding:8px 10px;min-width:0}
 #root main .q29-set-detail-bar{margin-bottom:7px}
@@ -1103,7 +1103,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-catalog-expanded>button{justify-self:start}
 #root main .q29-preview-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:5px}
 #root main .q29-preview-items>div{display:flex;gap:7px;align-items:center;min-width:0;padding:4px 6px;background:var(--rs3-input);border-radius:5px}
-#root main .q29-preview-items>div span{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
+#root main .q29-preview-items>div>.q29-preview-item-name{flex:1;min-width:0;font-size:12px;overflow-wrap:anywhere}
 #root main .q29-preview-items>div button{padding:4px 7px!important}
 #root main .q29-history{display:grid;gap:9px;min-width:0;border:1px solid var(--rs3-border);background:var(--rs3-panel);border-radius:7px;padding:10px;margin-bottom:9px}
 #root main .q29-history>h4,#root main .q29-basket-stats h4{font-weight:650;font-size:13px}
@@ -1264,22 +1264,31 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 }
 
 /* Price estimates before tracking: give the total its own compact column. */
-#root main .q29-preview-price{flex:0 0 auto;min-width:86px;display:grid;gap:3px;text-align:right;align-self:center;line-height:1.25}
-#root main .q29-preview-price small{font-size:10px;color:var(--ui-muted);white-space:nowrap}
-#root main .q29-preview-price strong{color:var(--rs3-heading);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#root main .q29-preview-price[data-partial=true] strong{color:var(--ui-muted)}
+#root main .q29-preview-price{flex:0 0 auto;min-width:128px;display:grid;gap:1px;text-align:right;align-self:center;line-height:1.2}
+#root main .q29-preview-price>small{font-size:10px;color:var(--ui-muted);white-space:nowrap}
+#root main .q29-preview-price>strong{color:var(--rs3-heading);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#root main .q29-preview-price[data-partial=true]>strong{color:var(--ui-muted)}
 #root main .q29-catalog-head>.q29-set-primary{flex:none;white-space:nowrap}
 #root main .q29-preview-item-price{font-size:11px;color:var(--rs3-heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+#root main .q29-preview-trades{display:grid;gap:1px;font-size:10px;line-height:1.25;font-variant-numeric:tabular-nums;font-weight:500}
+#root main .q29-preview-trade{display:flex;justify-content:flex-end;gap:5px;align-items:baseline;white-space:nowrap}
+#root main .q29-preview-trade>b{font-weight:650}
+#root main .q29-preview-item-values{display:grid;gap:1px;text-align:right;flex:none;line-height:1.2}
+#root main .q29-preview-items{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#root .q4-table th.q9-high,#root .q4-table td.q9-high{color:var(--q9-buy)}
+#root .q4-table th.q9-low,#root .q4-table td.q9-low{color:var(--q9-sell)}
 #root main .q29-preview-warning{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0}
 #root main .q29-preview-warning button{padding:3px 6px;font-size:11px}
 @container(max-width:460px){
  #root main .q29-catalog-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
  #root main .q29-catalog-head>.q29-catalog-preview{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px}
- #root main .q29-catalog-head>.q29-preview-price{text-align:left;padding-left:4px}
+ #root main .q29-catalog-head>.q29-preview-price{text-align:left;padding-left:4px;justify-self:start}
+ #root main .q29-catalog-head .q29-preview-trade{justify-content:flex-start}
  #root main .q29-catalog-head>.q29-set-primary{justify-self:end}
 }
 @container(max-width:350px){
  #root main .q29-preview-items>div{flex-wrap:wrap}
- #root main .q29-preview-items>div span{flex-basis:calc(100% - 38px)}
- #root main .q29-preview-item-price{margin-left:35px;flex:1}
+ #root main .q29-preview-items>div>.q29-preview-item-name{flex-basis:calc(100% - 38px)}
+ #root main .q29-preview-item-values{margin-left:35px;flex:1;text-align:left}
+ #root main .q29-preview-item-values .q29-preview-trade{justify-content:flex-start}
 }
