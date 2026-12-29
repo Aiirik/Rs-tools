@@ -207,7 +207,7 @@
   return {rows,timestep};
  }
  async function loadMembers(items,fetcher){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(3,items.length)},async()=>{while(next<items.length){const j=next++;try{out[j]={value:await fetcher(items[j].id)}}catch(error){out[j]={error}}}}));return out}
- function createComponent({React,jsx:runtime,exact,fmt,age,WikiIcon,find,getCatalog,WatchDetail,getGuide,getSeries,GuideChart,GuideStats,trendData,TradeChart,SeasonControls,ControlsHead,TrackedHead,WatchToolbar,RemoveButton,Grip,usePrefs,useReorder,change}){
+ function createComponent({React,jsx:runtime,exact,fmt,age,WikiIcon,ItemSummary,find,getCatalog,WatchDetail,getGuide,getSeries,GuideChart,GuideStats,trendData,TradeChart,SeasonControls,ControlsHead,TrackedHead,WatchToolbar,RemoveButton,Grip,usePrefs,useReorder,change}){
   const {useState,useEffect,useRef}=React,{jsx:h,jsxs:hs}=runtime;
   const button=(label,onClick,props={})=>{const {key,...rest}=props;return h('button',{type:'button',onClick,...rest,children:label},key)};
   const money=n=>positive(n)?exact(n):'—';
@@ -313,10 +313,7 @@
     expanded&&hs('div',{className:'q29-set-details',children:[
      hs('div',{className:'q29-set-detail-bar',children:[h('small',{children:last?'Guide checked '+new Date(last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(stale?' · some older or unavailable':''):'Guide prices not checked'}),hs('div',{className:'q29-set-actions',children:[button(showHistory?'Hide set history':scope==='all'?'Full set price history':scope==='armour'?'Armour price history':'Weapons price history',()=>setShowHistory(v=>!v),{'aria-expanded':showHistory,className:'q29-set-primary'}),button('Edit set',onEdit),button('Remove set',onDelete,{className:'q29-set-remove'})]})]}),
      showHistory&&h(SetHistory,{set:view,refreshVersion:historyProps.refreshVersion}),
-     h('div',{className:'q29-member-list',children:items.map(i=>{const q=quotes[i.id]||{};const summary=hs('div',{className:'q29-member',children:[
-      hs('div',{className:'q29-member-identity',children:[h(WikiIcon,{item:i,size:28}),button(i.name,()=>onOpen(i),{className:'q29-member-open',title:'Open item details for '+i.name})]}),
-      hs('div',{className:'q29-member-prices',children:[hs('div',{children:[h('small',{children:'GE guide'}),h('strong',{children:money(i.price)})]}),hs('div',{className:'q29-buy',children:[h('small',{children:'Instant buy'}),h('strong',{children:money(q.high)}),q.highTime?h('small',{title:new Date(q.highTime).toLocaleString(),children:age(q.highTime)}):null]}),hs('div',{className:'q29-sell',children:[h('small',{children:'Instant sell'}),h('strong',{children:money(q.low)}),q.lowTime?h('small',{title:new Date(q.lowTime).toLocaleString(),children:age(q.lowTime)}):null]})]})
-     ]});return h('div',{className:'q29-member-wrap',children:WatchDetail?h(WatchDetail,{item:i,history:historyProps.hist[i.id],load:historyProps.load,quote:q,refreshAll:()=>historyProps.refreshMember?historyProps.refreshMember(i.id):historyProps.refresh(),refreshing:historyProps.refreshing,refreshVersion:historyProps.refreshVersion,suspended:historyProps.trendId===i.id,summary,onOpen}):summary},i.id)})}),
+     h('div',{className:'q29-member-list q22-watch-list',children:items.map(i=>{const q=quotes[i.id]||{},summary=h(ItemSummary,{item:i,history:historyProps.hist[i.id],quote:q,onOpen,member:true});return h('div',{className:'q29-member-wrap q4-watch-row',children:WatchDetail?h(WatchDetail,{item:i,history:historyProps.hist[i.id],load:historyProps.load,quote:q,refreshAll:()=>historyProps.refreshMember?historyProps.refreshMember(i.id):historyProps.refresh(),refreshing:historyProps.refreshing,refreshVersion:historyProps.refreshVersion,suspended:historyProps.trendId===i.id,summary,onOpen}):summary},i.id)})}),
      h('p',{className:'q29-set-note',children:'Reported buy/sell totals combine the latest available trades, which may have different timestamps. Partial totals exclude items without prices.'})
     ]})
    ]});
