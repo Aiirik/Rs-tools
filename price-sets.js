@@ -207,6 +207,31 @@
   return {rows,timestep};
  }
  async function loadMembers(items,fetcher){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(3,items.length)},async()=>{while(next<items.length){const j=next++;try{out[j]={value:await fetcher(items[j].id)}}catch(error){out[j]={error}}}}));return out}
+ // Pack the sprites into flexible strips rather than assigning every piece an identical tile.
+ // Select the arrangement giving the largest smallest sprite, then use spare room on shorter strips.
+ function artworkLayout(count,width=76,height=52){
+  const gap=1;
+  if(!count)return {direction:'row',groups:[]};
+  let best=null;
+  for(const direction of ['row','column']){
+   const primary=direction==='row'?width:height,cross=direction==='row'?height:width;
+   for(let strips=1;strips<=count;strips++){
+    const counts=Array.from({length:strips},(_,i)=>Math.floor(count/strips)+(i<count%strips?1:0));
+    const limits=counts.map(n=>(cross-(n-1)*gap)/n),room=primary-(strips-1)*gap;
+    const unit=Math.floor(Math.min(room/strips,...limits));
+    if(unit<1)continue;
+    const sizes=counts.map(()=>unit);
+    let spare=room-unit*strips;
+    for(const i of sizes.map((_,i)=>i).sort((a,b)=>limits[b]-limits[a])){
+     const extra=Math.max(0,Math.floor(Math.min(spare,limits[i]-sizes[i])));
+     sizes[i]+=extra;spare-=extra;
+    }
+    const area=counts.reduce((sum,n,i)=>sum+n*sizes[i]**2,0);
+    if(!best||unit>best.unit||unit===best.unit&&area>best.area)best={direction,unit,area,groups:counts.map((n,i)=>({count:n,size:sizes[i]}))};
+   }
+  }
+  return best||{direction:'row',groups:[{count,size:1}]};
+ }
  function createComponent({React,jsx:runtime,exact,fmt,age,WikiIcon,ItemSummary,find,getCatalog,WatchDetail,getGuide,getSeries,GuideChart,GuideStats,trendData,TradeChart,SeasonControls,ControlsHead,TrackedHead,WatchToolbar,RemoveButton,Grip,usePrefs,useReorder,change}){
   const {useState,useEffect,useRef}=React,{jsx:h,jsxs:hs}=runtime;
   const button=(label,onClick,props={})=>{const {key,...rest}=props;return h('button',{type:'button',onClick,...rest,children:label},key)};
@@ -291,6 +316,22 @@
     hs('small',{className:'q29-spark-caption',children:[h('strong',{className:delta===null?'':delta>=0?'q29-spark-up':'q29-spark-down',children:pct}),h('span',{children:'GE / 7d'+(stale?' · stale':'')})]})
    ]});
   }
+  function SetArtwork({items}){
+   const ref=useRef(null),[bounds,setBounds]=useState({width:76,height:52});
+   useEffect(()=>{
+    const node=ref.current;if(!node)return;
+    const measure=()=>{const width=node.clientWidth,height=node.clientHeight;if(width>0&&height>0)setBounds(old=>old.width===width&&old.height===height?old:{width,height})};
+    measure();
+    if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect()}
+    window.addEventListener('resize',measure);return()=>window.removeEventListener('resize',measure);
+   },[]);
+   const layout=artworkLayout(items.length,bounds?.width||76,bounds?.height||52);
+   let start=0;
+   return h('span',{className:'q29-set-icon-stack','data-art-direction':layout.direction,ref,'aria-hidden':true,children:layout.groups.map(({count,size},index)=>{
+    const pieces=items.slice(start,start+count);start+=count;
+    return h('span',{className:'q29-art-strip',style:{'--q29-sprite-size':size+'px'},children:pieces.map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:size,height:size,alt:'',loading:'lazy',onError:e=>{e.currentTarget.style.visibility='hidden'}},i.id))},index)
+   })});
+  }
   function ScopeIcon({scope}){
    const paths=scope==='all'?['M12 3 3 8l9 5 9-5-9-5Z','m3 12 9 5 9-5','m3 16 9 5 9-5']:scope==='armour'?['M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6l-8-3Z','M12 7v10']:['M3 3h4l11 11-4 4L3 7V3Z','m12 20 8-8','m16 16 5 5','m19 21 2-2'];
    return h('svg',{className:'q29-scope-icon',width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.65,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:paths.map((d,i)=>h('path',{d},i))});
@@ -299,7 +340,7 @@
    const [showHistory,setShowHistory]=useState(false);
    const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
    const sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
-   const identity=hs('span',{className:'q29-set-identity',children:[h('span',{className:'q29-set-icon-stack','aria-hidden':true,children:items.slice(0,3).map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:25,height:25,alt:'',loading:'lazy',onError:e=>{e.currentTarget.hidden=true}},i.id))}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons')})]})]});
+   const identity=hs('span',{className:'q29-set-identity',children:[h(SetArtwork,{items}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons')})]})]});
    const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:items.length,kind:'sell',mini:compact&&!expanded})]});
    const visual=reorder?.visual,dragging=visual?.id===set.id,drop=visual?.target===set.id&&!dragging?(visual.after?' q19-drop-after':' q19-drop-before'):'';
    if(editing)return hs('article',{className:'q29-set-card q29-set-edit-row q19-edit-row'+(dragging?' q19-dragging':'')+drop,'data-watch-id':set.id,children:[
@@ -384,5 +425,5 @@
    ]});
   };
  }
- window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,itemKind,setParts,scopedSet,createComponent};
+ window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,itemKind,setParts,scopedSet,artworkLayout,createComponent};
 })();
