@@ -156,6 +156,17 @@
   const maps=histories.map(rows=>{const m=new Map();for(const p of [...(rows||[])].sort((a,b)=>a.timestamp-b.timestamp)){if(Number.isFinite(p.timestamp)&&positive(p.price))m.set(Math.floor(p.timestamp/DAY)*DAY,p.price)}return m});
   return [...maps[0].keys()].filter(t=>maps.every(m=>m.has(t))).sort((a,b)=>a-b).map(timestamp=>({timestamp,price:maps.reduce((n,m)=>n+m.get(timestamp),0)}));
  }
+ // Compact set trends deliberately use the same complete-day data as full charts.
+ function setTrend(set,hist={}){
+  const records=set.items.map(i=>hist[i.id]);
+  if(records.some(r=>!r?.points?.length)){
+   return {points:[],change:null,status:records.some(r=>!r?.points?.length&&r?.error)?'unavailable':'loading',stale:false};
+  }
+  const combined=combineGuide(records.map(r=>r.points));
+  const last=combined.at(-1),points=last?combined.filter(p=>p.timestamp>=last.timestamp-30*DAY):[];
+  const previous=last?[...combined].reverse().find(p=>p.timestamp<=last.timestamp-7*DAY):null;
+  return {points,change:previous&&last.timestamp-previous.timestamp<=9*DAY?(last.price/previous.price-1)*100:null,status:points.length>1?'ready':'empty',stale:records.some(r=>!!r.error)||!!last&&Date.now()-last.timestamp>3*DAY};
+ }
  // Use same-period member averages, not simulated set transactions. Missing
  // members on either side mean no observation for that side. No invented volume.
  function combineTrades(series){
@@ -232,7 +243,28 @@
     ]})
    ]});
   }
-  function SetCard({set,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,editing=false,compact=false,reorder}){
+  function SetSpark({trend}){
+   const {points,status,stale,change:delta}=trend;
+   if(status!=='ready')return hs('span',{className:'q29-set-trend q29-spark-placeholder',title:status==='unavailable'?'Some member histories could not load. Use Refresh all to retry.':status==='empty'?'Not enough complete set observations in the last 30 days.':'Loading all members’ GE guide histories',children:[
+    h('span',{className:'q29-spark-empty-line','aria-hidden':true}),
+    h('small',{children:status==='loading'?'Loading trend…':status==='unavailable'?'Trend unavailable':'Not enough history'})
+   ]});
+   const w=120,hgt=32,pad=3,first=points[0],last=points.at(-1),lo=Math.min(...points.map(p=>p.price)),hi=Math.max(...points.map(p=>p.price)),dt=last.timestamp-first.timestamp;
+   const x=p=>pad+(p.timestamp-first.timestamp)/Math.max(1,dt)*(w-2*pad),y=p=>hi===lo?hgt/2:pad+(hi-p.price)/(hi-lo)*(hgt-2*pad);
+   const rising=last.price>=first.price,stroke=rising?'var(--ui-positive)':'var(--ui-negative)';
+   const pct=delta===null?'—':(delta>0?'+':'')+delta.toFixed(1)+'%';
+   const date=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'UTC',month:'short',day:'numeric'});
+   const title='30-day combined GE guide trend · '+date(first.timestamp)+' – '+date(last.timestamp)+' · '+exact(first.price)+' → '+exact(last.price)+' · 7-day change '+pct+(stale?' · stale member data':'');
+   return hs('span',{className:'q29-set-trend',title,children:[
+    hs('svg',{className:'q29-set-spark',viewBox:'0 0 '+w+' '+hgt,preserveAspectRatio:'none',role:'img','aria-label':title,children:[
+     h('line',{x1:pad,y1:hgt-pad,x2:w-pad,y2:hgt-pad,stroke:'var(--rs3-border)',strokeWidth:1,vectorEffect:'non-scaling-stroke'}),
+     ...points.slice(1).map((p,i)=>{const prev=points[i];return h('line',{x1:x(prev),y1:y(prev),x2:x(p),y2:y(p),stroke,strokeWidth:1.7,strokeLinecap:'round',strokeDasharray:p.timestamp-prev.timestamp>DAY?'3 3':undefined,vectorEffect:'non-scaling-stroke'},p.timestamp)}),
+     h('circle',{cx:x(last),cy:y(last),r:2.1,fill:stroke})
+    ]}),
+    hs('small',{className:'q29-spark-caption',children:[h('strong',{className:delta===null?'':delta>=0?'q29-spark-up':'q29-spark-down',children:pct}),h('span',{children:'GE / 7d'+(stale?' · stale':'')})]})
+   ]});
+  }
+  function SetCard({set,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder}){
    const [showHistory,setShowHistory]=useState(false);
    const sum=totals(set.items,quotes),last=Math.max(0,...set.items.map(i=>i.lastUpdated||0)),stale=set.items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
    const identity=hs('span',{className:'q29-set-identity',children:[h('span',{className:'q29-set-icon-stack','aria-hidden':true,children:set.items.slice(0,3).map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:25,height:25,alt:'',loading:'lazy',onError:e=>{e.currentTarget.hidden=true}},i.id))}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:set.items.length+' items'})]})]});
@@ -246,6 +278,7 @@
    return hs('article',{className:'q29-set-card'+(compact?' q29-compact-card':''),'data-expanded':expanded,children:[
     hs('button',{type:'button',className:'q29-set-summary','aria-expanded':expanded,onClick:onToggle,children:[
      identity,prices,
+     h(SetSpark,{trend:trend||setTrend(set,historyProps.hist)}),
      h('span',{className:'q29-set-chevron','aria-hidden':true,children:expanded?'▲':'▼'})
     ]}),
     expanded&&hs('div',{className:'q29-set-details',children:[
@@ -286,7 +319,8 @@
    const toggleEditing=()=>{reorder.stop();if(!editing){setSort('default');setExpanded(new Set())}else if(draft?.id)setDraft(null);setEditing(v=>!v)};
    const trackedItems=sets.flatMap(s=>s.items),guideChecked=Math.max(0,...trackedItems.map(i=>Number(i.lastUpdated)||0)),guidePartial=trackedItems.some(i=>!i.lastUpdated||guideChecked-Number(i.lastUpdated)>1000);
    const guideStatus=refreshing?'Checking guide prices…':guideChecked?'Guide checked: '+new Date(guideChecked).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(guidePartial?' (some older)':''):'Guide prices not checked';
-   const setChange=s=>change(combineGuide(s.items.map(i=>hist[i.id]?.points||[])),7)??-1e12;
+   const trends=new Map(sets.map(s=>[s.id,setTrend(s,hist)]));
+   const setChange=s=>trends.get(s.id)?.change??-1e12;
    const setPrice=s=>{const result=totals(s.items,quotes).guide;return result.count===s.items.length?result.sum:-1};
    const ordered=[...sets].sort((a,b)=>sort==='name'?a.name.localeCompare(b.name):sort==='price'?setPrice(b)-setPrice(a):sort==='change'?setChange(b)-setChange(a):0);
    const open=id=>setExpanded(old=>new Set(compactWatch?[id]:[...old,id]));
@@ -312,10 +346,10 @@
     hs('div',{className:'bg-rs3-panel rounded-lg p-6 q22-tracked-panel q29-set-tracked',children:[
      h(TrackedHead,{title:'Tracked Sets',count:sets.length,noun:'set',editing,onEdit:toggleEditing,guideStatus}),
      sets.length>0&&h(WatchToolbar,{editing,sort,setSort,refreshing,trendError:trackedItems.some(i=>hist[i.id]?.error),liveError,cachedQuotes:Object.keys(quotes).length>0,seriesError:false,compactWatch,setWatchView:switchView}),
-     sets.length?h('div',{ref:reorder.list,className:compactWatch?'q22-compact-grid q29-set-grid':'q29-set-list'+(editing?' q19-edit-list':''),'aria-label':compactWatch?'Compact tracked sets':'Tracked equipment sets',children:ordered.map(set=>h(SetCard,{set,quotes,expanded:!editing&&expanded.has(set.id),onToggle:()=>toggle(set.id),onOpen,onEdit:()=>edit(set),onDelete:()=>remove(set),historyProps,editing,compact:compactWatch,reorder},set.id))}):h('p',{className:'q29-set-empty',children:'No sets tracked yet. Search or select a combat style to find equipment.'})
+     sets.length?h('div',{ref:reorder.list,className:compactWatch?'q22-compact-grid q29-set-grid':'q29-set-list'+(editing?' q19-edit-list':''),'aria-label':compactWatch?'Compact tracked sets':'Tracked equipment sets',children:ordered.map(set=>h(SetCard,{set,quotes,expanded:!editing&&expanded.has(set.id),onToggle:()=>toggle(set.id),onOpen,onEdit:()=>edit(set),onDelete:()=>remove(set),historyProps,trend:trends.get(set.id),editing,compact:compactWatch,reorder},set.id))}):h('p',{className:'q29-set-empty',children:'No sets tracked yet. Search or select a combat style to find equipment.'})
     ]})
    ]});
   };
  }
- window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,createComponent};
+ window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,createComponent};
 })();
