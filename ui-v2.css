@@ -1008,7 +1008,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-price-tabs button{padding:7px 14px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ui-muted);font-size:13px;font-weight:600;white-space:nowrap}
 #root main .q29-price-tabs button[aria-pressed=true]{background:var(--ui-accent);color:var(--ui-on,#10261d);border-color:var(--ui-accent)}
 #root main .q29-equipment-sets{display:grid;gap:12px;min-width:0}
-#root main .q29-equipment-sets :where(button:not(.q29-set-summary,.q29-member-open,.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove)){border:1px solid var(--rs3-border);border-radius:6px;color:var(--rs3-text);background:var(--rs3-input);font-size:12px;line-height:1.3;padding:7px 10px}
+#root main .q29-equipment-sets :where(button:not(.q29-set-summary,.q29-member-open,.q5-mini-button,.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove)){border:1px solid var(--rs3-border);border-radius:6px;color:var(--rs3-text);background:var(--rs3-input);font-size:12px;line-height:1.3;padding:7px 10px}
 #root main .q29-equipment-sets :where(button:not(.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove):not(:disabled)):hover{background:var(--ui-hover)}
 #root main .q29-equipment-sets button:focus-visible,#root main .q29-price-tabs button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
 #root main .q29-equipment-sets button:disabled{opacity:.55;cursor:default}
@@ -1058,17 +1058,9 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-set-chevron{font-size:11px;color:var(--ui-muted);text-align:center}
 #root main .q29-set-details{border-top:1px solid var(--rs3-border);padding:8px 10px;min-width:0}
 #root main .q29-set-detail-bar{margin-bottom:7px}
-#root main .q29-member-list{border:1px solid var(--rs3-border);border-radius:6px;overflow:hidden;min-width:0}
-#root main .q29-member{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px;border-bottom:1px solid var(--rs3-border);background:var(--rs3-input)}
-#root main .q29-member:last-child{border-bottom:0}
-#root main .q29-member-identity{display:flex;align-items:center;min-width:0;gap:7px}
-#root main .q29-member-identity .q27-wiki-icon{width:28px;height:28px;flex:none}
+#root main .q29-member-list{min-width:0;gap:5px}
 #root main .q29-member-open{min-width:0;background:none;border:0;color:var(--rs3-text);font-size:12px;font-weight:600;text-align:left;line-height:1.3;overflow-wrap:anywhere;padding:3px 0}
 #root main .q29-member-open:hover{color:var(--ui-accent)}
-#root main .q29-member-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
-#root main .q29-member-prices>div{display:grid;align-content:start;gap:2px;min-width:0}
-#root main .q29-member-prices small{font-size:10px;line-height:1.3;color:var(--ui-muted);overflow-wrap:anywhere}
-#root main .q29-member-prices strong{font-size:11px;font-variant-numeric:tabular-nums;line-height:1.3;overflow-wrap:anywhere}
 #root main .q29-set-note{margin:8px 0 0}
 @container(max-width:650px){
  #root main .q29-set-summary{grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -1076,23 +1068,19 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q29-set-chevron{grid-column:2;grid-row:1}
  #root main .q29-set-totals{grid-column:1/-1;grid-row:2}
  #root main .q29-set-total:first-child{padding-left:0;border-left:0}
- #root main .q29-member{grid-template-columns:minmax(0,1fr);gap:6px}
- #root main .q29-member-prices{padding-top:3px}
 }
 @container(max-width:350px){
  #root main .q29-set-summary{padding:8px}
  #root main .q29-set-total{padding-left:5px;gap:2px}
  #root main .q29-set-total strong{font-size:12px}
  #root main .q29-set-total small{font-size:9px}
- #root main .q29-member{padding:7px 5px}
- #root main .q29-member-prices strong{font-size:10px}
 }
 @media(max-width:639px){
  #root main .q29-price-tabs{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #root main .q29-price-tabs button{padding:7px 5px;font-size:12px}
 }
 @media(pointer:coarse){
- #root main .q29-equipment-sets :where(button:not(.q29-set-summary,.q29-member-open,.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove)){min-height:34px}
+ #root main .q29-equipment-sets :where(button:not(.q29-set-summary,.q29-member-open,.q5-mini-button,.q23-refresh-all,.q23-pin-controls,.q19-edit-button,.q22-view-toggle,.q19-grip,.q13-remove)){min-height:34px}
 }
 
 /* Equipment set catalogue and reusable item history layout. */
@@ -1101,7 +1089,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-catalog-search input:focus{outline:2px solid var(--ui-accent);outline-offset:-1px}
 #root main .q29-catalog-search button{flex:none;white-space:nowrap}
 #root main .q29-style-filters{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
-#root main .q29-style-filters button[aria-pressed=true],#root main .q29-type-filters button[aria-pressed=true],#root main .q29-history button[aria-pressed=true],#root main .q29-member-wrap button[aria-expanded=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--ui-on,#141414)!important;font-weight:650}
+#root main .q29-style-filters button[aria-pressed=true],#root main .q29-type-filters button[aria-pressed=true],#root main .q29-history button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--ui-on,#141414)!important;font-weight:650}
 #root main .q29-catalog-status{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--ui-muted)}
 #root main .q29-catalog-results{display:grid;gap:6px;max-height: min(58vh,620px);overflow:auto;overscroll-behavior:contain;padding:2px}
 #root main .q29-catalog-card{border:1px solid var(--rs3-border);border-radius:7px;min-width:0;background:var(--rs3-panel)}
@@ -1125,21 +1113,9 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-basket-stats{display:grid;gap:8px}
 #root main .q29-basket-stats section{min-width:0}
 #root main .q29-basket-stats .q5-stats{margin-top:4px}
-#root main .q29-member-wrap{border-bottom:1px solid var(--rs3-border);padding:6px;min-width:0}
-#root main .q29-member-wrap:last-child{border-bottom:0}
-#root main .q29-member-wrap .q4-watch{margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
-#root main .q29-member-wrap .q29-member{border:0;padding:4px 0}
-#root main .q29-member-wrap .q25-row-actions{display:flex;flex-direction:column;gap:3px;min-width:0}
-#root main .q29-member-wrap .q25-row-actions button{padding:4px 6px!important;font-size:11px!important;min-height:24px}
-#root main .q29-member-wrap .q25-expanded-panel{grid-column:1/-1;min-width:0}
-#root main .q29-member-wrap .q26-short-label{display:none}
-#root main .q29-member-wrap .q26-full-label{display:inline}
 @container(max-width:670px){
  #root main .q29-catalog-card .q29-catalog-preview{align-items:flex-start;flex-direction:column;gap:4px}
  #root main .q29-catalog-icons{max-width:100%}
- #root main .q29-member-wrap .q4-watch{grid-template-columns:minmax(0,1fr)}
- #root main .q29-member-wrap .q25-row-actions{flex-direction:row;flex-wrap:wrap}
- #root main .q29-member-wrap .q25-row-actions button{flex:1}
 }
 @container(max-width:350px){
  #root main .q29-catalog-icons img{width:23px;height:23px}
@@ -1241,3 +1217,13 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-set-draft-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 #root main .q29-kind-select{max-width:105px;min-width:0;flex:none;font-size:11px;color:var(--rs3-text);background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:4px;padding:4px}
 @media (pointer:coarse){#root main .q29-set-scope button{min-height:30px;padding:5px 10px}}
+
+/* Set members share the same layout and market summary as tracked individual items.
+   The nested container measures the actual available width, including the set indentation. */
+#root main .q29-member-list.q22-watch-list>.q29-member-wrap.q4-watch-row:not(.q19-edit-row){padding:7px 8px;border-radius:6px}
+#root main .q29-member-wrap .q29-member-open{display:block;max-width:100%;padding:0;line-height:1.35;font-size:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#root main .q29-member-wrap .q4-mini-trend{color:var(--ui-muted)}
+#root main .q29-member-wrap .q9-compact strong{overflow-wrap:anywhere;line-height:1.3}
+@container(max-width:560px){
+ #root main .q29-member-list.q22-watch-list>.q29-member-wrap.q4-watch-row:not(.q19-edit-row){padding:8px 7px}
+}
