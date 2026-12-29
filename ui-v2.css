@@ -1345,3 +1345,8 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 @container(max-width:245px){
  #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-name strong{font-size:12px}
 }
+
+/* Large equipment catalogues load more rows on request, without flooding GE
+   price requests. Matching raw items can start a user-defined set. */
+#root main .q29-more-results{justify-self:center;align-self:center;margin:3px 0;padding:6px 12px;font-size:11px}
+#root main .q29-raw-matches{display:grid;gap:6px;min-width:0}
