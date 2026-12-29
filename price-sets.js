@@ -584,12 +584,14 @@
    const label=guide.count&&!complete?'GE guide ('+guide.count+'/'+set.items.length+')':cached?'Cached GE guide':itemMatch?'GE guide price':'GE guide total';
    const metadata=itemMatch?'Matching GE item': [preset.style==='Other'?'Unclassified':preset.style,preset.tier!=null?'T'+preset.tier:null,preset.type,preset.set.items.length+' items',preset.source==='catalogue'?'Catalogue match':null].filter(Boolean).join(' · ');
    const value=guide.count?fmt(guide.sum)+' GP':checking?'Checking…':'Unavailable';
+   const actionLabel=tracked?'Already tracking '+preset.name:(itemMatch?'Start set with ':'Track ')+preset.name;
+   const actionTitle=tracked?'Set already tracked':disabled?'Maximum tracked sets reached':itemMatch?'Start custom set':'Track set';
 
    return hs('article',{className:'q29-catalog-card',children:[
     hs('div',{className:'q29-catalog-head',children:[
      hs('button',{type:'button',className:'q29-catalog-preview',onClick:()=>setOpen(v=>!v),'aria-expanded':open,children:[h('span',{className:'q29-catalog-icons',children:preset.set.items.map(sprite)}),hs('span',{className:'q29-catalog-text',children:[hs('span',{className:'q29-catalog-title',children:[h('strong',{children:preset.name}),armourBadge(preset.armourClass)]}),h('small',{children:metadata}),h('small',{className:'q29-preview-link',children:open?'Hide items ▲':itemMatch?'Preview item ▼':'Preview items ▼'})]})]}),
      hs('span',{className:'q29-preview-price','data-partial':guide.count>0&&!complete,title:guide.count?(complete?'Combined GE guide price: ':'Partial GE guide subtotal: ')+exact(guide.sum)+(cached?' · cached estimate':''):checking?'Checking Grand Exchange guide prices':'No guide price available',children:[hs('span',{className:'q29-preview-guide',children:[h('span',{children:label+':'}),h('strong',{children:value})]}),h(PreviewTradePrices,{metrics:estimate,count:set.items.length,quoteReady,quoteError})]}),
-     button(itemMatch?'+ Start set':tracked?'Tracked':'+ Track set',onTrack,{disabled:tracked||disabled,className:'q29-set-primary','aria-label':(itemMatch?'Start set with ':'Track ')+preset.name})
+     button(h('svg',{width:18,height:18,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2.2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:h('path',{d:tracked?'m5 12 4 4L19 6':'M12 5v14M5 12h14'})}),onTrack,{disabled:tracked||disabled,className:'q29-set-primary q29-track-button','data-tracked':tracked,'aria-label':actionLabel,title:actionTitle})
     ]}),
     open&&hs('div',{className:'q29-catalog-expanded',children:[
      h('div',{className:'q29-preview-items',children:set.items.map(i=>hs('div',{children:[
