@@ -502,29 +502,22 @@
   return {rows,timestep};
  }
  async function loadMembers(items,fetcher){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(3,items.length)},async()=>{while(next<items.length){const j=next++;try{out[j]={value:await fetcher(items[j].id)}}catch(error){out[j]={error}}}}));return out}
- // Pack the sprites into flexible strips rather than assigning every piece an identical tile.
- // Select the arrangement giving the largest smallest sprite, then use spare room on shorter strips.
+ // Fit the largest common square sprite size to the available area. All
+ // pieces share that one size, including a short or partially filled strip.
+ // Rows are centered and preferred on ties for natural reading order.
  function artworkLayout(count,width=76,height=52,gap=1){
-  if(!count)return {direction:'row',groups:[]};
+  if(!count)return {direction:'row',unit:0,groups:[]};
   let best=null;
-  for(const direction of ['row','column']){
+  for(const direction of ['column','row']){
    const primary=direction==='row'?width:height,cross=direction==='row'?height:width;
    for(let strips=1;strips<=count;strips++){
     const counts=Array.from({length:strips},(_,i)=>Math.floor(count/strips)+(i<count%strips?1:0));
-    const limits=counts.map(n=>(cross-(n-1)*gap)/n),room=primary-(strips-1)*gap;
-    const unit=Math.floor(Math.min(room/strips,...limits));
+    const unit=Math.floor(Math.min((primary-(strips-1)*gap)/strips,...counts.map(n=>(cross-(n-1)*gap)/n)));
     if(unit<1)continue;
-    const sizes=counts.map(()=>unit);
-    let spare=room-unit*strips;
-    for(const i of sizes.map((_,i)=>i).sort((a,b)=>limits[b]-limits[a])){
-     const extra=Math.max(0,Math.floor(Math.min(spare,limits[i]-sizes[i])));
-     sizes[i]+=extra;spare-=extra;
-    }
-    const area=counts.reduce((sum,n,i)=>sum+n*sizes[i]**2,0);
-    if(!best||unit>best.unit||unit===best.unit&&area>best.area)best={direction,unit,area,groups:counts.map((n,i)=>({count:n,size:sizes[i]}))};
+    if(!best||unit>best.unit)best={direction,unit,area:count*unit**2,groups:counts.map(n=>({count:n,size:unit}))};
    }
   }
-  return best||{direction:'row',groups:[{count,size:1}]};
+  return best||{direction:'row',unit:1,groups:[{count,size:1}]};
  }
  function createComponent({React,jsx:runtime,exact,fmt,age,WikiIcon,ItemSummary,find,getCatalog,getPrices,WatchDetail,getGuide,getSeries,GuideChart,GuideStats,trendData,TradeChart,SeasonControls,ControlsHead,TrackedHead,WatchToolbar,RemoveButton,Grip,usePrefs,useReorder,change}){
   const {useState,useEffect,useRef}=React,{jsx:h,jsxs:hs}=runtime;
@@ -643,9 +636,9 @@
    },[]);
    const layout=artworkLayout(items.length,bounds?.width||76,bounds?.height||52,wide?3:1);
    let start=0;
-   return h('span',{className:'q29-set-icon-stack','data-art-direction':layout.direction,ref,'aria-hidden':true,children:layout.groups.map(({count,size},index)=>{
+   return h('span',{className:'q29-set-icon-stack','data-art-direction':layout.direction,style:{'--q29-sprite-size':layout.unit+'px'},ref,'aria-hidden':true,children:layout.groups.map(({count},index)=>{
     const pieces=items.slice(start,start+count);start+=count;
-    return h('span',{className:'q29-art-strip',style:{'--q29-sprite-size':size+'px'},children:pieces.map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:size,height:size,alt:'',loading:'lazy',onError:e=>{e.currentTarget.style.visibility='hidden'}},i.id))},index)
+    return h('span',{className:'q29-art-strip',children:pieces.map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:layout.unit,height:layout.unit,alt:'',loading:'lazy',onError:e=>{e.currentTarget.style.visibility='hidden'}},i.id))},index)
    })});
   }
   function ScopeIcon({scope}){
