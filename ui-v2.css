@@ -1179,3 +1179,10 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-identity{gap:4px}
  #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-total strong{font-size:11px}
 }
+#root main .q29-search-input{position:relative;flex:1;min-width:0}
+#root main .q29-search-input .q29-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ui-muted);pointer-events:none}
+#root main .q29-search-input input{padding-left:38px}
+#root main .q29-set-edit-actions .q13-remove{background:transparent;border:1px solid transparent;border-radius:6px;color:var(--ui-negative)}
+#root main .q29-set-edit-actions .q13-remove:hover,#root main .q29-set-edit-actions .q13-remove:focus-visible{border-color:var(--rs3-border);background:var(--ui-hover);color:var(--ui-negative)}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-totals{grid-template-columns:repeat(3,minmax(0,1fr))}
+#root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-name strong{line-height:1.25}
