@@ -1262,3 +1262,24 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 @container(max-width:245px){
  #root main .q29-set-icon-stack{width:min(56px,43%);height:48px}
 }
+
+/* Price estimates before tracking: give the total its own compact column. */
+#root main .q29-preview-price{flex:0 0 auto;min-width:86px;display:grid;gap:3px;text-align:right;align-self:center;line-height:1.25}
+#root main .q29-preview-price small{font-size:10px;color:var(--ui-muted);white-space:nowrap}
+#root main .q29-preview-price strong{color:var(--rs3-heading);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#root main .q29-preview-price[data-partial=true] strong{color:var(--ui-muted)}
+#root main .q29-catalog-head>.q29-set-primary{flex:none;white-space:nowrap}
+#root main .q29-preview-item-price{font-size:11px;color:var(--rs3-heading);font-variant-numeric:tabular-nums;white-space:nowrap}
+#root main .q29-preview-warning{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0}
+#root main .q29-preview-warning button{padding:3px 6px;font-size:11px}
+@container(max-width:460px){
+ #root main .q29-catalog-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px}
+ #root main .q29-catalog-head>.q29-catalog-preview{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:5px}
+ #root main .q29-catalog-head>.q29-preview-price{text-align:left;padding-left:4px}
+ #root main .q29-catalog-head>.q29-set-primary{justify-self:end}
+}
+@container(max-width:350px){
+ #root main .q29-preview-items>div{flex-wrap:wrap}
+ #root main .q29-preview-items>div span{flex-basis:calc(100% - 38px)}
+ #root main .q29-preview-item-price{margin-left:35px;flex:1}
+}
