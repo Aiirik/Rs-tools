@@ -291,6 +291,10 @@
     hs('small',{className:'q29-spark-caption',children:[h('strong',{className:delta===null?'':delta>=0?'q29-spark-up':'q29-spark-down',children:pct}),h('span',{children:'GE / 7d'+(stale?' · stale':'')})]})
    ]});
   }
+  function ScopeIcon({scope}){
+   const paths=scope==='all'?['M12 3 3 8l9 5 9-5-9-5Z','m3 12 9 5 9-5','m3 16 9 5 9-5']:scope==='armour'?['M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6l-8-3Z','M12 7v10']:['M3 3h4l11 11-4 4L3 7V3Z','m12 20 8-8','m16 16 5 5','m19 21 2-2'];
+   return h('svg',{className:'q29-scope-icon',width:15,height:15,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.65,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:paths.map((d,i)=>h('path',{d},i))});
+  }
   function SetCard({set,activeSet,parts,onScope,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder}){
    const [showHistory,setShowHistory]=useState(false);
    const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
@@ -304,12 +308,12 @@
     hs('div',{className:'q29-set-edit-actions',children:[button('Edit set',onEdit,{'aria-label':'Edit '+set.name}),h(RemoveButton,{onClick:onDelete,label:'Remove '+set.name})]})
    ]});
    return hs('article',{className:'q29-set-card'+(compact?' q29-compact-card':'')+(parts.mixed?' q29-has-scope':''),'data-expanded':expanded,children:[
+    parts.mixed&&h('div',{className:'q29-set-scope',role:'group','aria-label':'Equipment included in '+set.name,children:[['all','All'],['armour','Armour'],['weapons','Weapons']].map(([value,label])=>button(h(ScopeIcon,{scope:value}),()=>onScope(value),{'aria-pressed':scope===value,'aria-label':label+' ('+parts[value].length+' items) for '+set.name,title:'Show '+label.toLowerCase()+' · '+parts[value].length+' items',key:value}))}),
     hs('button',{type:'button',className:'q29-set-summary','aria-expanded':expanded,onClick:onToggle,children:[
      identity,prices,
      h(SetSpark,{trend:trend||setTrend(view,historyProps.hist)}),
      h('span',{className:'q29-set-chevron','aria-hidden':true,children:expanded?'▲':'▼'})
     ]}),
-    parts.mixed&&h('div',{className:'q29-set-scope',role:'group','aria-label':'Equipment included in '+set.name,children:[['all','All'],['armour','Armour'],['weapons','Weapons']].map(([value,label])=>button(label,()=>onScope(value),{'aria-pressed':scope===value,'aria-label':label+' ('+parts[value].length+' items) for '+set.name,title:'Show '+label.toLowerCase()+' · '+parts[value].length+' items',key:value}))}),
     expanded&&hs('div',{className:'q29-set-details',children:[
      hs('div',{className:'q29-set-detail-bar',children:[h('small',{children:last?'Guide checked '+new Date(last).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(stale?' · some older or unavailable':''):'Guide prices not checked'}),hs('div',{className:'q29-set-actions',children:[button(showHistory?'Hide set history':scope==='all'?'Full set price history':scope==='armour'?'Armour price history':'Weapons price history',()=>setShowHistory(v=>!v),{'aria-expanded':showHistory,className:'q29-set-primary'}),button('Edit set',onEdit),button('Remove set',onDelete,{className:'q29-set-remove'})]})]}),
      showHistory&&h(SetHistory,{set:view,refreshVersion:historyProps.refreshVersion}),
