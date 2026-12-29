@@ -173,12 +173,12 @@
   const {useState,useEffect,useRef}=React,{jsx:h,jsxs:hs}=runtime;
   const button=(label,onClick,props={})=>{const {key,...rest}=props;return h('button',{type:'button',onClick,...rest,children:label},key)};
   const money=n=>positive(n)?exact(n):'—';
-  function Total({label,metric,count,kind}){
+  function Total({label,metric,count,kind,mini=false}){
    const missing=metric.count!==count;
    return hs('span',{className:'q29-set-total q29-'+kind,children:[
-    h('span',{children:label}),
+    h('span',{children:mini?label.replace(/ total$/,''):label}),
     h('strong',{title:metric.count?exact(metric.sum):'No quote available',children:metric.count?fmt(metric.sum)+' GP':'—'}),
-    h('small',{children:missing?(metric.count?metric.count+'/'+count+' priced · partial':'No prices'):exact(metric.sum)})
+    (!mini||missing)&&h('small',{children:missing?(metric.count?metric.count+'/'+count+' priced · partial':'No prices'):exact(metric.sum)})
    ]});
   }
   const sprite=i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:28,height:28,alt:i.name,loading:'lazy',onError:e=>{e.currentTarget.style.visibility='hidden'}},i.id);
@@ -236,7 +236,7 @@
    const [showHistory,setShowHistory]=useState(false);
    const sum=totals(set.items,quotes),last=Math.max(0,...set.items.map(i=>i.lastUpdated||0)),stale=set.items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
    const identity=hs('span',{className:'q29-set-identity',children:[h('span',{className:'q29-set-icon-stack','aria-hidden':true,children:set.items.slice(0,3).map(i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:25,height:25,alt:'',loading:'lazy',onError:e=>{e.currentTarget.hidden=true}},i.id))}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:set.items.length+' items'})]})]});
-   const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:set.items.length,kind:'guide'}),h(Total,{label:'Instant buy total',metric:sum.buy,count:set.items.length,kind:'buy'}),h(Total,{label:'Instant sell total',metric:sum.sell,count:set.items.length,kind:'sell'})]});
+   const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:set.items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:set.items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:set.items.length,kind:'sell',mini:compact&&!expanded})]});
    const visual=reorder?.visual,dragging=visual?.id===set.id,drop=visual?.target===set.id&&!dragging?(visual.after?' q19-drop-after':' q19-drop-before'):'';
    if(editing)return hs('article',{className:'q29-set-card q29-set-edit-row q19-edit-row'+(dragging?' q19-dragging':'')+drop,'data-watch-id':set.id,children:[
     h('button',{type:'button',className:'q19-grip',title:'Drag to reorder or use arrow keys','aria-label':'Reorder '+set.name,...reorder?.handle?.(set.id),children:h(Grip,{})}),
@@ -298,7 +298,7 @@
    return hs('div',{className:'q29-equipment-sets',children:[
     hs('div',{className:'bg-rs3-panel rounded-lg p-6 q22-add-panel q23-price-controls q29-set-controls','data-pinned':pinControls,children:[
      h(ControlsHead,{title:'Add equipment sets to track',count:sets.length,refreshing,refresh,pinControls,setPinControls}),
-     hs('div',{className:'q29-catalog-search',children:[h('input',{value:search,placeholder:'Search equipment sets',autoComplete:'off',spellCheck:false,'aria-label':'Search equipment sets',onChange:e=>{setSearch(e.target.value);setDraft(null)},onKeyDown:e=>{if(e.key==='Escape')clearSearch()}}),button('+ Custom set',()=>{setDraft({id:null,name:'',items:[]});clearSearch();setNotice('')},{disabled:sets.length>=MAX_SETS})]}),
+     hs('div',{className:'q29-catalog-search',children:[hs('div',{className:'q29-search-input',children:[hs('svg',{className:'q29-search-icon',width:20,height:20,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,children:[h('circle',{cx:11,cy:11,r:7}),h('path',{d:'m20 20-4-4'})]}),h('input',{value:search,placeholder:'Search equipment sets',autoComplete:'off',spellCheck:false,'aria-label':'Search equipment sets',onChange:e=>{setSearch(e.target.value);setDraft(null)},onKeyDown:e=>{if(e.key==='Escape')clearSearch()}})]}),button('+ Custom set',()=>{setDraft({id:null,name:'',items:[]});clearSearch();setNotice('')},{disabled:sets.length>=MAX_SETS})]}),
      h('div',{className:'q29-style-filters',role:'group','aria-label':'Combat style',children:styles.map(v=>button(v,()=>{setStyle(v);setBrowse(true);setDraft(null)},{'aria-pressed':style===v&&(v!=='All styles'||searchActive),key:v}))}),
      searchActive&&h('div',{className:'q29-type-filters',role:'group','aria-label':'Equipment type',children:types.map(v=>button(v,()=>{setType(v);setBrowse(true);setDraft(null)},{'aria-pressed':type===v,key:v}))}),
      searchActive&&hs('div',{className:'q29-set-picker',children:[
