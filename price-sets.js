@@ -307,6 +307,7 @@
   const {useState,useEffect,useRef}=React,{jsx:h,jsxs:hs}=runtime;
   const button=(label,onClick,props={})=>{const {key,...rest}=props;return h('button',{type:'button',onClick,...rest,children:label},key)};
   const money=n=>positive(n)?exact(n):'—';
+  const armourBadge=kind=>kind?h('span',{className:'q29-armour-class','data-armour-class':kind.toLowerCase(),title:kind+' armour',children:kind},'armour-class'):null;
   const previewLoader=createPreviewPriceLoader(getPrices||(()=>Promise.resolve({})));
   function Total({label,metric,count,kind,mini=false}){
    const missing=metric.count!==count;
@@ -368,7 +369,7 @@
 
    return hs('article',{className:'q29-catalog-card',children:[
     hs('div',{className:'q29-catalog-head',children:[
-     hs('button',{type:'button',className:'q29-catalog-preview',onClick:()=>setOpen(v=>!v),'aria-expanded':open,children:[h('span',{className:'q29-catalog-icons',children:preset.set.items.map(sprite)}),hs('span',{className:'q29-catalog-text',children:[hs('span',{className:'q29-catalog-title',children:[h('strong',{children:preset.name}),preset.armourClass&&h('span',{className:'q29-armour-class',title:preset.armourClass+' armour',children:preset.armourClass})]}),h('small',{children:preset.style+' · T'+preset.tier+' · '+preset.type+' · '+preset.set.items.length+' items'}),h('small',{className:'q29-preview-link',children:open?'Hide items ▲':'Preview items ▼'})]})]}),
+     hs('button',{type:'button',className:'q29-catalog-preview',onClick:()=>setOpen(v=>!v),'aria-expanded':open,children:[h('span',{className:'q29-catalog-icons',children:preset.set.items.map(sprite)}),hs('span',{className:'q29-catalog-text',children:[hs('span',{className:'q29-catalog-title',children:[h('strong',{children:preset.name}),armourBadge(preset.armourClass)]}),h('small',{children:preset.style+' · T'+preset.tier+' · '+preset.type+' · '+preset.set.items.length+' items'}),h('small',{className:'q29-preview-link',children:open?'Hide items ▲':'Preview items ▼'})]})]}),
      hs('span',{className:'q29-preview-price','data-partial':guide.count>0&&!complete,title:guide.count?(complete?'Combined GE guide price: ':'Partial GE guide subtotal: ')+exact(guide.sum)+(cached?' · cached estimate':''):checking?'Checking Grand Exchange guide prices':'No guide price available',children:[hs('span',{className:'q29-preview-guide',children:[h('span',{children:label+':'}),h('strong',{children:value})]}),h(PreviewTradePrices,{metrics:estimate,count:set.items.length,quoteReady,quoteError})]}),
      button(tracked?'Tracked':'+ Track set',onTrack,{disabled:tracked||disabled,className:'q29-set-primary','aria-label':'Track '+preset.name})
     ]}),
@@ -431,7 +432,7 @@
    const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
    const armourClass=setArmourClass(view),sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
    const wideArtwork=compact&&!expanded&&!editing;
-   const name=hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:(scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'))+(armourClass?' · '+armourClass:'')})]},'name');
+   const name=hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),hs('small',{className:'q29-set-meta',children:[scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'),armourClass?' ':null,armourBadge(armourClass)]})]},'name');
    const artwork=h(SetArtwork,{items,wide:wideArtwork},'artwork');
    const identity=hs('span',{className:'q29-set-identity',children:wideArtwork?[name,artwork]:[artwork,name]});
    const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:items.length,kind:'sell',mini:compact&&!expanded})]});
