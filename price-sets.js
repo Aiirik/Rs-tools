@@ -281,8 +281,7 @@
  async function loadMembers(items,fetcher){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(3,items.length)},async()=>{while(next<items.length){const j=next++;try{out[j]={value:await fetcher(items[j].id)}}catch(error){out[j]={error}}}}));return out}
  // Pack the sprites into flexible strips rather than assigning every piece an identical tile.
  // Select the arrangement giving the largest smallest sprite, then use spare room on shorter strips.
- function artworkLayout(count,width=76,height=52){
-  const gap=1;
+ function artworkLayout(count,width=76,height=52,gap=1){
   if(!count)return {direction:'row',groups:[]};
   let best=null;
   for(const direction of ['row','column']){
@@ -407,8 +406,8 @@
     hs('small',{className:'q29-spark-caption',children:[h('strong',{className:delta===null?'':delta>=0?'q29-spark-up':'q29-spark-down',children:pct}),h('span',{children:'GE / 7d'+(stale?' · stale':'')})]})
    ]});
   }
-  function SetArtwork({items}){
-   const ref=useRef(null),[bounds,setBounds]=useState({width:76,height:52});
+  function SetArtwork({items,wide=false}){
+   const ref=useRef(null),[bounds,setBounds]=useState(wide?{width:260,height:44}:{width:76,height:52});
    useEffect(()=>{
     const node=ref.current;if(!node)return;
     const measure=()=>{const width=node.clientWidth,height=node.clientHeight;if(width>0&&height>0)setBounds(old=>old.width===width&&old.height===height?old:{width,height})};
@@ -416,7 +415,7 @@
     if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(measure);observer.observe(node);return()=>observer.disconnect()}
     window.addEventListener('resize',measure);return()=>window.removeEventListener('resize',measure);
    },[]);
-   const layout=artworkLayout(items.length,bounds?.width||76,bounds?.height||52);
+   const layout=artworkLayout(items.length,bounds?.width||76,bounds?.height||52,wide?3:1);
    let start=0;
    return h('span',{className:'q29-set-icon-stack','data-art-direction':layout.direction,ref,'aria-hidden':true,children:layout.groups.map(({count,size},index)=>{
     const pieces=items.slice(start,start+count);start+=count;
@@ -431,7 +430,10 @@
    const [showHistory,setShowHistory]=useState(false);
    const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
    const armourClass=setArmourClass(view),sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
-   const identity=hs('span',{className:'q29-set-identity',children:[h(SetArtwork,{items}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:(scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'))+(armourClass?' · '+armourClass:'')})]})]});
+   const wideArtwork=compact&&!expanded&&!editing;
+   const name=hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:(scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'))+(armourClass?' · '+armourClass:'')})]},'name');
+   const artwork=h(SetArtwork,{items,wide:wideArtwork},'artwork');
+   const identity=hs('span',{className:'q29-set-identity',children:wideArtwork?[name,artwork]:[artwork,name]});
    const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:items.length,kind:'sell',mini:compact&&!expanded})]});
    const visual=reorder?.visual,dragging=visual?.id===set.id,drop=visual?.target===set.id&&!dragging?(visual.after?' q19-drop-after':' q19-drop-before'):'';
    if(editing)return hs('article',{className:'q29-set-card q29-set-edit-row q19-edit-row'+(dragging?' q19-dragging':'')+drop,'data-watch-id':set.id,children:[
