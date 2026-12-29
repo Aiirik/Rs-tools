@@ -98,10 +98,24 @@
   if(t>=70)add('deathdealer-'+t,'T'+t+' Deathdealer robes',necro,t,deaths('Deathdealer'),'necro power');
   add('death-skull-'+t,'T'+t+' Death guard & skull lantern',necro,t,['Death guard','Skull lantern'].map(n=>n+' (tier '+t+')'),'necro weapons');
  }
+ // Armour classifications are explicit catalogue metadata, not guesses from tier or defence bonuses.
+ // RuneScape Wiki: Armour, Armour/Magic_armour, Armour/Ranged_armour, Armour/Melee_armour,
+ // Armour/Necromancy_armour and individual equipment pages.
+ const powerPresets=new Set(['necro95-full','necro95-armour','elite-tectonic','vestments','trimmed-masterwork','masterwork-magic','elite-sirenic','elite-dracolich','skeletal','virtus','tectonic','tumeken-resplendence','subjugation','spined','armadyl','pernix','sirenic','masterwork-ranged','dracolich','bandos','torva','malevolent','masterwork','dragon','rock-shell','anima-seren','anima-zamorak','anima-zaros','refined-anima-seren','refined-anima-zamorak','refined-anima-zaros']);
+ const tankPresets=new Set(['cryptbloom','batwing','mystic','splitbark','grifolic','ganodermic','ahrim','karil','dharok','guthan','torag','verac','green-dhide','blue-dhide','red-dhide','black-dhide','royal-dhide','undead-dhide','granite','bronze-armour','iron-armour','steel-armour','mithril-armour','adamant-armour','rune-armour','orikalkum-armour','necronium-armour','bane-armour','elder-rune-armour']);
+ const hybridPresets=new Set(['obsidian','anima-sliske','refined-anima-sliske','gemstone']);
+ function presetArmourClass(p){
+  if(p.type==='Weapons')return null;
+  if(powerPresets.has(p.id)||p.id.startsWith('deathdealer-'))return 'Power';
+  if(tankPresets.has(p.id)||p.id.startsWith('deathwarden-'))return 'Tank';
+  if(hybridPresets.has(p.id))return 'Hybrid';
+  return null;
+ }
  const types=['All types','Gear','Weapons','Full sets'];
  const mixedIds=new Set(['necro95-full','ahrim','karil','dharok','guthan','torag','verac']);
  for(const p of presets){
   p.type=mixedIds.has(p.id)?'Full sets':p.id.endsWith('-weapons')||/\bweapons?\b/i.test(p.tags)?'Weapons':'Gear';
+  p.armourClass=presetArmourClass(p);if(p.armourClass)p.tags+=' '+p.armourClass.toLowerCase()+' armour';
  }
  // Keep the original full Barrows sets and also offer gear-only versions.
  for(const p of presets.filter(p=>mixedIds.has(p.id)&&p.id!=='necro95-full')){
@@ -109,12 +123,13 @@
  }
  const normalize=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  // Recognise the catalogue's actual equipment roles for both new and saved sets.
- const kinds=['armour','weapons','other'],roleById=new Map(),roleByName=new Map();
+ const kinds=['armour','weapons','other'],roleById=new Map(),roleByName=new Map(),armourClassById=new Map(),armourClassByName=new Map();
  for(const p of presets){
   p.items.forEach((i,index)=>{
    const kind=p.type==='Weapons'?'weapons':p.type==='Full sets'?(p.id==='necro95-full'?(necroWeapons.some(w=>w.id===i.id)?'weapons':'armour'):(index===p.items.length-1?'weapons':'armour')):'armour';
    if(i.id)roleById.set(i.id,kind);
    roleByName.set(normalize(i.name),kind);
+   if(kind==='armour'&&p.armourClass){if(i.id)armourClassById.set(i.id,p.armourClass);armourClassByName.set(normalize(i.name),p.armourClass)}
   });
  }
  function itemKind(i){
@@ -125,6 +140,11 @@
   if(/\b(wand|staff|stave|orb|crossbow|bow|shortbow|longbow|sword|longsword|rapier|dagger|maul|greataxe|warspear|halberd|scimitar|mace|claw|glaive|flail|katana|khopesh|hammers|singularity)\b/.test(name))return 'weapons';
   if(/\b(helm|helmet|hat|hood|cowl|coif|mask|crown|robe|robetop|robeskirt|platebody|platelegs|plateskirt|chestplate|hauberk|chaps|gloves|gauntlets|boots|vambraces|greaves|tassets|brassard|chainskirt|visor|poncho|leggings|hand wraps?|foot wraps?)\b/.test(name))return 'armour';
   return 'other';
+ }
+ function setArmourClass(set){
+  const armour=set.items.filter(i=>itemKind(i)==='armour');
+  const classes=armour.map(i=>armourClassById.get(i.id)||armourClassByName.get(normalize(i.name)));
+  return classes.length&&classes.every(c=>c&&c===classes[0])?classes[0]:null;
  }
  function setParts(set){
   const armour=[],weapons=[];
@@ -338,23 +358,29 @@
    return h('span',{className:'q29-preview-trades',children:['buy','sell'].map(kind=>{
     const metric=metrics[kind],label=kind==='buy'?'Instant buy':'Instant sell',partial=metric.count>0&&metric.count<count;
     const title=label+(metric.count?(count>1?' total':'')+': '+exact(metric.sum)+(partial?' · partial ('+metric.count+'/'+count+' items)':'')+' · latest reported trades'+(quoteError?' · cached prices':''):quoteReady||quoteError?' · no reported price available':' · checking reported trades');
-    return hs('span',{className:'q29-preview-trade '+(kind==='buy'?'q9-high':'q9-low'),title,children:[h('span',{children:short?(kind==='buy'?'Buy':'Sell'):label}),h('b',{children:metric.count?fmt(metric.sum)+' GP'+(partial?' ('+metric.count+'/'+count+')':''):quoteReady||quoteError?'—':'…'})]},kind)
+    return hs('span',{className:'q29-preview-trade '+(kind==='buy'?'q9-high':'q9-low'),title,children:[h('span',{children:(short?(kind==='buy'?'Buy':'Sell'):label)+':'}),h('b',{children:metric.count?fmt(metric.sum)+' GP'+(partial?' ('+metric.count+'/'+count+')':''):quoteReady||quoteError?'—':'…'})]},kind)
    })});
   }
   function PreviewCard({preset,estimate,tracked,onTrack,disabled,onOpen,records,historyProps,quotes,quoteReady,quoteError}){
    const [open,setOpen]=useState(false),[chart,setChart]=useState(false);
    const {set,guide,checking,cached}=estimate,complete=guide.count===set.items.length;
-   const label=guide.count&&!complete?'Partial guide · '+guide.count+'/'+set.items.length:cached?'Cached GE guide':'GE guide total';
+   const label=guide.count&&!complete?'GE guide ('+guide.count+'/'+set.items.length+')':cached?'Cached GE guide':'GE guide total';
    const value=guide.count?fmt(guide.sum)+' GP':checking?'Checking…':'Unavailable';
 
    return hs('article',{className:'q29-catalog-card',children:[
     hs('div',{className:'q29-catalog-head',children:[
-     hs('button',{type:'button',className:'q29-catalog-preview',onClick:()=>setOpen(v=>!v),'aria-expanded':open,children:[h('span',{className:'q29-catalog-icons',children:preset.set.items.map(sprite)}),hs('span',{className:'q29-catalog-text',children:[h('strong',{children:preset.name}),h('small',{children:preset.style+' · T'+preset.tier+' · '+preset.type+' · '+preset.set.items.length+' items'}),h('small',{className:'q29-preview-link',children:open?'Hide items ▲':'Preview items ▼'})]})]}),
-     hs('span',{className:'q29-preview-price','data-partial':guide.count>0&&!complete,title:guide.count?(complete?'Combined GE guide price: ':'Partial GE guide subtotal: ')+exact(guide.sum)+(cached?' · cached estimate':''):checking?'Checking Grand Exchange guide prices':'No guide price available',children:[h('small',{children:label}),h('strong',{children:value}),h(PreviewTradePrices,{metrics:estimate,count:set.items.length,quoteReady,quoteError})]}),
+     hs('button',{type:'button',className:'q29-catalog-preview',onClick:()=>setOpen(v=>!v),'aria-expanded':open,children:[h('span',{className:'q29-catalog-icons',children:preset.set.items.map(sprite)}),hs('span',{className:'q29-catalog-text',children:[hs('span',{className:'q29-catalog-title',children:[h('strong',{children:preset.name}),preset.armourClass&&h('span',{className:'q29-armour-class',title:preset.armourClass+' armour',children:preset.armourClass})]}),h('small',{children:preset.style+' · T'+preset.tier+' · '+preset.type+' · '+preset.set.items.length+' items'}),h('small',{className:'q29-preview-link',children:open?'Hide items ▲':'Preview items ▼'})]})]}),
+     hs('span',{className:'q29-preview-price','data-partial':guide.count>0&&!complete,title:guide.count?(complete?'Combined GE guide price: ':'Partial GE guide subtotal: ')+exact(guide.sum)+(cached?' · cached estimate':''):checking?'Checking Grand Exchange guide prices':'No guide price available',children:[hs('span',{className:'q29-preview-guide',children:[h('span',{children:label+':'}),h('strong',{children:value})]}),h(PreviewTradePrices,{metrics:estimate,count:set.items.length,quoteReady,quoteError})]}),
      button(tracked?'Tracked':'+ Track set',onTrack,{disabled:tracked||disabled,className:'q29-set-primary','aria-label':'Track '+preset.name})
     ]}),
     open&&hs('div',{className:'q29-catalog-expanded',children:[
-     h('div',{className:'q29-preview-items',children:set.items.map(i=>hs('div',{children:[sprite(i),h('span',{className:'q29-preview-item-name',children:i.name}),hs('span',{className:'q29-preview-item-values',children:[h('strong',{className:'q29-preview-item-price',title:positive(i.price)?'GE guide: '+exact(i.price):records[i.id]?.failed?'Guide price unavailable':'Checking guide price',children:positive(i.price)?fmt(i.price)+' GP':records[i.id]?.failed?'—':'…'}),h(PreviewTradePrices,{metrics:totals([i],quotes),count:1,quoteReady,quoteError,short:true})]}),button('Details',()=>onOpen(i),{'aria-label':'View details for '+i.name})]},i.id))}),
+     h('div',{className:'q29-preview-items',children:set.items.map(i=>hs('div',{children:[
+      button(hs('span',{className:'q29-preview-item-identity',children:[sprite(i),hs('span',{className:'q29-preview-item-text',children:[h('strong',{className:'q29-preview-item-name',children:i.name}),h('small',{className:'q29-preview-link',children:'Details'})]})]}),()=>onOpen(i),{className:'q29-preview-item-open','aria-label':'View details for '+i.name}),
+      hs('span',{className:'q29-preview-item-values',children:[
+       hs('span',{className:'q29-preview-guide',children:[h('span',{children:'GE guide:'}),h('strong',{className:'q29-preview-item-price',title:positive(i.price)?'GE guide: '+exact(i.price):records[i.id]?.failed?'Guide price unavailable':'Checking guide price',children:positive(i.price)?fmt(i.price)+' GP':records[i.id]?.failed?'—':'…'})]}),
+       h(PreviewTradePrices,{metrics:totals([i],quotes),count:1,quoteReady,quoteError,short:true})
+      ]})
+     ]},i.id))}),
      button(chart?'Hide set history':'Full set price history',()=>setChart(v=>!v),{'aria-expanded':chart}),
      chart&&h(SetHistory,{set,refreshVersion:historyProps.refreshVersion})
     ]})
@@ -404,8 +430,8 @@
   function SetCard({set,activeSet,parts,onScope,quotes,expanded,onToggle,onOpen,onEdit,onDelete,historyProps,trend,editing=false,compact=false,reorder}){
    const [showHistory,setShowHistory]=useState(false);
    const view=editing?set:activeSet,items=view.items,scope=editing?'all':view.scope;
-   const sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
-   const identity=hs('span',{className:'q29-set-identity',children:[h(SetArtwork,{items}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons')})]})]});
+   const armourClass=setArmourClass(view),sum=totals(items,quotes),last=Math.max(0,...items.map(i=>i.lastUpdated||0)),stale=items.some(i=>!i.lastUpdated||last-i.lastUpdated>1000);
+   const identity=hs('span',{className:'q29-set-identity',children:[h(SetArtwork,{items}),hs('span',{className:'q29-set-name',children:[h('strong',{children:set.name}),h('small',{children:(scope==='all'?items.length+' items':items.length+' of '+set.items.length+' items · '+(scope==='armour'?'Armour':'Weapons'))+(armourClass?' · '+armourClass:'')})]})]});
    const prices=hs('span',{className:'q29-set-totals',children:[h(Total,{label:'GE guide total',metric:sum.guide,count:items.length,kind:'guide',mini:compact&&!expanded}),h(Total,{label:'Instant buy total',metric:sum.buy,count:items.length,kind:'buy',mini:compact&&!expanded}),h(Total,{label:'Instant sell total',metric:sum.sell,count:items.length,kind:'sell',mini:compact&&!expanded})]});
    const visual=reorder?.visual,dragging=visual?.id===set.id,drop=visual?.target===set.id&&!dragging?(visual.after?' q19-drop-after':' q19-drop-before'):'';
    if(editing)return hs('article',{className:'q29-set-card q29-set-edit-row q19-edit-row'+(dragging?' q19-dragging':'')+drop,'data-watch-id':set.id,children:[
@@ -510,5 +536,5 @@
    ]});
   };
  }
- window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,itemKind,setParts,scopedSet,artworkLayout,createPreviewPriceLoader,previewEstimate,createComponent};
+ window.RS3EquipmentSets={presets,cleanSet,sanitizeSets,validSets,allItems,mergeSet,totals,resolvePreset,availablePresets,searchPresets,combineGuide,combineTrades,setTrend,itemKind,setArmourClass,setParts,scopedSet,artworkLayout,createPreviewPriceLoader,previewEstimate,createComponent};
 })();
