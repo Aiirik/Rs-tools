@@ -1202,17 +1202,35 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-set-spark{height:25px}
 #root main .q29-set-grid .q29-compact-card[data-expanded=false] .q29-spark-caption{flex-direction:column;gap:1px;align-items:flex-end}
 
-/* Each mixed tracked set has an independent, non-destructive scope control. */
-#root main .q29-set-scope{display:flex;align-items:center;gap:3px;width:max-content;max-width:100%;padding:0 10px 8px;flex-wrap:wrap}
-#root main .q29-set-scope button{font-size:10px;line-height:1.15;padding:3px 9px;min-height:22px;border-radius:4px;color:var(--ui-muted)}
-#root main .q29-set-scope button[aria-pressed=true]{background:var(--ui-accent-soft,var(--rs3-input));border-color:var(--ui-positive);color:var(--ui-positive);font-weight:650}
-#root main .q29-set-scope button:focus-visible{outline:2px solid var(--ui-positive);outline-offset:2px}
-#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false]{display:flex;flex-direction:column}
-#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false] .q29-set-summary{height:auto;flex:1}
-#root main .q29-set-grid .q29-compact-card .q29-set-scope{padding:0 8px 7px}
+/* Icon-only scope rail; it is a sibling of the disclosure button, never nested inside it. */
+#root main .q29-set-card.q29-has-scope{--q29-scope-size:20px;--q29-scope-rail:29px;position:relative;display:grid;grid-template-columns:var(--q29-scope-rail) minmax(0,1fr);align-items:stretch}
+#root main .q29-has-scope>.q29-set-scope{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:3px 2px;border-right:1px solid var(--rs3-border)}
+#root main .q29-has-scope>.q29-set-summary{grid-column:2;grid-row:1}
+#root main .q29-has-scope>.q29-set-details{grid-column:1/-1;grid-row:2}
+#root main .q29-set-scope button{display:grid;place-items:center;flex:none;width:var(--q29-scope-size);height:var(--q29-scope-size);min-height:var(--q29-scope-size);padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ui-muted)}
+#root main .q29-set-scope button:hover{border-color:var(--rs3-border);background:var(--ui-hover);color:var(--rs3-text)}
+#root main .q29-set-scope button[aria-pressed=true]{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on,#10261d)}
+#root main .q29-set-scope button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
+#root main .q29-scope-icon{display:block;pointer-events:none;width:15px;height:15px}
+@container(min-width:621px) and (max-width:650px){
+ #root main .q29-has-scope:not(.q29-compact-card[data-expanded=false])>.q29-set-summary{grid-template-columns:minmax(0,1fr) clamp(78px,23cqi,130px) 11px;gap:8px}
+ #root main .q29-has-scope:not(.q29-compact-card[data-expanded=false]) .q29-set-identity{grid-area:1/1}
+ #root main .q29-has-scope:not(.q29-compact-card[data-expanded=false]) .q29-set-trend{grid-area:1/2}
+ #root main .q29-has-scope:not(.q29-compact-card[data-expanded=false]) .q29-set-chevron{grid-area:1/3}
+ #root main .q29-has-scope:not(.q29-compact-card[data-expanded=false]) .q29-set-totals{grid-area:2/1/3/-1;border-top:1px solid var(--rs3-border);padding-top:7px}
+ #root main .q29-has-scope:not(.q29-compact-card[data-expanded=false]) .q29-set-total:first-child{border-left:0;padding-left:0}
+}
+/* In compact tiles keep the three price columns and graph full width.
+   The rail lives beside the identity, which reserves enough clearance for all icons. */
+#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false]>.q29-set-summary{grid-column:1/-1;grid-row:1;height:100%}
+#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false]>.q29-set-scope{position:absolute;z-index:1;top:5px;left:4px;width:var(--q29-scope-rail);border-right:1px solid var(--rs3-border);padding:2px}
+#root main .q29-set-grid .q29-compact-card.q29-has-scope[data-expanded=false] .q29-set-identity{padding-left:var(--q29-scope-rail);min-height:calc(var(--q29-scope-size) * 3 + 5px)}
+@media(pointer:coarse){
+ #root main .q29-set-card.q29-has-scope{--q29-scope-size:28px;--q29-scope-rail:35px}
+ #root main .q29-scope-icon{width:18px;height:18px}
+}
 #root main .q29-set-draft-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 #root main .q29-kind-select{max-width:105px;min-width:0;flex:none;font-size:11px;color:var(--rs3-text);background:var(--rs3-input);border:1px solid var(--rs3-border);border-radius:4px;padding:4px}
-@media (pointer:coarse){#root main .q29-set-scope button{min-height:30px;padding:5px 10px}}
 
 /* Set members share the same layout and market summary as tracked individual items.
    The nested container measures the actual available width, including the set indentation. */
