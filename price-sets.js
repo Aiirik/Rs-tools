@@ -206,7 +206,7 @@
   }
   return {snapshot,load};
  }
- function previewEstimate(set,records={},known=new Map()){
+ function previewEstimate(set,records={},known=new Map(),quotes={}){
   let checking=false,cached=false,failed=false;
   const items=set.items.map(i=>{
    const entry=records[i.id],old=known.get(i.id),fallback=positive(old?.price)?old:i;
@@ -218,7 +218,7 @@
    return {...i,price,lastUpdated};
   });
   const result={...set,items};
-  return {set:result,guide:totals(items).guide,checking,cached,failed};
+  return {set:result,...totals(items,quotes),checking,cached,failed};
  }
  function catalogueIndex(catalog){const index=new Map();for(const i of catalog||[]){const key=normalize(i.name);if(!index.has(key))index.set(key,i);else if(index.get(key)?.id!==i.id)index.set(key,null)}return index}
  function resolveFromIndex(p,index){
@@ -293,8 +293,8 @@
    const missing=metric.count!==count;
    return hs('span',{className:'q29-set-total q29-'+kind,children:[
     h('span',{children:mini?label.replace(/ total$/,''):label}),
-    h('strong',{title:metric.count?exact(metric.sum):'No quote available',children:metric.count?fmt(metric.sum)+' GP':'—'}),
-    (!mini||missing)&&h('small',{children:missing?(metric.count?metric.count+'/'+count+' priced · partial':'No prices'):exact(metric.sum)})
+    h('strong',{className:kind==='buy'?'q9-high':kind==='sell'?'q9-low':undefined,title:metric.count?exact(metric.sum):'No quote available',children:metric.count?fmt(metric.sum)+' GP':'—'}),
+    (!mini||missing)&&h('small',{className:missing?undefined:kind==='buy'?'q9-high':kind==='sell'?'q9-low':undefined,children:missing?(metric.count?metric.count+'/'+count+' priced · partial':'No prices'):exact(metric.sum)})
    ]});
   }
   const sprite=i=>h('img',{src:'https://services.runescape.com/m=itemdb_rs/obj_sprite.gif?id='+i.id,width:28,height:28,alt:i.name,loading:'lazy',onError:e=>{e.currentTarget.style.visibility='hidden'}},i.id);
@@ -303,7 +303,7 @@
   function BasketStats({rows}){
    return h('div',{className:'q29-basket-stats',children:['high','low'].map((key,index)=>{
     const data=trendData(rows.filter(p=>positive(p[key])).map(p=>({timestamp:p.timestamp,price:p[key]})),0);
-    return hs('section',{children:[h('h4',{className:index?'q29-sell':'q29-buy',children:index?'Combined instant sell':'Combined instant buy'}),data?h(GuideStats,{data}):h('p',{className:'q29-set-status',children:'No complete price observations for this side.'})]},key);
+    return hs('section',{children:[h('h4',{className:index?'q9-low':'q9-high',children:index?'Combined instant sell':'Combined instant buy'}),data?h(GuideStats,{data}):h('p',{className:'q29-set-status',children:'No complete price observations for this side.'})]},key);
    })});
   }
   function BasketDateTable({rows,month,day,timestep}){
@@ -316,7 +316,7 @@
     const avg=key=>{const values=inPeriod.map(p=>p[key]).filter(positive);return values.length?values.reduce((a,b)=>a+b,0)/values.length:null};
     results.push({year:y,high:avg('high'),low:avg('low')});
    }
-   return hs('div',{className:'q16-date-table',children:[h('h4',{children:'Recurring date comparison · complete set estimates'}),results.length?h('div',{className:'q4-scroll',children:hs('table',{className:'q4-table q16-table',children:[h('thead',{children:h('tr',{children:['Year','Avg buy total','Avg sell total'].map(k=>h('th',{scope:'col',children:k},k))})}),h('tbody',{children:results.map(r=>hs('tr',{children:[h('td',{children:r.year}),h('td',{children:money(r.high)}),h('td',{children:money(r.low)})]},r.year))})]})}):h('p',{className:'q29-set-status',children:'No matching dates in this timeframe.'})]});
+   return hs('div',{className:'q16-date-table',children:[h('h4',{children:'Recurring date comparison · complete set estimates'}),results.length?h('div',{className:'q4-scroll',children:hs('table',{className:'q4-table q16-table',children:[h('thead',{children:h('tr',{children:['Year','Avg buy total','Avg sell total'].map((k,i)=>h('th',{scope:'col',className:i===1?'q9-high':i===2?'q9-low':undefined,children:k},k))})}),h('tbody',{children:results.map(r=>hs('tr',{children:[h('td',{children:r.year}),h('td',{className:'q9-high',children:money(r.high)}),h('td',{className:'q9-low',children:money(r.low)})]},r.year))})]})}):h('p',{className:'q29-set-status',children:'No matching dates in this timeframe.'})]});
   }
   function SetHistory({set,refreshVersion=0}){
    const [mode,setMode]=useState('guide'),[period,setPeriod]=useState(90),[range,setRange]=useState('30d'),[month,setMonth]=useState(0),[day,setDay]=useState(0),[retry,setRetry]=useState(0),[record,setRecord]=useState(null);
@@ -334,7 +334,14 @@
     !current?h('p',{className:'q5-empty',role:'status',children:'Loading history for '+set.items.length+' items…'}):current.failed.length?hs('div',{className:'q5-empty',role:'status',children:[h('p',{children:'History could not be loaded for: '+current.failed.join(', ')}),button('Retry',()=>setRetry(n=>n+1))]}):mode==='guide'?data?hs('div',{children:[h(GuideStats,{data}),h(GuideChart,{data,seasonMonth:month,seasonDay:day,basket:true,key:'guide:'+period+':'+ids})]}):h('p',{className:'q5-empty',children:'No dates with guide prices for every member of this set.'}):available?hs('div',{children:[h(BasketStats,{rows}),h(TradeChart,{rows,timestep:current.timestep,basket:true,seasonMonth:month,seasonDay:day,key:'trades:'+range+':'+ids}),h(BasketDateTable,{rows,month,day,timestep:current.timestep})]}):h('p',{className:'q5-empty',children:'No complete reported-price buckets for this timeframe. Try a longer timeframe or GE guide history.'})
    ]});
   }
-  function PreviewCard({preset,estimate,tracked,onTrack,disabled,onOpen,records,historyProps}){
+  function PreviewTradePrices({metrics,count,quoteReady,quoteError,short=false}){
+   return h('span',{className:'q29-preview-trades',children:['buy','sell'].map(kind=>{
+    const metric=metrics[kind],label=kind==='buy'?'Instant buy':'Instant sell',partial=metric.count>0&&metric.count<count;
+    const title=label+(metric.count?(count>1?' total':'')+': '+exact(metric.sum)+(partial?' · partial ('+metric.count+'/'+count+' items)':'')+' · latest reported trades'+(quoteError?' · cached prices':''):quoteReady||quoteError?' · no reported price available':' · checking reported trades');
+    return hs('span',{className:'q29-preview-trade '+(kind==='buy'?'q9-high':'q9-low'),title,children:[h('span',{children:short?(kind==='buy'?'Buy':'Sell'):label}),h('b',{children:metric.count?fmt(metric.sum)+' GP'+(partial?' ('+metric.count+'/'+count+')':''):quoteReady||quoteError?'—':'…'})]},kind)
+   })});
+  }
+  function PreviewCard({preset,estimate,tracked,onTrack,disabled,onOpen,records,historyProps,quotes,quoteReady,quoteError}){
    const [open,setOpen]=useState(false),[chart,setChart]=useState(false);
    const {set,guide,checking,cached}=estimate,complete=guide.count===set.items.length;
    const label=guide.count&&!complete?'Partial guide · '+guide.count+'/'+set.items.length:cached?'Cached GE guide':'GE guide total';
@@ -343,11 +350,11 @@
    return hs('article',{className:'q29-catalog-card',children:[
     hs('div',{className:'q29-catalog-head',children:[
      hs('button',{type:'button',className:'q29-catalog-preview',onClick:()=>setOpen(v=>!v),'aria-expanded':open,children:[h('span',{className:'q29-catalog-icons',children:preset.set.items.map(sprite)}),hs('span',{className:'q29-catalog-text',children:[h('strong',{children:preset.name}),h('small',{children:preset.style+' · T'+preset.tier+' · '+preset.type+' · '+preset.set.items.length+' items'}),h('small',{className:'q29-preview-link',children:open?'Hide items ▲':'Preview items ▼'})]})]}),
-     hs('span',{className:'q29-preview-price','data-partial':guide.count>0&&!complete,title:guide.count?(complete?'Combined GE guide price: ':'Partial GE guide subtotal: ')+exact(guide.sum)+(cached?' · cached estimate':''):checking?'Checking Grand Exchange guide prices':'No guide price available',children:[h('small',{children:label}),h('strong',{children:value})]}),
+     hs('span',{className:'q29-preview-price','data-partial':guide.count>0&&!complete,title:guide.count?(complete?'Combined GE guide price: ':'Partial GE guide subtotal: ')+exact(guide.sum)+(cached?' · cached estimate':''):checking?'Checking Grand Exchange guide prices':'No guide price available',children:[h('small',{children:label}),h('strong',{children:value}),h(PreviewTradePrices,{metrics:estimate,count:set.items.length,quoteReady,quoteError})]}),
      button(tracked?'Tracked':'+ Track set',onTrack,{disabled:tracked||disabled,className:'q29-set-primary','aria-label':'Track '+preset.name})
     ]}),
     open&&hs('div',{className:'q29-catalog-expanded',children:[
-     h('div',{className:'q29-preview-items',children:set.items.map(i=>hs('div',{children:[sprite(i),h('span',{children:i.name}),h('strong',{className:'q29-preview-item-price',title:positive(i.price)?'GE guide: '+exact(i.price):records[i.id]?.failed?'Guide price unavailable':'Checking guide price',children:positive(i.price)?fmt(i.price)+' GP':records[i.id]?.failed?'—':'…'}),button('Details',()=>onOpen(i),{'aria-label':'View details for '+i.name})]},i.id))}),
+     h('div',{className:'q29-preview-items',children:set.items.map(i=>hs('div',{children:[sprite(i),h('span',{className:'q29-preview-item-name',children:i.name}),hs('span',{className:'q29-preview-item-values',children:[h('strong',{className:'q29-preview-item-price',title:positive(i.price)?'GE guide: '+exact(i.price):records[i.id]?.failed?'Guide price unavailable':'Checking guide price',children:positive(i.price)?fmt(i.price)+' GP':records[i.id]?.failed?'—':'…'}),h(PreviewTradePrices,{metrics:totals([i],quotes),count:1,quoteReady,quoteError,short:true})]}),button('Details',()=>onOpen(i),{'aria-label':'View details for '+i.name})]},i.id))}),
      button(chart?'Hide set history':'Full set price history',()=>setChart(v=>!v),{'aria-expanded':chart}),
      chart&&h(SetHistory,{set,refreshVersion:historyProps.refreshVersion})
     ]})
@@ -436,7 +443,7 @@
     hs('div',{className:'q29-set-actions',children:[h('span',{className:'q29-set-status',children:draft.items.length+' items'}),button('Save set',onSave,{className:'q29-set-primary',disabled:!draft.name.trim()||!draft.items.length})]})
    ]});
   }
-  return function EquipmentSets({sets,quotes={},refreshing,refresh,onOpen,onSave,onRemove,pinControls,setPinControls,liveError,hist={},load,refreshVersion=0,trendId,refreshMember,onMove}){
+  return function EquipmentSets({sets,quotes={},quoteReady=Object.keys(quotes).length>0,refreshQuotes,refreshing,refresh,onOpen,onSave,onRemove,pinControls,setPinControls,liveError,hist={},load,refreshVersion=0,trendId,refreshMember,onMove}){
    const [browse,setBrowse]=useState(false),[search,setSearch]=useState(''),[style,setStyle]=useState('All styles'),[type,setType]=useState('All types'),[draft,setDraft]=useState(null),[notice,setNotice]=useState(''),[expanded,setExpanded]=useState(()=>new Set()),[catalogue,setCatalogue]=useState(()=>availablePresets([])),[catStatus,setCatStatus]=useState('idle'),[retry,setRetry]=useState(0);
    const [editing,setEditing]=useState(false),[sort,setSort]=usePrefs('priceSetSort','default'),[watchView,setWatchView]=usePrefs('priceSetView','list'),[scopes,setScopes]=usePrefs('priceSetScopes',{});
    const [previewRecords,setPreviewRecords]=useState({}),[priceRetry,setPriceRetry]=useState(0),lastPriceRetry=useRef(0);
@@ -453,6 +460,7 @@
     const timer=setTimeout(()=>{
      const force=lastPriceRetry.current!==priceRetry;lastPriceRetry.current=priceRetry;
      void previewLoader.load(ids,update,force);
+     void refreshQuotes?.(force);
     },160);
     return()=>{current=false;clearTimeout(timer)};
    },[priceKey,priceRetry]);
@@ -488,8 +496,8 @@
      searchActive&&hs('div',{className:'q29-set-picker',children:[
       hs('div',{className:'q29-catalog-status',children:[h('small',{role:'status',children:catStatus==='loading'?'Loading equipment catalogue…':matches.length+' matching set'+(matches.length===1?'':'s')}),button('Clear search',clearSearch)]}),
       catStatus==='error'&&hs('p',{className:'q29-set-status',children:['GE catalogue unavailable. Showing verified presets only. ',button('Retry',()=>setRetry(n=>n+1))]}),
-      previewFailed&&hs('p',{className:'q29-set-status q29-preview-warning',children:['Some GE prices are unavailable. ',button('Retry prices',()=>setPriceRetry(n=>n+1))]}),
-      matches.length?h('div',{className:'q29-catalog-results',children:matches.map(p=>{const estimate=previewEstimate(p.set,previewRecords,known);return h(PreviewCard,{preset:p,estimate,tracked:sets.some(s=>s.id===p.set.id),disabled:sets.length>=MAX_SETS,onTrack:()=>track({...p,set:estimate.set}),onOpen,records:previewRecords,historyProps},p.id)})}):catStatus!=='loading'&&h('p',{className:'q29-set-status',children:'No matching tradeable sets. Try another search or create a custom set.'})
+      (previewFailed||liveError)&&hs('p',{className:'q29-set-status q29-preview-warning',children:[previewFailed?'Some GE prices are unavailable. ':null,liveError?(quoteReady?'Reported prices are cached. ':'Reported prices are unavailable. '):null,button('Retry prices',()=>setPriceRetry(n=>n+1))]}),
+      matches.length?h('div',{className:'q29-catalog-results',children:matches.map(p=>{const estimate=previewEstimate(p.set,previewRecords,known,quotes);return h(PreviewCard,{preset:p,estimate,quotes,quoteReady,quoteError:liveError,tracked:sets.some(s=>s.id===p.set.id),disabled:sets.length>=MAX_SETS,onTrack:()=>track({...p,set:estimate.set}),onOpen,records:previewRecords,historyProps},p.id)})}):catStatus!=='loading'&&h('p',{className:'q29-set-status',children:'No matching tradeable sets. Try another search or create a custom set.'})
      ]}),
      draft&&h(Editor,{draft,setDraft,onSave:saveDraft,onCancel:()=>{setDraft(null);setNotice('')}}),
      notice&&h('p',{className:'q29-set-status q29-set-error',role:'alert',children:notice})
