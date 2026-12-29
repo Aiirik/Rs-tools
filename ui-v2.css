@@ -1256,9 +1256,9 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q29-set-icon-stack{width:min(56px,43%);height:48px}
 }
 
-/* Equipment catalogue: every price uses the same label/value alignment.
-   The primary action remains beside the total; item details live under the item name. */
-#root main .q29-catalog-head{gap:8px;padding:6px 8px}
+/* Equipment catalogue: tight inline price labels, history sparkline and icon action.
+   Keep identity, prices and trend in one row where space allows. */
+#root main .q29-catalog-head{display:grid;grid-template-columns:minmax(0,1fr) 154px clamp(92px,13cqi,144px) auto;gap:8px;padding:6px 8px}
 #root main .q29-catalog-card .q29-catalog-preview{min-height:48px;gap:9px}
 #root main .q29-catalog-icons{max-width:min(180px,45%);gap:3px}
 #root main .q29-catalog-icons img{width:30px;height:30px}
@@ -1279,13 +1279,13 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-track-button svg{display:block;pointer-events:none}
 #root main .q29-equipment-sets .q29-track-button[data-tracked=true]{background:var(--rs3-input);color:var(--ui-accent);border-color:var(--rs3-border);opacity:1}
 @media(pointer:coarse){#root main .q29-equipment-sets .q29-track-button{width:38px;height:38px;min-width:38px}}
-#root main .q29-preview-price{flex:0 0 auto;width:clamp(158px,25cqi,184px);display:grid;gap:3px;align-self:center;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}
-#root main .q29-preview-guide,#root main .q29-preview-trade{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 5px;text-align:left}
+#root main .q29-preview-price{flex:0 0 auto;width:max-content;max-width:100%;display:grid;gap:3px;align-self:center;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}
+#root main .q29-preview-guide,#root main .q29-preview-trade{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 4px;text-align:left}
 #root main .q29-preview-guide>span{font-size:10px;color:var(--ui-muted);line-height:1.2}
-#root main .q29-preview-guide>strong{color:var(--rs3-heading);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+#root main .q29-preview-guide>strong{color:var(--rs3-heading);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left}
 #root main .q29-preview-price[data-partial=true] .q29-preview-guide>strong{color:var(--ui-muted)}
 #root main .q29-preview-trades{display:grid;gap:2px;font-size:10px;line-height:1.25;font-variant-numeric:tabular-nums;font-weight:500;min-width:0}
-#root main .q29-preview-trade>b{font-weight:650;text-align:right;white-space:nowrap}
+#root main .q29-preview-trade>b{font-weight:650;text-align:left;white-space:nowrap}
 #root main .q29-preview-trade>span{overflow-wrap:normal}
 #root main .q29-preview-items>div{display:flex;gap:8px;align-items:center;min-width:0;padding:6px 8px;background:var(--rs3-input);border-radius:5px;border:1px solid var(--rs3-border)}
 #root main .q29-preview-items>div>.q29-preview-item-open{padding:2px!important;border:0;background:transparent;flex:1;min-width:0;text-align:left;color:var(--rs3-heading)}
@@ -1296,7 +1296,7 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-preview-item-name{font-size:13px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
 #root main .q29-preview-item-text .q29-preview-link{font-size:10px;color:var(--ui-accent);line-height:1.3}
 #root main .q29-preview-item-open:hover .q29-preview-link{text-decoration:underline}
-#root main .q29-preview-item-values{display:grid;gap:2px;flex:0 0 auto;width:clamp(104px,40%,135px);line-height:1.2;min-width:0}
+#root main .q29-preview-item-values{display:grid;gap:2px;flex:0 0 auto;width:max-content;max-width:50%;line-height:1.2;min-width:0}
 #root main .q29-preview-item-values .q29-preview-guide>strong{font-size:11px}
 #root .q4-table th.q9-high,#root .q4-table td.q9-high{color:var(--q9-buy)}
 #root .q4-table th.q9-low,#root .q4-table td.q9-low{color:var(--q9-sell)}
@@ -1307,18 +1307,22 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
  #root main .q29-catalog-icons img{width:25px;height:25px}
  #root main .q29-catalog-title strong{font-size:13px}
 }
-@container(max-width:460px){
- #root main .q29-catalog-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
- #root main .q29-catalog-head>.q29-catalog-preview{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;min-height:0}
- #root main .q29-catalog-head>.q29-preview-price{padding-left:4px;width:min(100%,184px);justify-self:start}
- #root main .q29-catalog-head>.q29-set-primary{justify-self:end}
+#root main .q29-preview-trend{min-width:0;display:flex;align-self:stretch;align-items:stretch}
+#root main .q29-preview-trend .q29-set-trend{padding:1px 1px 1px 7px}
+#root main .q29-preview-trend .q29-set-spark{height:30px}
+@container(max-width:590px){
+ #root main .q29-catalog-head{grid-template-columns:minmax(0,1fr) minmax(54px,.55fr) auto;gap:5px 8px}
+ #root main .q29-catalog-head>.q29-catalog-preview{grid-column:1/3;grid-row:1;flex-direction:row;align-items:center;gap:6px;min-height:0}
+ #root main .q29-catalog-head>.q29-preview-price{grid-column:1;grid-row:2;padding-left:4px;width:max-content;max-width:100%;justify-self:start}
+ #root main .q29-catalog-head>.q29-preview-trend{grid-column:2/4;grid-row:2}
+ #root main .q29-catalog-head>.q29-set-primary{grid-column:3;grid-row:1;justify-self:end}
 }
 @container(max-width:350px){
- #root main .q29-catalog-icons{max-width:100%}
+ #root main .q29-catalog-icons{max-width:42%}
  #root main .q29-preview-items .q29-preview-item-identity img{width:30px;height:30px}
  #root main .q29-preview-item-identity{gap:5px}
  #root main .q29-preview-item-name{font-size:12px}
- #root main .q29-preview-item-values{width:110px}
+ #root main .q29-preview-item-values{width:max-content;max-width:48%}
  #root main .q29-preview-items>div{gap:5px;padding:5px}
 }
 
