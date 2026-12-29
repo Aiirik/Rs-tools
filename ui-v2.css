@@ -1264,7 +1264,15 @@ body{background:var(--rs3-bg);color:var(--rs3-text)}
 #root main .q29-catalog-icons img{width:30px;height:30px}
 #root main .q29-catalog-title{display:flex;gap:4px 7px;align-items:center;flex-wrap:wrap;min-width:0}
 #root main .q29-catalog-title strong{font-size:14px;line-height:1.25}
-#root main .q29-armour-class{font-size:10px;font-weight:600;line-height:1.3;padding:1px 5px;border:1px solid var(--rs3-border);border-radius:4px;color:var(--ui-muted);background:var(--rs3-input);white-space:nowrap}
+/* Armour roles have their own palette, distinct from blue buy and green sell. */
+#root main .q29-armour-class{display:inline-block;font-size:10px;font-weight:650;line-height:1.3;padding:1px 5px;border:1px solid var(--armour-class-border,var(--rs3-border));border-radius:4px;color:var(--armour-class-text,var(--ui-muted));background:var(--armour-class-bg,var(--rs3-input));white-space:nowrap;vertical-align:baseline}
+#root main .q29-armour-class[data-armour-class=power]{--armour-class-text:#cdb1ff;--armour-class-bg:#352746;--armour-class-border:#7657a0}
+#root main .q29-armour-class[data-armour-class=tank]{--armour-class-text:#ffb77d;--armour-class-bg:#463020;--armour-class-border:#a8693d}
+#root main .q29-armour-class[data-armour-class=hybrid]{--armour-class-text:#f1a8d1;--armour-class-bg:#442b3a;--armour-class-border:#995a7a}
+#root main .q29-armour-class[data-armour-class=power]:is(.theme-light *){--armour-class-text:#5e2d93;--armour-class-bg:#eee4ff;--armour-class-border:#bba1df}
+#root main .q29-armour-class[data-armour-class=tank]:is(.theme-light *){--armour-class-text:#914a10;--armour-class-bg:#fff0e1;--armour-class-border:#dfa671}
+#root main .q29-armour-class[data-armour-class=hybrid]:is(.theme-light *){--armour-class-text:#8f3263;--armour-class-bg:#fce7f4;--armour-class-border:#d6a2bf}
+#root main .q29-set-meta .q29-armour-class{padding:0 4px;margin-left:2px;font-size:9px}
 #root main .q29-catalog-head>.q29-set-primary{flex:none;white-space:nowrap}
 #root main .q29-preview-price{flex:0 0 auto;width:clamp(158px,25cqi,184px);display:grid;gap:3px;align-self:center;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}
 #root main .q29-preview-guide,#root main .q29-preview-trade{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 5px;text-align:left}
